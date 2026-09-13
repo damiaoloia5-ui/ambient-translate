@@ -66,7 +66,7 @@
 {"id": "P066", "category": "form_text", "raw": "Describe the problem you encountered, including any error text.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "FORM_TEXT"}
 {"id": "P067", "category": "form_text", "raw": "Enter a short biography visible on your public profile.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "FORM_TEXT"}
 {"id": "P068", "category": "form_placeholder", "raw": "Search documentation", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "FORM_TEXT"}
-{"id": "P069", "category": "form_placeholder", "raw": "you@example.com", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "FORM_TEXT", "note": "placeholder example; engine may treat as locator"}
+{"id": "P069", "category": "form_placeholder", "raw": "you@example.com", "fullKeep": true, "keepType": "EMAIL", "expect": "KEEP", "kind": "LOCATOR", "role": "FORM_TEXT", "note": "relabelled 2026-09-13: original note already said 'placeholder example; engine may treat as locator'; placeholder emails are locators (RFC 5322 addr-spec), not translatable prose"}
 {"id": "P070", "category": "aria_link", "raw": "Read the full accessibility statement", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "NAVIGATION"}
 {"id": "P071", "category": "aria_link", "raw": "Leave a comment on this article", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "NAVIGATION"}
 {"id": "P072", "category": "aria_link", "raw": "Jump to the references section", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "NAVIGATION"}
