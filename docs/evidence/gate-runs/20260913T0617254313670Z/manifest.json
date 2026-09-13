@@ -1,0 +1,36 @@
+{
+    "node":  "core",
+    "timestampUtc":  "2026-09-13T06:17:32.2053858Z",
+    "workingDirectory":  "D:\\AIProjects\\ambient-translate",
+    "steps":  [
+                  {
+                      "node":  "core",
+                      "step":  "cargo-fmt-check",
+                      "command":  "cargo fmt --all --check",
+                      "exitCode":  0,
+                      "logPath":  "docs/evidence/gate-runs/20260913T0617254313670Z/cargo-fmt-check.log"
+                  },
+                  {
+                      "node":  "core",
+                      "step":  "cargo-clippy",
+                      "command":  "cargo clippy --workspace --all-targets -- -D warnings",
+                      "exitCode":  0,
+                      "logPath":  "docs/evidence/gate-runs/20260913T0617254313670Z/cargo-clippy.log"
+                  },
+                  {
+                      "node":  "core",
+                      "step":  "cargo-test",
+                      "command":  "cargo test --workspace",
+                      "exitCode":  0,
+                      "logPath":  "docs/evidence/gate-runs/20260913T0617254313670Z/cargo-test.log"
+                  },
+                  {
+                      "node":  "core",
+                      "step":  "wasm-build",
+                      "command":  "cargo build -p ambient-wasm --target wasm32-unknown-unknown",
+                      "exitCode":  0,
+                      "logPath":  "docs/evidence/gate-runs/20260913T0617254313670Z/wasm-build.log"
+                  }
+              ],
+    "status":  "PASS"
+}

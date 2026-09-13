@@ -1,0 +1,105 @@
+{"id": "K001", "category": "keep_command", "raw": "git status", "fullKeep": true, "keepType": "COMMAND", "expect": "KEEP", "kind": "CODE", "role": "NONE", "ref": ["git status"]}
+{"id": "K002", "category": "keep_command", "raw": "npm install", "fullKeep": true, "keepType": "COMMAND", "expect": "KEEP", "kind": "CODE", "role": "NONE", "ref": ["npm install"]}
+{"id": "K003", "category": "keep_command", "raw": "docker compose up -d", "fullKeep": true, "keepType": "COMMAND", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K004", "category": "keep_command", "raw": "cargo build --release", "fullKeep": true, "keepType": "COMMAND", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K005", "category": "keep_command", "raw": "sudo apt-get update", "fullKeep": true, "keepType": "COMMAND", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K006", "category": "keep_command", "raw": "kubectl get pods -n kube-system", "fullKeep": true, "keepType": "COMMAND", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K007", "category": "keep_command", "raw": "pip install -r requirements.txt", "fullKeep": true, "keepType": "COMMAND", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K008", "category": "keep_command", "raw": "python -m pytest tests/ -v", "fullKeep": true, "keepType": "COMMAND", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K009", "category": "keep_command", "raw": "systemctl restart nginx", "fullKeep": true, "keepType": "COMMAND", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K010", "category": "keep_command", "raw": "tar -xzf archive.tar.gz", "fullKeep": true, "keepType": "COMMAND", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K011", "category": "keep_command", "raw": "grep -rn \"TODO\" src/", "fullKeep": true, "keepType": "COMMAND", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K012", "category": "keep_command", "raw": "chmod +x deploy.sh", "fullKeep": true, "keepType": "COMMAND", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K013", "category": "keep_command", "raw": "curl -L https://example.com/install.sh | sh", "fullKeep": true, "keepType": "COMMAND", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K014", "category": "keep_command", "raw": "git rebase -i HEAD~5", "fullKeep": true, "keepType": "COMMAND", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K015", "category": "keep_command", "raw": "ssh -i ~/.ssh/id_ed25519 user@host", "fullKeep": true, "keepType": "COMMAND", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K016", "category": "keep_command", "raw": "rg --files --hidden -g '!node_modules'", "fullKeep": true, "keepType": "COMMAND", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K017", "category": "keep_command", "raw": "wasm-pack build --target web", "fullKeep": true, "keepType": "COMMAND", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K018", "category": "keep_command", "raw": "ffmpeg -i input.mp4 -vn -acodec copy output.m4a", "fullKeep": true, "keepType": "COMMAND", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K019", "category": "keep_command", "raw": "make clean && make all", "fullKeep": true, "keepType": "COMMAND", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K020", "category": "keep_command", "raw": "dotnet publish -c Release -r linux-x64", "fullKeep": true, "keepType": "COMMAND", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K021", "category": "keep_path", "raw": "/usr/local/bin/python3", "fullKeep": true, "keepType": "PATH", "expect": "KEEP", "kind": "LOCATOR", "role": "NONE"}
+{"id": "K022", "category": "keep_path", "raw": "C:\\Program Files\\Ambient Translate\\broker.exe", "fullKeep": true, "keepType": "PATH", "expect": "KEEP", "kind": "LOCATOR", "role": "NONE"}
+{"id": "K023", "category": "keep_path", "raw": "~/.config/ambient-translate/settings.json", "fullKeep": true, "keepType": "PATH", "expect": "KEEP", "kind": "LOCATOR", "role": "NONE"}
+{"id": "K024", "category": "keep_path", "raw": "src/main/java/com/example/App.java", "fullKeep": true, "keepType": "PATH", "expect": "KEEP", "kind": "LOCATOR", "role": "NONE"}
+{"id": "K025", "category": "keep_path", "raw": "../../lib/vendor/openssl.so", "fullKeep": true, "keepType": "PATH", "expect": "KEEP", "kind": "LOCATOR", "role": "NONE"}
+{"id": "K026", "category": "keep_path", "raw": "/var/log/syslog", "fullKeep": true, "keepType": "PATH", "expect": "KEEP", "kind": "LOCATOR", "role": "NONE"}
+{"id": "K027", "category": "keep_path", "raw": "%APPDATA%\\ambient\\models\\opus-ct2", "fullKeep": true, "keepType": "PATH", "expect": "KEEP", "kind": "LOCATOR", "role": "NONE"}
+{"id": "K028", "category": "keep_path", "raw": "./tools/gate/run.ps1", "fullKeep": true, "keepType": "PATH", "expect": "KEEP", "kind": "LOCATOR", "role": "NONE"}
+{"id": "K029", "category": "keep_path", "raw": "D:\\AIProjects\\ambient-translate\\Cargo.toml", "fullKeep": true, "keepType": "PATH", "expect": "KEEP", "kind": "LOCATOR", "role": "NONE"}
+{"id": "K030", "category": "keep_path", "raw": "/etc/nginx/sites-available/default", "fullKeep": true, "keepType": "PATH", "expect": "KEEP", "kind": "LOCATOR", "role": "NONE"}
+{"id": "K031", "category": "keep_url", "raw": "https://developer.mozilla.org/en-US/docs/Web/API", "fullKeep": true, "keepType": "URL", "expect": "KEEP", "kind": "LOCATOR", "role": "NONE"}
+{"id": "K032", "category": "keep_url", "raw": "http://localhost:8080/health", "fullKeep": true, "keepType": "URL", "expect": "KEEP", "kind": "LOCATOR", "role": "NONE"}
+{"id": "K033", "category": "keep_url", "raw": "https://github.com/ambient-translate/ambient-translate/issues/42", "fullKeep": true, "keepType": "URL", "expect": "KEEP", "kind": "LOCATOR", "role": "NONE"}
+{"id": "K034", "category": "keep_url", "raw": "https://crates.io/crates/serde", "fullKeep": true, "keepType": "URL", "expect": "KEEP", "kind": "LOCATOR", "role": "NONE"}
+{"id": "K035", "category": "keep_url", "raw": "ftp://files.example.com/pub/readme.txt", "fullKeep": true, "keepType": "URL", "expect": "KEEP", "kind": "LOCATOR", "role": "NONE"}
+{"id": "K036", "category": "keep_url", "raw": "https://example.com/search?q=ct2+opus&lang=en", "fullKeep": true, "keepType": "URL", "expect": "KEEP", "kind": "LOCATOR", "role": "NONE"}
+{"id": "K037", "category": "keep_url", "raw": "wss://stream.example.com/v1/feed", "fullKeep": true, "keepType": "URL", "expect": "KEEP", "kind": "LOCATOR", "role": "NONE"}
+{"id": "K038", "category": "keep_url", "raw": "https://zh.wikipedia.org/wiki/UTF-8", "fullKeep": true, "keepType": "URL", "expect": "KEEP", "kind": "LOCATOR", "role": "NONE"}
+{"id": "K039", "category": "keep_url", "raw": "mailto:support@example.com", "fullKeep": true, "keepType": "URL", "expect": "KEEP", "kind": "LOCATOR", "role": "NONE"}
+{"id": "K040", "category": "keep_url", "raw": "https://registry.npmjs.org/@types/node/-/node-24.1.0.tgz", "fullKeep": true, "keepType": "URL", "expect": "KEEP", "kind": "LOCATOR", "role": "NONE"}
+{"id": "K041", "category": "keep_version", "raw": "v2.4.1", "fullKeep": true, "keepType": "VERSION", "expect": "KEEP", "kind": "NUMERIC", "role": "NONE"}
+{"id": "K042", "category": "keep_version", "raw": "1.96.0", "fullKeep": true, "keepType": "VERSION", "expect": "KEEP", "kind": "NUMERIC", "role": "NONE"}
+{"id": "K043", "category": "keep_version", "raw": "node-v24.16.0-win-x64", "fullKeep": true, "keepType": "VERSION", "expect": "KEEP", "kind": "NUMERIC", "role": "NONE"}
+{"id": "K044", "category": "keep_version", "raw": "2026.09.13-build.42", "fullKeep": true, "keepType": "VERSION", "expect": "KEEP", "kind": "NUMERIC", "role": "NONE"}
+{"id": "K045", "category": "keep_version", "raw": "v1.0.0-rc.3+meta", "fullKeep": true, "keepType": "VERSION", "expect": "KEEP", "kind": "NUMERIC", "role": "NONE"}
+{"id": "K046", "category": "keep_version", "raw": "5.15.0-92-generic", "fullKeep": true, "keepType": "VERSION", "expect": "KEEP", "kind": "NUMERIC", "role": "NONE"}
+{"id": "K047", "category": "keep_version", "raw": "HTTP/2", "fullKeep": true, "keepType": "API_NAME", "expect": "KEEP", "kind": "IDENTIFIER", "role": "NONE"}
+{"id": "K048", "category": "keep_hash", "raw": "b07a34824c9f6d4413984d6c2989f3c8de0a91ff", "fullKeep": true, "keepType": "HASH", "expect": "KEEP", "kind": "IDENTIFIER", "role": "NONE"}
+{"id": "K049", "category": "keep_hash", "raw": "sha256:9f2b5c1d0e8a7f6e5d4c3b2a1908071625344657", "fullKeep": true, "keepType": "HASH", "expect": "KEEP", "kind": "IDENTIFIER", "role": "NONE"}
+{"id": "K050", "category": "keep_hash", "raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "fullKeep": true, "keepType": "HASH", "expect": "KEEP", "kind": "IDENTIFIER", "role": "NONE"}
+{"id": "K051", "category": "keep_hash", "raw": "md5 d41d8cd98f00b204e9800998ecf8427e", "fullKeep": true, "keepType": "HASH", "expect": "KEEP", "kind": "IDENTIFIER", "role": "NONE"}
+{"id": "K052", "category": "keep_uuid", "raw": "550e8400-e29b-41d4-a716-446655440000", "fullKeep": true, "keepType": "UUID", "expect": "KEEP", "kind": "IDENTIFIER", "role": "NONE"}
+{"id": "K053", "category": "keep_uuid", "raw": "6ba7b810-9dad-11d1-80b4-00c04fd430c8", "fullKeep": true, "keepType": "UUID", "expect": "KEEP", "kind": "IDENTIFIER", "role": "NONE"}
+{"id": "K054", "category": "keep_ip", "raw": "192.168.1.1", "fullKeep": true, "keepType": "IP_ADDRESS", "expect": "KEEP", "kind": "LOCATOR", "role": "NONE"}
+{"id": "K055", "category": "keep_ip", "raw": "10.0.0.0/8", "fullKeep": true, "keepType": "IP_ADDRESS", "expect": "KEEP", "kind": "LOCATOR", "role": "NONE"}
+{"id": "K056", "category": "keep_ip", "raw": "2001:db8::1", "fullKeep": true, "keepType": "IP_ADDRESS", "expect": "KEEP", "kind": "LOCATOR", "role": "NONE"}
+{"id": "K057", "category": "keep_ip", "raw": "172.16.254.3:8080", "fullKeep": true, "keepType": "IP_ADDRESS", "expect": "KEEP", "kind": "LOCATOR", "role": "NONE"}
+{"id": "K058", "category": "keep_email", "raw": "dev.null@example.org", "fullKeep": true, "keepType": "EMAIL", "expect": "KEEP", "kind": "LOCATOR", "role": "NONE"}
+{"id": "K059", "category": "keep_email", "raw": "no-reply+alerts@mail.example.co.uk", "fullKeep": true, "keepType": "EMAIL", "expect": "KEEP", "kind": "LOCATOR", "role": "NONE"}
+{"id": "K060", "category": "keep_domain", "raw": "cdn.jsdelivr.net", "fullKeep": true, "keepType": "DOMAIN", "expect": "KEEP", "kind": "LOCATOR", "role": "NONE"}
+{"id": "K061", "category": "keep_domain", "raw": "sub.domain.example.com", "fullKeep": true, "keepType": "DOMAIN", "expect": "KEEP", "kind": "LOCATOR", "role": "NONE"}
+{"id": "K062", "category": "keep_identifier", "raw": "std::vector<std::string>", "fullKeep": true, "keepType": "CLASS_NAME", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K063", "category": "keep_identifier", "raw": "HashMap<String, Vec<u8>>", "fullKeep": true, "keepType": "CLASS_NAME", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K064", "category": "keep_identifier", "raw": "com.example.ambient.reader.MainActivity", "fullKeep": true, "keepType": "CLASS_NAME", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K065", "category": "keep_identifier", "raw": "onActivityResult(int, int, Intent)", "fullKeep": true, "keepType": "FUNCTION_NAME", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K066", "category": "keep_identifier", "raw": "fmt::println!", "fullKeep": true, "keepType": "FUNCTION_NAME", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K067", "category": "keep_identifier", "raw": "Array.prototype.flatMap", "fullKeep": true, "keepType": "API_NAME", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K068", "category": "keep_identifier", "raw": "@Transactional(readOnly = true)", "fullKeep": true, "keepType": "API_NAME", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K069", "category": "keep_identifier", "raw": "Repository<T>", "fullKeep": true, "keepType": "CLASS_NAME", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K070", "category": "keep_identifier", "raw": "__init__(self, *args, **kwargs)", "fullKeep": true, "keepType": "FUNCTION_NAME", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K071", "category": "keep_identifier", "raw": "org.slf4j.LoggerFactory", "fullKeep": true, "keepType": "PACKAGE_NAME", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K072", "category": "keep_identifier", "raw": "@angular/core", "fullKeep": true, "keepType": "PACKAGE_NAME", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K073", "category": "keep_identifier", "raw": "io.github.resilience4j", "fullKeep": true, "keepType": "PACKAGE_NAME", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K074", "category": "keep_identifier", "raw": "useEffect(() => { }, [])", "fullKeep": true, "keepType": "INLINE_CODE", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K075", "category": "keep_identifier", "raw": "SELECT * FROM users WHERE id = ?", "fullKeep": true, "keepType": "INLINE_CODE", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K076", "category": "keep_code", "raw": "const [count, setCount] = useState(0);", "fullKeep": true, "keepType": "INLINE_CODE", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K077", "category": "keep_code", "raw": "let x: u32 = tokens.len() as u32;", "fullKeep": true, "keepType": "INLINE_CODE", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K078", "category": "keep_code", "raw": "def main(): print('hello')", "fullKeep": true, "keepType": "INLINE_CODE", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K079", "category": "keep_code", "raw": "if (err != nil) { return err }", "fullKeep": true, "keepType": "INLINE_CODE", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K080", "category": "keep_code", "raw": "<div class=\"card\">{content}</div>", "fullKeep": true, "keepType": "INLINE_CODE", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K081", "category": "keep_code", "raw": "#include <stdint.h>", "fullKeep": true, "keepType": "INLINE_CODE", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K082", "category": "keep_code", "raw": "export type Result<T> = Ok<T> | Err;", "fullKeep": true, "keepType": "INLINE_CODE", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K083", "category": "keep_code", "raw": "await page.click('#submit')", "fullKeep": true, "keepType": "INLINE_CODE", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K084", "category": "keep_code", "raw": "SELECT id, name FROM orders ORDER BY created_at DESC LIMIT 10;", "fullKeep": true, "keepType": "INLINE_CODE", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K085", "category": "keep_code", "raw": "public static void main(String[] args)", "fullKeep": true, "keepType": "INLINE_CODE", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K086", "category": "keep_numeric", "raw": "3.141592653589793", "fullKeep": true, "keepType": "NUMBER", "expect": "KEEP", "kind": "NUMERIC", "role": "NONE"}
+{"id": "K087", "category": "keep_numeric", "raw": "0x7FFF", "fullKeep": true, "keepType": "NUMBER", "expect": "KEEP", "kind": "NUMERIC", "role": "NONE"}
+{"id": "K088", "category": "keep_numeric", "raw": "1_000_000", "fullKeep": true, "keepType": "NUMBER", "expect": "KEEP", "kind": "NUMERIC", "role": "NONE"}
+{"id": "K089", "category": "keep_numeric", "raw": "6.022e23", "fullKeep": true, "keepType": "NUMBER", "expect": "KEEP", "kind": "NUMERIC", "role": "NONE"}
+{"id": "K090", "category": "keep_numeric", "raw": "-273.15", "fullKeep": true, "keepType": "NUMBER", "expect": "KEEP", "kind": "NUMERIC", "role": "NONE"}
+{"id": "K091", "category": "keep_formula", "raw": "E = mc^2", "fullKeep": true, "keepType": "FORMULA", "expect": "KEEP", "kind": "FORMULA", "role": "NONE"}
+{"id": "K092", "category": "keep_formula", "raw": "\\int_0^\\infty e^{-x^2} dx = \\sqrt{\\pi}/2", "fullKeep": true, "keepType": "LATEX", "expect": "KEEP", "kind": "FORMULA", "role": "NONE"}
+{"id": "K093", "category": "keep_formula", "raw": "a^2 + b^2 = c^2", "fullKeep": true, "keepType": "FORMULA", "expect": "KEEP", "kind": "FORMULA", "role": "NONE"}
+{"id": "K094", "category": "keep_formula", "raw": "\\frac{d}{dx}\\sin(x) = \\cos(x)", "fullKeep": true, "keepType": "LATEX", "expect": "KEEP", "kind": "FORMULA", "role": "NONE"}
+{"id": "K095", "category": "keep_formula", "raw": "f(n) = O(n log n)", "fullKeep": true, "keepType": "FORMULA", "expect": "KEEP", "kind": "FORMULA", "role": "NONE"}
+{"id": "K096", "category": "keep_env", "raw": "PATH=/usr/bin:$PATH", "fullKeep": true, "keepType": "COMMAND", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K097", "category": "keep_env", "raw": "DOTNET_ROOT=/usr/lib/dotnet", "fullKeep": true, "keepType": "COMMAND", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K098", "category": "keep_flag", "raw": "--force-with-lease", "fullKeep": true, "keepType": "COMMAND", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K099", "category": "keep_flag", "raw": "-Wall -Wextra -Werror", "fullKeep": true, "keepType": "COMMAND", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K100", "category": "keep_api", "raw": "POST /api/v1/segments", "fullKeep": true, "keepType": "API_NAME", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K101", "category": "keep_api", "raw": "GET /users/{id}/posts?limit=20", "fullKeep": true, "keepType": "API_NAME", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K102", "category": "keep_api", "raw": "Content-Type: application/json", "fullKeep": true, "keepType": "INLINE_CODE", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K103", "category": "keep_api", "raw": "Authorization: Bearer <token>", "fullKeep": true, "keepType": "INLINE_CODE", "expect": "KEEP", "kind": "CODE", "role": "NONE"}
+{"id": "K104", "category": "keep_branch", "raw": "feature/P1-contracts", "fullKeep": true, "keepType": "OTHER", "expect": "KEEP", "kind": "IDENTIFIER", "role": "NONE"}
+{"id": "K105", "category": "keep_commit", "raw": "ec9bb57 (HEAD -> master)", "fullKeep": true, "keepType": "HASH", "expect": "KEEP", "kind": "IDENTIFIER", "role": "NONE"}

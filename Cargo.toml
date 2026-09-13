@@ -1,0 +1,22 @@
+[workspace]
+resolver = "2"
+members = [
+    "core/translation-core",
+    "core/bindings/wasm",
+    "core/bindings/cabi",
+    "core/bindings/uniffi",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "LicenseRef-Proprietary"
+rust-version = "1.96"
+
+[workspace.dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+
+[profile.release]
+lto = "thin"

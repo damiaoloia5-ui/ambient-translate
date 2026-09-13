@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ambient-translate.local/schemas/translation-segment.v1.json",
+  "title": "TranslationSegment v1",
+  "type": "object",
+  "required": [
+    "schemaVersion", "id", "stableKey", "sessionId", "documentEpoch", "revision",
+    "sourceType", "sourceLanguage", "targetLanguage", "rawText", "normalizedText",
+    "semantic", "contextRef", "observedAtUtc", "capturedAtMonoMs", "renderHint",
+    "sensitive"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "type": "string", "pattern": "^1\\.\\d+$" },
+    "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "stableKey": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "sessionId": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "documentEpoch": { "type": "integer", "minimum": 1 },
+    "revision": { "type": "integer", "minimum": 1 },
+    "sourceType": { "enum": ["DOM", "UIA", "OCR", "ASR", "MANUAL"] },
+    "sourceApp": {
+      "type": "object",
+      "required": ["adapterId"],
+      "additionalProperties": false,
+      "properties": {
+        "adapterId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "processTree": { "type": "array", "items": { "type": "string" }, "maxItems": 32 },
+        "appPackage": { "type": "string", "maxLength": 256 }
+      }
+    },
+    "sourceDocument": {
+      "type": "object",
+      "required": ["documentId"],
+      "additionalProperties": false,
+      "properties": {
+        "documentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "originScope": { "type": "string", "maxLength": 512 },
+        "frameId": { "type": "string", "maxLength": 64 },
+        "windowId": { "type": "string", "maxLength": 64 }
+      }
+    },
+    "sourceLanguage": {
+      "type": "object",
+      "required": ["tag", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "tag": { "type": "string", "pattern": "^(und|[a-zA-Z]{2,8}(-[a-zA-Z0-9]{2,8})*)$", "maxLength": 35 },
+        "status": { "enum": ["DETECTED", "EXPLICIT", "UNKNOWN"] },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "targetLanguage": { "type": "string", "pattern": "^(und|[a-zA-Z]{2,8}(-[a-zA-Z0-9]{2,8})*)$", "maxLength": 35 },
+    "rawText": { "type": "string", "minLength": 1, "maxLength": 16384 },
+    "normalizedText": { "type": "string", "maxLength": 16384 },
+    "normalizationMap": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["normalizedStart", "normalizedEnd", "rawStart", "rawEnd"],
+        "additionalProperties": false,
+        "properties": {
+          "normalizedStart": { "type": "integer", "minimum": 0 },
+          "normalizedEnd": { "type": "integer", "minimum": 1 },
+          "rawStart": { "type": "integer", "minimum": 0 },
+          "rawEnd": { "type": "integer", "minimum": 1 },
+          "kind": { "enum": ["IDENTITY", "FOLDED", "MAPPED"] }
+        }
+      }
+    },
+    "semantic": { "$ref": "#/$defs/semanticClass" },
+    "protectedSpans": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "startByte", "endByte", "type", "original", "strategy", "evidence", "confidence"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "startByte": { "type": "integer", "minimum": 0 },
+          "endByte": { "type": "integer", "minimum": 1 },
+          "type": {
+            "enum": [
+              "INLINE_CODE", "COMMAND", "PATH", "URL", "EMAIL", "IP_ADDRESS", "DOMAIN",
+              "VERSION", "HASH", "UUID", "API_NAME", "FUNCTION_NAME", "CLASS_NAME",
+              "VARIABLE_NAME", "PACKAGE_NAME", "LATEX", "NUMBER", "FORMULA", "ENTITY", "OTHER"
+            ]
+          },
+          "original": { "type": "string", "minLength": 1 },
+          "strategy": { "enum": ["EXACT", "GLOSSARY", "BILINGUAL_NAME"] },
+          "evidence": { "type": "array", "items": { "type": "string" }, "maxItems": 16 },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+        }
+      }
+    },
+    "contextRef": {
+      "type": "object",
+      "required": ["groupId", "version"],
+      "additionalProperties": false,
+      "properties": {
+        "groupId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "version": { "type": "integer", "minimum": 1 },
+        "beforeIds": { "type": "array", "items": { "type": "string" }, "maxItems": 16 },
+        "afterIds": { "type": "array", "items": { "type": "string" }, "maxItems": 16 }
+      }
+    },
+    "bounds": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/geometry" }
+    },
+    "extractionConfidence": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+    "transcript": {
+      "type": "object",
+      "required": ["state", "utteranceId", "revision", "audioStartMs", "audioEndMs"],
+      "additionalProperties": false,
+      "properties": {
+        "state": { "enum": ["PARTIAL", "FINAL"] },
+        "utteranceId": { "type": "string", "minLength": 1 },
+        "revision": { "type": "integer", "minimum": 1 },
+        "audioStartMs": { "type": "integer", "minimum": 0 },
+        "audioEndMs": { "type": "integer", "minimum": 0 },
+        "speakerId": { "type": "string" },
+        "speakerConfidence": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "observedAtUtc": { "type": "string", "format": "date-time" },
+    "capturedAtMonoMs": { "type": "integer", "minimum": 0 },
+    "renderHint": {
+      "enum": ["ORIGINAL", "REPLACE_TEXT", "BILINGUAL", "BUBBLE", "OVERLAY", "SIDE_PANEL", "SUBTITLE"]
+    },
+    "sensitive": {
+      "type": "object",
+      "required": ["status"],
+      "additionalProperties": false,
+      "properties": {
+        "status": { "enum": ["SAFE", "SENSITIVE", "UNKNOWN"] },
+        "reasons": { "type": "array", "items": { "type": "string" }, "maxItems": 16 },
+        "scope": { "type": "string", "maxLength": 128 }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "propertyNames": { "type": "string", "maxLength": 64 },
+      "additionalProperties": { "type": "string" },
+      "maxProperties": 64
+    }
+  },
+  "$defs": {
+    "semanticClass": {
+      "type": "object",
+      "required": ["kind", "role", "confidence", "evidence"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": ["PROSE", "MIXED_CONTENT", "CODE", "IDENTIFIER", "LOCATOR", "NUMERIC", "FORMULA", "NAMED_ENTITY", "UNKNOWN"]
+        },
+        "role": {
+          "enum": ["BODY", "HEADING", "NAVIGATION", "BUTTON", "LABEL", "TOOLTIP", "FORM_TEXT", "ERROR_MESSAGE", "TABLE_CELL", "CAPTION", "SUBTITLE", "NONE"]
+        },
+        "entityType": {
+          "enum": [
+            "INLINE_CODE", "COMMAND", "PATH", "URL", "EMAIL", "IP_ADDRESS", "DOMAIN", "VERSION",
+            "HASH", "UUID", "API_NAME", "FUNCTION_NAME", "CLASS_NAME", "VARIABLE_NAME",
+            "PACKAGE_NAME", "LATEX", "PERSON_NAME", "BRAND", "PRODUCT_NAME", "OTHER"
+          ]
+        },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "evidence": { "type": "array", "items": { "type": "string" }, "maxItems": 16 }
+      }
+    },
+    "geometry": {
+      "type": "object",
+      "required": ["space", "sourceId", "rect", "captureFrameId", "transformVersion"],
+      "additionalProperties": false,
+      "properties": {
+        "space": { "enum": ["DOM_CSS_PX", "SCREEN_PHYSICAL_PX", "WINDOW_PHYSICAL_PX", "IMAGE_PX"] },
+        "sourceId": { "type": "string" },
+        "rect": {
+          "type": "object",
+          "required": ["x", "y", "width", "height"],
+          "additionalProperties": false,
+          "properties": {
+            "x": { "type": "number" },
+            "y": { "type": "number" },
+            "width": { "type": "number", "minimum": 0 },
+            "height": { "type": "number", "minimum": 0 }
+          }
+        },
+        "polygon": { "type": "array", "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 } },
+        "captureFrameId": { "type": "string" },
+        "transformVersion": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}

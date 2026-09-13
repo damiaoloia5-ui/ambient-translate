@@ -1,0 +1,111 @@
+{
+  "schema": "ambient-translate-evidence/1.0",
+  "phase": "1",
+  "scope": "contracts-golden-corpus",
+  "timestampUtc": "2026-09-13T06:17:52.808351+00:00",
+  "gitCommit": "ec9bb575e908402213f674102bc70a3a257255b3",
+  "gitBranch": "master",
+  "dirtyPaths": [
+    "M docs/toolchain-lock.md",
+    " M tests/golden/corpus-manifest.json",
+    " M tools/gate/run.ps1",
+    "?? .cargo/",
+    "?? Cargo.lock",
+    "?? Cargo.toml",
+    "?? core/",
+    "?? docs/evidence/.p1-commands.json",
+    "?? docs/evidence/gate-runs/20260913T0617202544715Z/",
+    "?? docs/evidence/gate-runs/20260913T0617254313670Z/",
+    "?? rust-toolchain.toml",
+    "?? tests/golden/authored/",
+    "?? tests/golden/corpus-holdout.jsonl",
+    "?? tests/golden/corpus-main.jsonl",
+    "?? tools/contracts/",
+    "?? tools/gate/dependency_check.py",
+    "?? tools/golden/"
+  ],
+  "commands": [
+    {
+      "command": "cargo fmt --all --check",
+      "exitCode": 0,
+      "logPath": null
+    },
+    {
+      "command": "cargo clippy --workspace --all-targets -- -D warnings",
+      "exitCode": 0,
+      "logPath": null
+    },
+    {
+      "command": "cargo test --workspace",
+      "exitCode": 0,
+      "logPath": "docs/evidence/gate-runs/20260913T0617254313670Z/cargo-test.log"
+    },
+    {
+      "command": "cargo build -p ambient-wasm --target wasm32-unknown-unknown",
+      "exitCode": 0,
+      "logPath": null
+    },
+    {
+      "command": "python tools/contracts/validate_contracts.py",
+      "exitCode": 0,
+      "logPath": "docs/evidence/gate-runs/20260913T0617202544715Z/validate-contracts.log"
+    },
+    {
+      "command": "python tools/gate/dependency_check.py",
+      "exitCode": 0,
+      "logPath": "docs/evidence/gate-runs/20260913T0617202544715Z/dependency-check.log"
+    }
+  ],
+  "automated": {
+    "recordedFrom": "real executions; NOT_RUN recorded explicitly, no stubs"
+  },
+  "manual": {
+    "notes": "P1.1 5 JSON Schema 2020-12 files in core/contracts/schemas; Rust contract types with strict UTF-8 byte/span validation. P1.2 analyze/prepare/accept skeleton + nonce token scheme with escape + exact restore; WASM(cabi buffer ABI)/CABI(NUL-terminated, catch_unwind)/UniFFI(0.29 sync facade) bindings; native vs WASM equivalence 100% over 512 segments via wasmtime real execution. P1.3 corpus 512 contract-format segments (main 402: keep117/mixed128/translate135/block18/defer4; holdout 110 document-level) built from hand-authored markers tests/golden/authored/*.jsonl with offline deterministic byte-offset tool; seed 52 converted with sensitive-priority fix (SENSITIVE->BLOCK outranks KEEP). P1.4 geometry TransformSnapshot + property tests; session epoch/revision state machine tests; 13 negative tests (invalid UTF8, boundaries, overlap, original mismatch, schema major, oversize raw/metadata, bad BCP47, duplicate ids, transcript timing). P1.5 gate runner core/contracts nodes + dependency direction check 0 violations. UniFFI facade compiles; Kotlin/Swift generation deferred to P8/P11 as planned."
+  },
+  "performance": {},
+  "security": {},
+  "artifacts": [
+    {
+      "path": "core/contracts/schemas/translation-segment.v1.schema.json",
+      "sha256": "9224c962ebcc936367f8db9c0e88ceda11195f81c345c48a1272f9d03ef78a51",
+      "bytes": 8252
+    },
+    {
+      "path": "core/contracts/schemas/translation-request.v1.schema.json",
+      "sha256": "65c466359d8142640e5d4facd03ace14ad48cdacd2fdd2c06b3843de2f5e3424",
+      "bytes": 1584
+    },
+    {
+      "path": "core/contracts/schemas/translation-response.v1.schema.json",
+      "sha256": "36b8332ae0582d647f1f560681333914ba9534ca5be2631849161d15dae6e487",
+      "bytes": 1003
+    },
+    {
+      "path": "core/contracts/schemas/render-plan.v1.schema.json",
+      "sha256": "84ae7ebffd2b5be3b8af4a7fa82e2ea0db2a77056830fa7052d02f799ad36d9f",
+      "bytes": 1029
+    },
+    {
+      "path": "core/contracts/schemas/provider-capabilities.v1.schema.json",
+      "sha256": "ef42a4a3d018d0c773fd985bad36c15b7af2ccfbced4b0a9432ab837069d07e8",
+      "bytes": 984
+    },
+    {
+      "path": "tests/golden/corpus-main.jsonl",
+      "sha256": "e2da38b726cbf7ffc767c74f776273ed2c72ad2d7df947c4b0e32183a15afdc3",
+      "bytes": 478534
+    },
+    {
+      "path": "tests/golden/corpus-holdout.jsonl",
+      "sha256": "be4934525de49f4789124690d311d1428ea8cf0b2c14f94ba43cc1b577cf6504",
+      "bytes": 132276
+    }
+  ],
+  "risks": [
+    "wasmtime dev-dep is heavy; acceptable for equivalence gate",
+    "token alphabet uses PUA chars; P2 must verify OPUS tokenizer passes them through or switch alphabet"
+  ],
+  "gateStatus": "PASS",
+  "releaseStatus": null,
+  "externalBlockers": []
+}

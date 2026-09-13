@@ -1,0 +1,22 @@
+{
+    "node":  "contracts",
+    "timestampUtc":  "2026-09-13T06:17:20.8204643Z",
+    "workingDirectory":  "D:\\AIProjects\\ambient-translate",
+    "steps":  [
+                  {
+                      "node":  "contracts",
+                      "step":  "validate-contracts",
+                      "command":  "python tools/contracts/validate_contracts.py",
+                      "exitCode":  0,
+                      "logPath":  "docs/evidence/gate-runs/20260913T0617202544715Z/validate-contracts.log"
+                  },
+                  {
+                      "node":  "contracts",
+                      "step":  "dependency-check",
+                      "command":  "python tools/gate/dependency_check.py",
+                      "exitCode":  0,
+                      "logPath":  "docs/evidence/gate-runs/20260913T0617202544715Z/dependency-check.log"
+                  }
+              ],
+    "status":  "PASS"
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ambient-translate.local/schemas/translation-response.v1.json",
+  "title": "TranslationResponse v1",
+  "type": "object",
+  "required": ["requestId", "providerId", "modelRevision", "segments"],
+  "additionalProperties": false,
+  "properties": {
+    "requestId": { "type": "string" },
+    "providerId": { "type": "string" },
+    "modelRevision": { "type": "string" },
+    "segments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "sourceRevision", "textOrRuns", "status"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "sourceRevision": { "type": "integer", "minimum": 1 },
+          "textOrRuns": { "type": "string" },
+          "status": { "enum": ["OK", "ERRORED"] },
+          "error": { "type": "string" },
+          "qualityEvidence": true
+        }
+      }
+    },
+    "error": { "type": "string" }
+  }
+}

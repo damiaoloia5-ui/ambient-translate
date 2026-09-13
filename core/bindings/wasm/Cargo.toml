@@ -1,0 +1,17 @@
+[package]
+name = "ambient-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "WASM binding for the shared translation core (browser preflight/restore)."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+translation-core = { path = "../../translation-core" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+wasmtime = "29"

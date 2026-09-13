@@ -28,6 +28,12 @@ Phase 0 环境冻结记录。每个 Phase 只安装该阶段需要的工具；�
 - Android Play 提交政策（规划核查日 2026-09-11）：targetSdk≥36（2026-08-31 起新提交）；minSdk 29 为产品兼容基线；compileSdk≥targetSdk。来源见 docs/04-technology-research.md。
 - .NET10 为规划锁定的 WPF 目标框架；当前本机没有该 SDK，P4 开始时安装并在此记录实测版本。
 
+## 环境备注（2026-09-13 实测）
+
+- `rustup` 直连 static.rust-lang.org 超时；wasm32-unknown-unknown target 通过 `RUSTUP_DIST_SERVER=https://rsproxy.cn` 安装成功。
+- Cargo 直连 crates.io 索引间歇超时；项目级 `.cargo/config.toml` 配置 rsproxy sparse 镜像（仅本环境开发辅助，无网络行为改变）。
+- rust-toolchain.toml 锁 `channel = "stable"`（规划 P0.3 要求 "Rust stable"）；实测解析版本 1.96.0。
+
 ## 记录规则
 
 - 每次安装/升级工具后立即更新本表并注明实测命令输出。

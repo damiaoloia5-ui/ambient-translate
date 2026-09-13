@@ -1,41 +1,54 @@
 {
-  "version": "seed-v1",
-  "segmentCount": 52,
-  "subtitleSequenceCount": 8,
-  "source": "self-authored",
-  "planningOnly": true,
+  "version": "corpus-v2-p1",
+  "segments": {
+    "seedPlanningArtifact": {
+      "path": "tests/golden/segments.seed.jsonl",
+      "segmentCount": 52,
+      "note": "original planning seed; historical format, kept verbatim"
+    },
+    "main": {
+      "path": "tests/golden/corpus-main.jsonl",
+      "segmentCount": 402,
+      "keep": 117,
+      "partialTranslate": 128,
+      "translate": 135,
+      "block": 18,
+      "defer": 4,
+      "source": "authored markers in tests/golden/authored/*.jsonl (excluding holdout.jsonl) + converted planning seed"
+    },
+    "holdout": {
+      "path": "tests/golden/corpus-holdout.jsonl",
+      "segmentCount": 110,
+      "note": "document-level holdout; not consumed by development tests until final evaluation"
+    },
+    "totalContractFormat": 512
+  },
+  "provenance": {
+    "authoring": "hand-authored marker JSONL; byte offsets computed offline by tools/golden/build_corpus.py (deterministic encoder, not the engine under test); Rust gate re-validates boundaries, slice equality, overlap",
+    "independence": "expected actions/spans authored independently of the classifier; classifier outputs never used as truth",
+    "date": "2026-09-13"
+  },
+  "rebuild": "python tools/golden/build_corpus.py (must be deterministic; enforced by tools/contracts/validate_contracts.py)",
+  "subtitleSequences": {
+    "path": "tests/golden/subtitle-sequences.json",
+    "sequenceCount": 8,
+    "note": "carried over from seed; consumed in P6"
+  },
   "audio": {
     "status": "NOT_RECORDED",
     "requiredCategories": [
-      "clean_speech",
-      "movie_style_dialogue",
-      "background_music",
-      "multiple_speakers",
-      "fast_speech",
-      "accent",
-      "whispering",
-      "noise",
-      "technical_speech",
-      "short_utterances",
-      "long_utterances"
+      "clean_speech", "movie_style_dialogue", "background_music", "multiple_speakers",
+      "fast_speech", "accent", "whispering", "noise", "technical_speech",
+      "short_utterances", "long_utterances"
     ],
     "minimumClipsPerCategory": 10,
     "minimumSpeechMinutes": 60,
     "minimumNegativeMinutes": 10,
     "requiredAssetMetadata": [
-      "assetId",
-      "sha256",
-      "author",
-      "license",
-      "consent",
-      "allowedUses",
-      "sourceUrlOrRecordingRecord",
-      "referenceTranscript",
-      "segmentTimes",
-      "referenceTranslation",
-      "speakerLabelsIfKnown"
+      "assetId", "sha256", "author", "license", "consent", "allowedUses",
+      "sourceUrlOrRecordingRecord", "referenceTranscript", "segmentTimes",
+      "referenceTranslation", "speakerLabelsIfKnown"
     ],
     "admission": "No unlicensed movie/audio downloads; original recordings or documented authorized assets only"
   }
 }
-

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ambient-translate.local/schemas/render-plan.v1.json",
+  "title": "RenderPlan v1",
+  "type": "object",
+  "required": [
+    "segmentId", "expectedRevision", "expectedSourceDigest",
+    "mode", "runs", "geometryVersion", "restoreToken"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "segmentId": { "type": "string" },
+    "expectedRevision": { "type": "integer", "minimum": 1 },
+    "expectedSourceDigest": { "type": "string" },
+    "mode": { "enum": ["REPLACE_TEXT", "BILINGUAL", "SIDE_PANEL", "SUBTITLE"] },
+    "runs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["text", "isProtected"],
+        "additionalProperties": false,
+        "properties": {
+          "text": { "type": "string" },
+          "isProtected": { "type": "boolean" }
+        }
+      }
+    },
+    "geometryVersion": { "type": "integer", "minimum": 0 },
+    "restoreToken": { "type": "string" }
+  }
+}

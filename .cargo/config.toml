@@ -1,0 +1,11 @@
+# Registry mirror for this development environment (crates.io sparse
+# index is intermittently unreachable from the build machine).
+# Remove/override if building in an environment with direct access.
+[source.crates-io]
+replace-with = 'rsproxy-sparse'
+
+[source.rsproxy-sparse]
+registry = "sparse+https://rsproxy.cn/index/"
+
+[net]
+git-fetch-with-cli = true

@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ambient-translate.local/schemas/translation-request.v1.json",
+  "title": "TranslationRequest v1",
+  "type": "object",
+  "required": [
+    "requestId", "profileId", "segmentIds", "preparedRuns",
+    "glossarySnapshotId", "localePair", "deadlineMonoMs", "policyVersion"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "requestId": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "profileId": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "segmentIds": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "preparedRuns": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["segmentId", "runIndex", "text", "tokenMap", "nonce"],
+        "additionalProperties": false,
+        "properties": {
+          "segmentId": { "type": "string" },
+          "runIndex": { "type": "integer", "minimum": 0 },
+          "text": { "type": "string" },
+          "tokenMap": {
+            "type": "object",
+            "additionalProperties": { "type": "string" }
+          },
+          "nonce": { "type": "string", "pattern": "^[0-9a-fA-F]{8}$" }
+        }
+      }
+    },
+    "context": true,
+    "glossarySnapshotId": { "type": "string", "maxLength": 64 },
+    "localePair": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": { "type": "string" }
+    },
+    "deadlineMonoMs": { "type": "integer", "minimum": 0 },
+    "policyVersion": { "type": "string", "maxLength": 32 }
+  }
+}

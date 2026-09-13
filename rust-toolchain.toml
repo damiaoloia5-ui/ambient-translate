@@ -1,0 +1,5 @@
+[toolchain]
+# Plan P0.3 locks "Rust stable"; resolved+verified version recorded in
+# docs/toolchain-lock.md (1.96.0, ac68faa20 2026-05-25 at Phase 0/1).
+channel = "stable"
+profile = "minimal"

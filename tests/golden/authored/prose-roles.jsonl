@@ -1,0 +1,85 @@
+{"id": "P001", "category": "prose_article", "raw": "The library opens at nine in the morning and closes at sunset.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY", "ref": ["图书馆早上九点开门，日落闭馆。"]}
+{"id": "P002", "category": "prose_article", "raw": "Researchers spent two decades mapping the cave system by hand.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY"}
+{"id": "P003", "category": "prose_article", "raw": "The new bridge reduces travel time between the two cities by half.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY"}
+{"id": "P004", "category": "prose_article", "raw": "Local farmers adopted the irrigation method after a successful pilot season.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY"}
+{"id": "P005", "category": "prose_article", "raw": "The committee will publish its findings in the spring report.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY"}
+{"id": "P006", "category": "prose_heading", "raw": "Getting started with the workspace", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "HEADING"}
+{"id": "P007", "category": "prose_heading", "raw": "Frequently asked questions", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "HEADING"}
+{"id": "P008", "category": "prose_heading", "raw": "Troubleshooting common installation errors", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "HEADING"}
+{"id": "P009", "category": "prose_heading", "raw": "What's new in this release", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "HEADING"}
+{"id": "P010", "category": "prose_heading", "raw": "Migrating from version 3 to version 4", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "HEADING", "note": "version words not digits; numbers appear as words"}
+{"id": "P011", "category": "ui_button", "raw": "Submit", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BUTTON"}
+{"id": "P012", "category": "ui_button", "raw": "Cancel", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BUTTON"}
+{"id": "P013", "category": "ui_button", "raw": "Download all attachments", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BUTTON"}
+{"id": "P014", "category": "ui_button", "raw": "Try again", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BUTTON"}
+{"id": "P015", "category": "ui_button", "raw": "Save and continue later", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BUTTON"}
+{"id": "P016", "category": "ui_nav", "raw": "Home", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "NAVIGATION"}
+{"id": "P017", "category": "ui_nav", "raw": "Previous chapter", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "NAVIGATION"}
+{"id": "P018", "category": "ui_nav", "raw": "Skip to main content", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "NAVIGATION"}
+{"id": "P019", "category": "ui_nav", "raw": "Back to search results", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "NAVIGATION"}
+{"id": "P020", "category": "ui_label", "raw": "First name", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "LABEL"}
+{"id": "P021", "category": "ui_label", "raw": "Shipping address", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "LABEL"}
+{"id": "P022", "category": "ui_label", "raw": "Preferred language for subtitles", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "LABEL"}
+{"id": "P023", "category": "ui_tooltip", "raw": "Drag the slider to adjust playback speed.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "TOOLTIP"}
+{"id": "P024", "category": "ui_tooltip", "raw": "Double-click a word to look it up.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "TOOLTIP"}
+{"id": "P025", "category": "ui_error", "raw": "The server rejected your request because the session expired.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "ERROR_MESSAGE"}
+{"id": "P026", "category": "ui_error", "raw": "We could not verify your email address. Please check your inbox.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "ERROR_MESSAGE"}
+{"id": "P027", "category": "ui_error", "raw": "Upload failed because the file is larger than the allowed size.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "ERROR_MESSAGE"}
+{"id": "P028", "category": "ui_table", "raw": "Region", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "TABLE_CELL"}
+{"id": "P029", "category": "ui_table", "raw": "North", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "TABLE_CELL"}
+{"id": "P030", "category": "ui_table", "raw": "Total revenue", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "TABLE_CELL"}
+{"id": "P031", "category": "ui_caption", "raw": "Figure 3 shows the annotated spans for the sample page.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "CAPTION"}
+{"id": "P032", "category": "ui_caption", "raw": "The chart compares cold and warm startup times.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "CAPTION"}
+{"id": "P033", "category": "subtitle_prose", "raw": "I told them we would finish the job before dawn.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "SUBTITLE", "sourceType": "ASR"}
+{"id": "P034", "category": "subtitle_prose", "raw": "Don't touch anything until the police arrive.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "SUBTITLE", "sourceType": "ASR"}
+{"id": "P035", "category": "subtitle_prose", "raw": "She said the meeting was moved to Thursday afternoon.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "SUBTITLE", "sourceType": "ASR"}
+{"id": "P036", "category": "subtitle_prose", "raw": "We're losing altitude; brace for a rough landing.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "SUBTITLE", "sourceType": "ASR"}
+{"id": "P037", "category": "prose_news", "raw": "The city council approved the budget after a long debate last night.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY"}
+{"id": "P038", "category": "prose_news", "raw": "Analysts expect the merger to close before the end of the quarter.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY"}
+{"id": "P039", "category": "prose_news", "raw": "Heavy rain disrupted train services across the coastal provinces.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY"}
+{"id": "P040", "category": "prose_news", "raw": "The exhibition features works borrowed from private collectors.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY"}
+{"id": "P041", "category": "prose_qa", "raw": "How do I reset my password without access to my email?", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY"}
+{"id": "P042", "category": "prose_qa", "raw": "Why does the download stop at ninety-nine percent?", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY"}
+{"id": "P043", "category": "prose_qa", "raw": "Is it possible to run the tool without installing anything?", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY"}
+{"id": "P044", "category": "prose_tech_doc", "raw": "The adapter converts platform observations into shared segments.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY"}
+{"id": "P045", "category": "prose_tech_doc", "raw": "Each worker process owns exactly one inference context at a time.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY"}
+{"id": "P046", "category": "prose_tech_doc", "raw": "Caches are keyed by content and policy, never by user identity.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY"}
+{"id": "P047", "category": "prose_tech_doc", "raw": "Subtitles prefer stable revisions over the freshest partial text.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY"}
+{"id": "P048", "category": "prose_tech_doc", "raw": "Permission prompts are shown before any capture begins, not after.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY"}
+{"id": "P049", "category": "prose_tech_doc", "raw": "The overlay never steals focus from the window beneath it.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY"}
+{"id": "P050", "category": "prose_tech_doc", "raw": "Offline mode remains fully functional without an account.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY"}
+{"id": "P051", "category": "prose_long", "raw": "When the first explorers reached the valley, they found terraces already cut into the hillsides, irrigation channels still carrying water, and stone markers whose meaning had been forgotten by the villages below.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY"}
+{"id": "P052", "category": "prose_long", "raw": "Although the manuscript survived the fire, the binding was destroyed, and conservators spent three years separating pages that had fused together before any transcription work could begin.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY"}
+{"id": "P053", "category": "prose_negation", "raw": "The feature is not available on devices without a hardware encoder.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY", "note": "negation-sensitive sample"}
+{"id": "P054", "category": "prose_negation", "raw": "Never store the recovery phrase in a plain text file.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY", "note": "negation-sensitive sample"}
+{"id": "P055", "category": "prose_negation", "raw": "Only administrators may revoke keys; regular users cannot.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY", "note": "negation-sensitive sample"}
+{"id": "P056", "category": "prose_negation", "raw": "The trial does not require a credit card and never charges automatically.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY", "note": "negation-sensitive sample"}
+{"id": "P057", "category": "prose_negation", "raw": "Disabling the cache will not remove previously downloaded models.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY", "note": "negation-sensitive sample"}
+{"id": "P058", "category": "prose_negation", "raw": "Uninstalling the app does not delete your glossary files.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY", "note": "negation-sensitive sample"}
+{"id": "P059", "category": "prose_quantity", "raw": "The archive holds more than three thousand photographs.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY", "note": "quantity-sensitive sample"}
+{"id": "P060", "category": "prose_quantity", "raw": "Fewer than ten percent of applicants passed the first round.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY", "note": "quantity-sensitive sample"}
+{"id": "P061", "category": "prose_quantity", "raw": "Each batch contains at most one hundred segments.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY", "note": "quantity-sensitive sample"}
+{"id": "P062", "category": "prose_quantity", "raw": "The reservoir supplies roughly two million residents.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY", "note": "quantity-sensitive sample"}
+{"id": "P063", "category": "prose_temporal", "raw": "The shop is closed on Sundays and public holidays.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY"}
+{"id": "P064", "category": "prose_temporal", "raw": "Results are announced within two business days after the exam.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY"}
+{"id": "P065", "category": "prose_temporal", "raw": "The lecture was postponed until the following week.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY"}
+{"id": "P066", "category": "form_text", "raw": "Describe the problem you encountered, including any error text.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "FORM_TEXT"}
+{"id": "P067", "category": "form_text", "raw": "Enter a short biography visible on your public profile.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "FORM_TEXT"}
+{"id": "P068", "category": "form_placeholder", "raw": "Search documentation", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "FORM_TEXT"}
+{"id": "P069", "category": "form_placeholder", "raw": "you@example.com", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "FORM_TEXT", "note": "placeholder example; engine may treat as locator"}
+{"id": "P070", "category": "aria_link", "raw": "Read the full accessibility statement", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "NAVIGATION"}
+{"id": "P071", "category": "aria_link", "raw": "Leave a comment on this article", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "NAVIGATION"}
+{"id": "P072", "category": "aria_link", "raw": "Jump to the references section", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "NAVIGATION"}
+{"id": "P073", "category": "dialogue", "raw": "\"Are you sure this is the right road?\" she asked quietly.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY"}
+{"id": "P074", "category": "dialogue", "raw": "\"We'll know soon enough,\" he replied, checking the map again.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY"}
+{"id": "P075", "category": "quote_block", "raw": "Simplicity is a great virtue but it requires hard work to achieve it.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY"}
+{"id": "P076", "category": "footnote", "raw": "The estimate excludes weekends and statutory holidays.", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY"}
+{"id": "P077", "category": "empty_ish", "raw": "—", "spans": [], "expect": "KEEP", "kind": "UNKNOWN", "role": "NONE", "note": "pure punctuation: nothing to translate"}
+{"id": "P078", "category": "empty_ish", "raw": "***", "spans": [], "expect": "KEEP", "kind": "UNKNOWN", "role": "NONE", "note": "pure punctuation"}
+{"id": "P079", "category": "empty_ish", "raw": "· · ·", "spans": [], "expect": "KEEP", "kind": "UNKNOWN", "role": "NONE", "note": "pure punctuation"}
+{"id": "P080", "category": "single_token", "raw": "OK", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BUTTON", "note": "short label still translatable"}
+{"id": "P081", "category": "single_token", "raw": "Yes", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BUTTON"}
+{"id": "P082", "category": "single_token", "raw": "No", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BUTTON"}
+{"id": "P083", "category": "single_token", "raw": "Loading…", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "LABEL"}
+{"id": "P084", "category": "single_token", "raw": "Read more", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "NAVIGATION"}
+{"id": "P085", "category": "mixed_lang", "raw": "The café serves breakfast all day, très bien!", "spans": [], "expect": "TRANSLATE", "kind": "PROSE", "role": "BODY", "sourceLanguage": "en", "note": "minor French tail; primary en"}

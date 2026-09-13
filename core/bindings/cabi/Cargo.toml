@@ -1,0 +1,14 @@
+[package]
+name = "ambient-cabi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "C ABI binding for the translation core (Windows broker consumer)."
+
+[lib]
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+translation-core = { path = "../../translation-core" }
+serde = { workspace = true }
+serde_json = { workspace = true }

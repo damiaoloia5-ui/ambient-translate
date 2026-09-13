@@ -1,6 +1,6 @@
 # Ambient Translate gate runner.
 # Real command execution only: missing tool => NOT_RUN with recorded exitCode.
-# Logs go to docs/evidence/gate-runs/<timestamp>/ (gitignored *.log? No - keep them, they are synthetic-only).
+# Logs go to docs/evidence/gate-runs/<timestamp>/.
 param(
     [Parameter(Mandatory = $true)]
     [ValidateSet('planning', 'core', 'contracts', 'web', 'all')]
@@ -21,11 +21,13 @@ function Invoke-Step {
     param([string]$Name, [string[]]$Command)
     $logRel = "docs/evidence/gate-runs/$stamp/$Name.log"
     $logAbs = Join-Path $root $logRel
-    if ($Command.Count -eq 1) { $exe = $Command[0]; $args = @() } else { $exe = $Command[0]; $args = $Command[1..($Command.Count - 1)] }
+    $exe = $Command[0]
+    $args = @()
+    if ($Command.Count -gt 1) { $args = $Command[1..($Command.Count - 1)] }
     & $exe @args *> $logAbs
     $code = $LASTEXITCODE
     $script:results.Add([ordered]@{
-        node = $Node; step = $Name; command = ($Command -join ' ');
+        node  = $Node; step = $Name; command = ($Command -join ' ')
         exitCode = $code; logPath = $logRel
     })
     Write-Host ("{0,-40} exit={1}" -f $Name, $code)
@@ -49,15 +51,12 @@ switch ($Node) {
             Invoke-Step 'cargo-fmt-check' @('cargo', 'fmt', '--all', '--check') | Out-Null
             Invoke-Step 'cargo-clippy' @('cargo', 'clippy', '--workspace', '--all-targets', '--', '-D', 'warnings') | Out-Null
             Invoke-Step 'cargo-test' @('cargo', 'test', '--workspace') | Out-Null
+            Invoke-Step 'wasm-build' @('cargo', 'build', '-p', 'ambient-wasm', '--target', 'wasm32-unknown-unknown') | Out-Null
         }
     }
     'contracts' {
-        if (Test-Path 'tools/contracts/validate_contracts.py') {
-            Invoke-Step 'validate-contracts' @('python', 'tools/contracts/validate_contracts.py') | Out-Null
-        } else {
-            Write-Host 'contracts validator not implemented yet -> NOT_RUN (expected until P1)'
-            $results.Add([ordered]@{ node = 'contracts'; step = 'validate-contracts'; command = 'python tools/contracts/validate_contracts.py'; exitCode = $null; logPath = $null; status = 'NOT_RUN' })
-        }
+        Invoke-Step 'validate-contracts' @('python', 'tools/contracts/validate_contracts.py') | Out-Null
+        Invoke-Step 'dependency-check' @('python', 'tools/gate/dependency_check.py') | Out-Null
     }
     'web' {
         if (-not (Test-CommandExists 'pnpm')) {
@@ -80,12 +79,12 @@ switch ($Node) {
     }
 }
 
-$failed = @($results | Where-Object { $_.exitCode -ne 0 -and $_.exitCode -ne $null })
+$failed = @($results | Where-Object { $_.exitCode -ne 0 -and $null -ne $_.exitCode })
 $manifest = [ordered]@{
-    node = $Node; timestampUtc = (Get-Date).ToUniversalTime().ToString('o')
+    node             = $Node; timestampUtc = (Get-Date).ToUniversalTime().ToString('o')
     workingDirectory = $root
-    steps = $results
-    status = if ($failed.Count -gt 0) { 'FAIL' } else { 'PASS' }
+    steps            = $results
+    status           = if ($failed.Count -gt 0) { 'FAIL' } else { 'PASS' }
 }
 $manifest | ConvertTo-Json -Depth 5 | Set-Content (Join-Path $runDir 'manifest.json')
 Write-Host "gate=$Node status=$($manifest.status) evidence=$runDir"

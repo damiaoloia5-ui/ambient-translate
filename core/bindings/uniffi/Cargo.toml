@@ -1,0 +1,16 @@
+[package]
+name = "ambient-uniffi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "UniFFI sync facade for Android (Kotlin) and iOS (Swift)."
+
+[lib]
+crate-type = ["cdylib", "staticlib", "rlib"]
+name = "ambient_uniffi"
+
+[dependencies]
+translation-core = { path = "../../translation-core" }
+uniffi = { version = "0.29", features = ["cli"] }
+serde = { workspace = true }
+serde_json = { workspace = true }

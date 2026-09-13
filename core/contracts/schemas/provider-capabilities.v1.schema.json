@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ambient-translate.local/schemas/provider-capabilities.v1.json",
+  "title": "ProviderCapabilities v1",
+  "type": "object",
+  "required": [
+    "providerId", "languages", "offline", "supportsContext",
+    "supportsStructuredTokens", "supportsPartial", "maxInputTokens",
+    "maxBatchBytes", "modelRevision", "licenseStatus"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "providerId": { "type": "string" },
+    "languages": { "type": "array", "items": { "type": "string" } },
+    "offline": { "type": "boolean" },
+    "supportsContext": { "type": "boolean" },
+    "supportsStructuredTokens": { "type": "boolean" },
+    "supportsPartial": { "type": "boolean" },
+    "maxInputTokens": { "type": "integer", "minimum": 1 },
+    "maxBatchBytes": { "type": "integer", "minimum": 1 },
+    "modelRevision": { "type": "string" },
+    "licenseStatus": { "enum": ["APPROVED", "HOLD", "UNKNOWN"] }
+  }
+}
