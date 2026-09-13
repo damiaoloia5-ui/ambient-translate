@@ -1,0 +1,17 @@
+[package]
+name = "ambient-broker"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Headless broker CLI: source -> Core -> local CT2 NMT -> guard -> RenderPlan."
+
+[[bin]]
+name = "ambient-broker"
+path = "src/main.rs"
+
+[dependencies]
+translation-core = { path = "../../core/translation-core" }
+spm = { path = "../../engines/translation/spm" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }

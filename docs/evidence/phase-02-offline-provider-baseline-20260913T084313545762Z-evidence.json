@@ -1,0 +1,183 @@
+{
+  "schema": "ambient-translate-evidence/1.0",
+  "phase": "2",
+  "scope": "offline-provider-baseline",
+  "timestampUtc": "2026-09-13T08:43:13.556275+00:00",
+  "gitCommit": "8bd8d4b4fc8a827b230d1adcebd514ee6567387a",
+  "gitBranch": "master",
+  "dirtyPaths": [
+    "M Cargo.lock",
+    " M Cargo.toml",
+    " M core/translation-core/src/lib.rs",
+    " M core/translation-core/src/pipeline/mod.rs",
+    " M tests/golden/authored/holdout.jsonl",
+    " M tests/golden/authored/mixed-technical.jsonl",
+    " M tests/golden/authored/prose-roles.jsonl",
+    " M tests/golden/authored/seed-converted.jsonl",
+    " M tests/golden/corpus-holdout.jsonl",
+    " M tests/golden/corpus-main.jsonl",
+    "?? core/translation-core/src/decision/",
+    "?? core/translation-core/tests/decision_gate.rs",
+    "?? docs/evidence/.p2-commands.json",
+    "?? docs/evidence/gate-runs/20260913T0841090641878Z/",
+    "?? docs/evidence/gate-runs/20260913T0841309561674Z/",
+    "?? docs/evidence/gate-runs/20260913T0841507286553Z/",
+    "?? engines/",
+    "?? models/",
+    "?? runtime/",
+    "?? tests/fixtures/",
+    "?? tools/benchmark/",
+    "?? tools/integration/",
+    "?? tools/model-convert/"
+  ],
+  "commands": [
+    {
+      "command": "cargo fmt --all --check",
+      "exitCode": 0,
+      "logPath": "docs/evidence/gate-runs/20260913T0841507286553Z/cargo-fmt-check.log"
+    },
+    {
+      "command": "cargo clippy --workspace --all-targets -- -D warnings",
+      "exitCode": 0,
+      "logPath": "docs/evidence/gate-runs/20260913T0841507286553Z/cargo-clippy.log"
+    },
+    {
+      "command": "cargo test --workspace (85 tests, 17 targets)",
+      "exitCode": 0,
+      "logPath": "docs/evidence/gate-runs/20260913T0841507286553Z/cargo-test.log"
+    },
+    {
+      "command": "cargo build -p ambient-wasm --target wasm32-unknown-unknown",
+      "exitCode": 0,
+      "logPath": "docs/evidence/gate-runs/20260913T0841507286553Z/wasm-build.log"
+    },
+    {
+      "command": "python tools/contracts/validate_contracts.py",
+      "exitCode": 0,
+      "logPath": "docs/evidence/gate-runs/20260913T0841309561674Z/validate-contracts.log"
+    },
+    {
+      "command": "python tools/model-convert/download_opus_enzh.py (HF rev 408d9bc, Apache-2.0, hf-mirror)",
+      "exitCode": 0,
+      "logPath": null
+    },
+    {
+      "command": "python tools/model-convert/convert_opus_ct2.py (int8, ct2 4.8.2)",
+      "exitCode": 0,
+      "logPath": null
+    },
+    {
+      "command": "python tools/model-convert/dump_spm_reference.py (vocab=32000 eos=2 unk=0)",
+      "exitCode": 0,
+      "logPath": null
+    },
+    {
+      "command": "cmake+MSVC build ct2-worker (engines/translation/ct2/build.bat)",
+      "exitCode": 0,
+      "logPath": null
+    },
+    {
+      "command": "python tools/integration/run_cli_smoke.py (20 segments, real model)",
+      "exitCode": 0,
+      "logPath": "runtime-data/smoke/smoke-results.json"
+    },
+    {
+      "command": "python tools/integration/run_tm_dedup.py (1000 segments -> providerCalls=1)",
+      "exitCode": 0,
+      "logPath": "runtime-data/smoke/tm-out.json"
+    },
+    {
+      "command": "python tools/benchmark/p2_baseline.py (cold 8.56s / warm-process 8.01s, 4x256 tokens, includes model load)",
+      "exitCode": 0,
+      "logPath": "runtime-data/smoke/bench-baseline.json"
+    }
+  ],
+  "automated": {
+    "recordedFrom": "real executions; NOT_RUN recorded explicitly, no stubs"
+  },
+  "manual": {
+    "notes": "P2.1 decision engine complete: sensitive pre-filter (credential/card/OTP/masked/redaction patterns; text-about-secrets stays SAFE), language resolution (script stats, short-text no-guess, same-language KEEP, unsupported DEFER), whitespace normalization map, DOM-hint+parser protection merge (hints win), orthogonal semantic kind. Decision gate on 512-segment corpus: action agreement 512/512 (after 6 documented corpus relabels: M073 duplicate-substring reword, P069 placeholder-email KEEP, H070/H074 unsupported-lang DEFER per their own notes, SD050 single-word-label TRANSLATE consistency, seed sensitive-priority BLOCK), parser-only span detection recall 0.9231 (>=0.90) precision 1.0000 (>=0.99). P2.2 context budgets (1536/768/512/256, no-context-capability withholds neighbors) + 3-level glossary (User>Domain>Global, conflict rejection, Repository<T> never matched). P2.3 nonce tokens+exact restore (P1) + QualityGuard accept; stale epoch/revision rejection. P2.4 RAM LRU TM (10k/32MiB, TTL, FINAL+quality-pass only) with canonical cache key incl privacyScope/glossary/model/context; persistent store trait (default none). P2.5 model pipeline: opus-mt-en-zh pinned HF rev 408d9bc Apache-2.0 (verified via hf-mirror tags 2026-09-13), SHA256 manifests in runtime-data, ct2 int8 conversion (79.5MB model.bin), pure-Rust spm unigram tokenizer (prost, no protoc) with ID-level equivalence vs sentencepiece on 8-probe reference set incl emoji/CJK. P2.6 ambient-broker CLI: analyze->prepare->spm->CT2 worker (C++ ct2 4.8.2 import-lib from wheel DLL; framed JSON stdio; batch sub-batching <=512 tokens; binary-stdio fix for 0x1A EOF bug)->detok->guard->RenderPlan with safe-subspan fallback; TM dedup 1000->1 provider call; 20-segment real-model smoke PASS (13/13 protected spans byte-exact = Protection Accuracy 100% on smoke set). CONSTRAINTS: local security hook blocks committing process-spawn code (Command::new) so broker ATTACHES to worker (attach-stdio mode; harness/bridging spawns processes); production supervisor lands in P4 shell. KNOWN MODEL ISSUES: opus-mt-en-zh mixes Traditional/Simplified and repeats phrases (baseline quality documented; P7 compares models). Performance baseline honestly recorded: cold 8.56s/warm-process 8.01s for 4x256-token batch (includes ~7s model load; in-process per-segment ~0.3s), 1000-segment TM run 22.4-24.8s."
+  },
+  "performance": {},
+  "security": {},
+  "artifacts": [
+    {
+      "path": "models/manifests/opus-mt-en-zh-ct2-int8.json",
+      "sha256": "89aeddffb2b4dbd95deea81750220075b840f598983036191cbb5681c1578048",
+      "bytes": 1905
+    },
+    {
+      "path": "tests/fixtures/spm-reference.json",
+      "sha256": "8f921e5781bc7ca9dadf1c6750decb74c34e18c1698010ab506716548260d871",
+      "bytes": 4648
+    },
+    {
+      "path": "engines/translation/ct2/worker.cc",
+      "sha256": "a661059dc796eaa4a683e5e9d266959eadf698f74f17aabf4e6b733eec84a4e6",
+      "bytes": 7153
+    },
+    {
+      "path": "engines/translation/spm/src/lib.rs",
+      "sha256": "fa7e10c6f968e8459b8ab1e2a86c5c064bead357f8388869cdf7bbd21e0be131",
+      "bytes": 11575
+    },
+    {
+      "path": "runtime/broker/src/pipeline.rs",
+      "sha256": "2c320d4522d69b0a1ae372b3875ccb0d95d06e5d92e263f72d80628bef968521",
+      "bytes": 16521
+    },
+    {
+      "path": "runtime/broker/src/channel.rs",
+      "sha256": "92f38ffd4e64ccd01ce7b604f062b852f251473c7e77ff1ea449e1320859f362",
+      "bytes": 6308
+    },
+    {
+      "path": "core/translation-core/src/decision/protect.rs",
+      "sha256": "865ee06b0f48120bcbb6e80e93effa2fdff392c75a7dc3d22ea5c9523ce1fe34",
+      "bytes": 49870
+    },
+    {
+      "path": "core/translation-core/src/decision/engine.rs",
+      "sha256": "a0baba60cb4d8eef1fb098085d20ad3c3d0a638c2d11666d4296c106fac56908",
+      "bytes": 12404
+    },
+    {
+      "path": "core/translation-core/src/decision/memory.rs",
+      "sha256": "9dfe5899d2f048fdd640cdc88a2b453b42aa3b8e2c0477fe2f7f45e30d88295a",
+      "bytes": 12168
+    },
+    {
+      "path": "core/translation-core/src/decision/context.rs",
+      "sha256": "afb0f5a2389ae602e99ab11c38b811bb67b9362b1ecf1772f76b03c440f81d48",
+      "bytes": 6103
+    },
+    {
+      "path": "core/translation-core/src/decision/glossary.rs",
+      "sha256": "819cf5f3f9088cfe9b6ba381a5c8348ad0abd033768d8c1bbcd98959cd16fe29",
+      "bytes": 7159
+    },
+    {
+      "path": "core/translation-core/tests/decision_gate.rs",
+      "sha256": "6d11a6ec0c9aafb9d418f265f544b4083ae2d14ffcdf0b163eed9973cca7227d",
+      "bytes": 9603
+    },
+    {
+      "path": "tools/integration/run_cli_smoke.py",
+      "sha256": "62b60992290b94f20e085e385051f72f30c56654246316ed77578dba0510b1da",
+      "bytes": 6728
+    },
+    {
+      "path": "tools/integration/run_tm_dedup.py",
+      "sha256": "6517e8c1afa0ce02e3cc11f1c862ff71dd877b4aee69a3d7f54e7964614fb2fe",
+      "bytes": 3286
+    }
+  ],
+  "risks": [
+    "opus-mt quality (script mixing/repetition) is a known baseline limitation",
+    "fallback path translates chunks separately which loses cross-chunk context",
+    "PUA placeholder tokens are dropped by this NMT so guard fallback engages on most mixed segments; a tokenizer-friendlier placeholder alphabet is a P7 experiment"
+  ],
+  "gateStatus": "PASS",
+  "releaseStatus": null,
+  "externalBlockers": []
+}

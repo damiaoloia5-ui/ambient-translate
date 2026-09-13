@@ -1,0 +1,37 @@
+{
+  "modelId": "opus-mt-en-zh-ct2-int8",
+  "providerId": "ct2-opus-en-zh",
+  "task": "translation",
+  "sourceLanguage": "en",
+  "targetLanguage": "zh-Hans",
+  "runtime": {
+    "name": "CTranslate2",
+    "version": "4.8.2",
+    "quantization": "int8",
+    "device": "cpu",
+    "sourceOfRuntime": "pip wheel ctranslate2==4.8.2 (cp311 win_amd64); import lib derived from its ctranslate2.dll via dumpbin+lib (docs/evidence phase-02)"
+  },
+  "upstream": {
+    "repository": "Helsinki-NLP/opus-mt-en-zh",
+    "host": "huggingface.co (mirrored via hf-mirror.com)",
+    "revision": "408d9bc410a388e1d9aef112a2daba955b945255",
+    "lastModified": "2023-08-16",
+    "license": "Apache-2.0",
+    "licenseVerified": "2026-09-13 via hf-mirror model API tags: license:apache-2.0",
+    "filesManifest": "runtime-data/models/opus-mt-en-zh-hf/model-manifest.json (SHA256 per file, gitignored runtime data)",
+    "conversionTool": "tools/model-convert/convert_opus_ct2.py (tools venv only)",
+    "convertedManifest": "runtime-data/models/opus-mt-en-zh-ct2/ct2-manifest.json"
+  },
+  "tokenizer": {
+    "type": "sentencepiece-unigram",
+    "files": ["source.spm", "target.spm"],
+    "rustImplementation": "engines/translation/spm (pure Rust; ID-level equivalence vs sentencepiece verified on the 8-probe reference set: tests/fixtures/spm-reference.json)",
+    "eosConvention": "</s> appended to source tokens (Marian)"
+  },
+  "admissionStatus": "APPROVED-FOR-P2-BASELINE",
+  "notes": [
+    "Known quality limitation: opus-mt-en-zh training data mixes Traditional/Simplified and repeats phrases; baseline output mixes scripts (documented in phase-02 evidence; P7 model comparison addresses quality).",
+    "OPUS training-data rights risk is recorded separately in docs/13-license-matrix.md; commercial-bundle admission re-reviewed at P7/P12.",
+    "Binary stdio (0x1A EOF bug) fixed in worker; documented in worker.cc."
+  ]
+}

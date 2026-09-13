@@ -5,6 +5,8 @@ members = [
     "core/bindings/wasm",
     "core/bindings/cabi",
     "core/bindings/uniffi",
+    "engines/translation/spm",
+    "runtime/broker",
 ]
 
 [workspace.package]

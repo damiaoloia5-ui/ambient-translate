@@ -1,0 +1,427 @@
+//! Broker pipeline: segments -> Core analyze/prepare -> spm tokenize ->
+//! CT2 worker -> spm detokenize -> QualityGuard accept -> RenderPlan,
+//! with the designed safe-subspan fallback when the model cannot
+//! preserve protected tokens (docs/06 failure ladder).
+
+use std::time::Duration;
+
+use serde_json::{json, Value};
+use translation_core::contract::segment::{LicenseStatus, ResponseSegment, ResponseSegmentStatus};
+use translation_core::decision::engine::{DecisionEngine, EngineReport};
+use translation_core::{
+    Action, PreparedRun, ProviderCapabilities, RenderMode, RenderPlan, SegmentError,
+    TranslationResponse, TranslationSegment,
+};
+
+use crate::channel::{WorkerChannel, WorkerError};
+use spm::UnigramModel;
+
+#[derive(Debug, thiserror::Error)]
+pub enum PipelineError {
+    #[error("worker: {0}")]
+    Worker(#[from] WorkerError),
+    #[error("core: {0}")]
+    Core(#[from] SegmentError),
+    #[error("model io: {0}")]
+    ModelIo(#[from] std::io::Error),
+}
+
+pub struct Broker {
+    pub engine: DecisionEngine,
+    pub source_spm: UnigramModel,
+    #[allow(dead_code)]
+    pub target_spm: UnigramModel,
+    pub worker: WorkerChannel,
+    /// Session RAM translation memory: repeated segments hit the cache
+    /// and never reach the provider (P2 gate: 1000 repeats => 1 call).
+    pub memory: translation_core::decision::memory::TranslationMemory,
+    /// Provider calls actually issued (for the dedup gate test).
+    pub provider_calls: u64,
+    deadline: Duration,
+}
+
+pub struct TranslationOutcome {
+    pub segment_id: String,
+    pub action: Action,
+    pub report: EngineReport,
+    pub plan: Option<RenderPlan>,
+    /// True when the guarded full-text path was rejected and the
+    /// safe-subspan fallback produced the plan.
+    pub used_fallback: bool,
+    pub fallback_reason: Option<String>,
+}
+
+impl Broker {
+    pub fn new(
+        engine: DecisionEngine,
+        source_spm: UnigramModel,
+        target_spm: UnigramModel,
+        worker: WorkerChannel,
+    ) -> Self {
+        Self {
+            engine,
+            source_spm,
+            target_spm,
+            worker,
+            memory: translation_core::decision::memory::TranslationMemory::new(),
+            provider_calls: 0,
+            deadline: Duration::from_secs(120),
+        }
+    }
+
+    pub fn capabilities(&self) -> ProviderCapabilities {
+        ProviderCapabilities {
+            provider_id: self.worker.provider_id.clone(),
+            languages: vec!["en".into(), "zh-Hans".into()],
+            offline: true,
+            supports_context: false,
+            supports_structured_tokens: true,
+            supports_partial: false,
+            max_input_tokens: self.worker.max_input_tokens(),
+            max_batch_bytes: 65536,
+            model_revision: self.worker.model_revision.clone(),
+            license_status: LicenseStatus::Approved,
+        }
+    }
+
+    /// Full pipeline for a batch of segments.
+    pub fn translate_batch(
+        &mut self,
+        segments: &[TranslationSegment],
+    ) -> Result<Vec<TranslationOutcome>, PipelineError> {
+        let mut outcomes = Vec::new();
+        // 1) Analyze + prepare.
+        let mut translatable: Vec<(usize, EngineReport)> = Vec::new();
+        for (idx, seg) in segments.iter().enumerate() {
+            let report = self.engine.analyze(seg)?;
+            let action = report.action;
+            outcomes.push(TranslationOutcome {
+                segment_id: seg.id.clone(),
+                action,
+                report,
+                plan: None,
+                used_fallback: false,
+                fallback_reason: None,
+            });
+            if matches!(action, Action::Translate | Action::PartialTranslate) {
+                translatable.push((idx, outcomes.last().unwrap().report.clone()));
+            }
+        }
+        if translatable.is_empty() {
+            return Ok(outcomes);
+        }
+
+        // 2) Build segments WITH engine-produced spans for prepare.
+        let mut enriched: Vec<TranslationSegment> = Vec::with_capacity(translatable.len());
+        let mut outcome_slots: Vec<usize> = Vec::with_capacity(translatable.len());
+        for (idx, report) in &translatable {
+            let mut seg = segments[*idx].clone();
+            seg.protected_spans = report.protected_spans.clone();
+            // TM lookup: a FINAL, quality-passed hit skips the provider.
+            let key_inputs = translation_core::decision::memory::key_inputs_for(
+                &seg,
+                report,
+                "session",
+                &self.worker.provider_id,
+                &self.worker.model_revision,
+                1,
+                "",
+            );
+            let key = translation_core::decision::memory::cache_key(&key_inputs);
+            if let Some(entry) = self.memory.get(&key, 30 * 24 * 3600 * 1000) {
+                let slot = outcomes
+                    .iter()
+                    .position(|o| o.segment_id == seg.id)
+                    .unwrap_or(0);
+                outcomes[slot].plan = Some(RenderPlan {
+                    segment_id: seg.id.clone(),
+                    expected_revision: seg.revision,
+                    expected_source_digest: format!("tm:{}", entry.key),
+                    mode: RenderMode::ReplaceText,
+                    runs: vec![translation_core::RenderRun {
+                        text: entry.translated_text,
+                        is_protected: false,
+                    }],
+                    geometry_version: 0,
+                    restore_token: format!("rt-tm:{}", entry.key),
+                });
+                continue;
+            }
+            enriched.push(seg);
+            outcome_slots.push(
+                outcomes
+                    .iter()
+                    .position(|o| o.segment_id == segments[*idx].id)
+                    .unwrap_or(0),
+            );
+        }
+        if enriched.is_empty() {
+            return Ok(outcomes);
+        }
+        let translatable_len = enriched.len();
+        let _ = translatable_len;
+
+        let caps = self.capabilities();
+        let request_id = format!("req-{}", chrono_free_now());
+        let request = translation_core::prepare(
+            &request_id,
+            "cpu-baseline",
+            &enriched,
+            &caps,
+            "gloss-v1",
+            120_000,
+            "pv1",
+        )?;
+
+        // 3) Tokenize prepared runs (piece strings; Marian needs </s>).
+        let eos_piece = "</s>";
+        let runs_json: Vec<Value> = request
+            .prepared_runs
+            .iter()
+            .map(|r| {
+                let mut pieces: Vec<String> = self
+                    .source_spm
+                    .encode(&r.text, false)
+                    .into_iter()
+                    .filter_map(|id| self.source_spm.piece(id).ok().map(str::to_string))
+                    .collect();
+                pieces.push(eos_piece.to_string());
+                json!({"id": r.segment_id, "tokens": pieces})
+            })
+            .collect();
+
+        // 4) Worker roundtrip.
+        self.provider_calls += 1;
+        let result = self.worker.roundtrip(
+            &json!({"type": "translate", "requestId": request_id, "runs": runs_json}),
+            self.deadline,
+        )?;
+
+        // 5) Detokenize each run and rebuild the response.
+        let mut response_segments = Vec::with_capacity(request.segment_ids.len());
+        for run in result["runs"].as_array().unwrap_or(&vec![]) {
+            let id = run["id"].as_str().unwrap_or_default().to_string();
+            let pieces: Vec<String> = run["outputTokens"]
+                .as_array()
+                .map(|a| {
+                    a.iter()
+                        .filter_map(|v| v.as_str().map(str::to_string))
+                        .collect()
+                })
+                .unwrap_or_default();
+            let text = decode_pieces(&pieces);
+            response_segments.push(ResponseSegment {
+                id,
+                source_revision: 1,
+                text_or_runs: text,
+                status: ResponseSegmentStatus::Ok,
+                error: None,
+                quality_evidence: None,
+            });
+        }
+        let response = TranslationResponse {
+            request_id: request_id.clone(),
+            provider_id: self.worker.provider_id.clone(),
+            model_revision: self.worker.model_revision.clone(),
+            segments: response_segments,
+            error: None,
+        };
+
+        // 6) Guard + render plan; per-segment fallback on rejection.
+        //    FINAL, guard-passed results enter the TM.
+        for (slot, seg) in outcome_slots.iter().zip(enriched.iter()) {
+            let outcome_idx = *slot;
+            match translation_core::accept(
+                &response,
+                &request,
+                std::slice::from_ref(seg),
+                RenderMode::ReplaceText,
+            ) {
+                Ok(mut plans) => {
+                    if let Some(plan) = plans.pop() {
+                        let rendered: String = plan.runs.iter().map(|r| r.text.as_str()).collect();
+                        self.memory
+                            .put(translation_core::decision::memory::TmEntry {
+                                key: translation_core::decision::memory::cache_key(
+                                    &translation_core::decision::memory::key_inputs_for(
+                                        seg,
+                                        &outcomes[outcome_idx].report,
+                                        "session",
+                                        &self.worker.provider_id,
+                                        &self.worker.model_revision,
+                                        1,
+                                        "",
+                                    ),
+                                ),
+                                translated_text: rendered,
+                                segment_id: seg.id.clone(),
+                                created_at_mono_ms: mono_now(),
+                                quality_pass: true,
+                            });
+                        outcomes[outcome_idx].plan = Some(plan);
+                    }
+                }
+                Err(err) => {
+                    // Safe-subspan fallback: translate the translatable
+                    // chunks WITHOUT protected tokens, splice originals.
+                    let run = request
+                        .prepared_runs
+                        .iter()
+                        .find(|r| r.segment_id == seg.id)
+                        .cloned()
+                        .unwrap_or_else(|| PreparedRun {
+                            segment_id: seg.id.clone(),
+                            run_index: 0,
+                            text: seg.raw_text.clone(),
+                            token_map: Default::default(),
+                            nonce: String::new(),
+                        });
+                    let (fallback_text, covered) = self.translate_unprotected_chunks(&run, seg)?;
+                    let _ = covered;
+                    outcomes[outcome_idx].used_fallback = true;
+                    outcomes[outcome_idx].fallback_reason = Some(format!("{err}"));
+                    outcomes[outcome_idx].plan = Some(RenderPlan {
+                        segment_id: seg.id.clone(),
+                        expected_revision: seg.revision,
+                        expected_source_digest: format!("fb:{}", seg.raw_text.len()),
+                        mode: RenderMode::ReplaceText,
+                        runs: vec![translation_core::RenderRun {
+                            text: fallback_text,
+                            is_protected: false,
+                        }],
+                        geometry_version: 0,
+                        restore_token: format!("rt-fb:{request_id}:{}", seg.id),
+                    });
+                }
+            }
+        }
+        Ok(outcomes)
+    }
+
+    /// Fallback: translate each unprotected text chunk separately (no
+    /// placeholder tokens) and splice the protected originals between.
+    fn translate_unprotected_chunks(
+        &mut self,
+        run: &PreparedRun,
+        seg: &TranslationSegment,
+    ) -> Result<(String, usize), PipelineError> {
+        // Protected span originals by span id.
+        let originals: std::collections::BTreeMap<String, String> = seg
+            .protected_spans
+            .iter()
+            .map(|s| (s.id.clone(), s.original.clone()))
+            .collect();
+
+        // Split the prepared text on the placeholder tokens.
+        let mut chunks: Vec<Chunk> = Vec::new();
+        let mut rest = run.text.as_str();
+        let mut covered_spans = 0usize;
+        for (seq, span_id) in run.token_map.iter() {
+            let token = format!("\u{E000}{}-{}\u{E001}", run.nonce, seq);
+            if let Some(pos) = rest.find(&token) {
+                if pos > 0 {
+                    chunks.push(Chunk::Text(rest[..pos].to_string()));
+                }
+                chunks.push(Chunk::Protected(
+                    originals.get(span_id).cloned().unwrap_or_default(),
+                ));
+                covered_spans += 1;
+                rest = &rest[pos + token.len()..];
+            }
+        }
+        if !rest.is_empty() {
+            chunks.push(Chunk::Text(rest.to_string()));
+        }
+
+        // Translate only text chunks (batch).
+        let text_indices: Vec<usize> = chunks
+            .iter()
+            .enumerate()
+            .filter(|(_, c)| matches!(c, Chunk::Text(_)))
+            .map(|(i, _)| i)
+            .collect();
+        if !text_indices.is_empty() {
+            let runs_json: Vec<Value> = text_indices
+                .iter()
+                .filter_map(|&i| match &chunks[i] {
+                    Chunk::Text(t) if !t.trim().is_empty() => {
+                        let mut pieces: Vec<String> = self
+                            .source_spm
+                            .encode(t, false)
+                            .into_iter()
+                            .filter_map(|id| self.source_spm.piece(id).ok().map(str::to_string))
+                            .collect();
+                        pieces.push("</s>".into());
+                        Some(json!({"id": i.to_string(), "tokens": pieces}))
+                    }
+                    _ => None,
+                })
+                .collect();
+            if !runs_json.is_empty() {
+                let fb_req = format!("fb-{}", chrono_free_now());
+                let result = self.worker.roundtrip(
+                    &json!({"type": "translate", "requestId": fb_req, "runs": runs_json}),
+                    self.deadline,
+                )?;
+                for run in result["runs"].as_array().unwrap_or(&vec![]) {
+                    let id = run["id"].as_str().unwrap_or_default().to_string();
+                    let pieces: Vec<String> = run["outputTokens"]
+                        .as_array()
+                        .map(|a| {
+                            a.iter()
+                                .filter_map(|v| v.as_str().map(str::to_string))
+                                .collect()
+                        })
+                        .unwrap_or_default();
+                    if let Ok(i) = id.parse::<usize>() {
+                        if let Some(chunk) = chunks.get_mut(i) {
+                            *chunk = Chunk::Text(decode_pieces(&pieces));
+                        }
+                    }
+                }
+            }
+        }
+        Ok((chunks_render(&chunks), covered_spans))
+    }
+}
+
+enum Chunk {
+    Text(String),
+    Protected(String),
+}
+
+fn chunks_render(chunks: &[Chunk]) -> String {
+    chunks
+        .iter()
+        .map(|c| match c {
+            Chunk::Text(t) => t.as_str(),
+            Chunk::Protected(original) => original.as_str(),
+        })
+        .collect()
+}
+
+fn decode_pieces(pieces: &[String]) -> String {
+    const SPECIALS: [&str; 5] = ["<s>", "</s>", "<unk>", "<pad>", "<mask>"];
+    let joined: String = pieces
+        .iter()
+        .filter(|p| !SPECIALS.contains(&p.as_str()))
+        .cloned()
+        .collect::<Vec<_>>()
+        .concat();
+    joined.replace('\u{2581}', " ").trim().to_string()
+}
+
+fn mono_now() -> u64 {
+    use std::time::SystemTime;
+    SystemTime::now()
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .map(|d| d.as_millis() as u64)
+        .unwrap_or(0)
+}
+
+fn chrono_free_now() -> u128 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis())
+        .unwrap_or(0)
+}

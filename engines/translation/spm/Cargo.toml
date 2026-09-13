@@ -1,0 +1,13 @@
+[package]
+name = "spm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "SentencePiece unigram model loader/tokenizer (pure Rust, no protoc)."
+
+[dependencies]
+prost = "0.14"
+thiserror = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }

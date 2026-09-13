@@ -261,8 +261,7 @@ pub fn accept(
     Ok(plans)
 }
 
-#[cfg(test)]
-pub(crate) fn tests_segment_fixture(raw: &str, spans: Vec<ProtectedSpan>) -> TranslationSegment {
+pub fn pipeline_fixture(raw: &str, spans: Vec<ProtectedSpan>) -> TranslationSegment {
     TranslationSegment {
         schema_version: "1.0".into(),
         id: "s1".into(),
@@ -309,6 +308,11 @@ pub(crate) fn tests_segment_fixture(raw: &str, spans: Vec<ProtectedSpan>) -> Tra
         },
         metadata: Default::default(),
     }
+}
+
+#[cfg(test)]
+pub(crate) fn tests_segment_fixture(raw: &str, spans: Vec<ProtectedSpan>) -> TranslationSegment {
+    pipeline_fixture(raw, spans)
 }
 
 #[cfg(test)]

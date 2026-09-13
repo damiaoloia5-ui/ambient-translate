@@ -11,6 +11,7 @@
 //! classification heuristics land in Phase 2 on top of these contracts.
 
 pub mod contract;
+pub mod decision;
 pub mod pipeline;
 pub mod session;
 
@@ -22,5 +23,5 @@ pub use contract::{
     SemanticClass, SemanticKind, SemanticRole, Sensitivity, SensitivityStatus, SourceType,
     TranscriptState, TranslationRequest, TranslationResponse, TranslationSegment,
 };
-pub use pipeline::{accept, analyze, prepare};
+pub use pipeline::{accept, analyze, pipeline_fixture, prepare};
 pub use session::{SessionRegistry, SessionStateError};
