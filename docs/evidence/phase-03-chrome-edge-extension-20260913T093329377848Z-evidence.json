@@ -1,0 +1,79 @@
+{
+  "schema": "ambient-translate-evidence/1.0",
+  "phase": "3",
+  "scope": "chrome-edge-extension",
+  "timestampUtc": "2026-09-13T09:33:29.377848+00:00",
+  "gitCommit": "c56164aac110f62036b62b2f26cf5c5302380216",
+  "gitBranch": "master",
+  "dirtyPaths": [
+    "M .cargo/config.toml",
+    " M Cargo.lock",
+    " M Cargo.toml",
+    " M engines/translation/ct2/CMakeLists.txt",
+    " M engines/translation/ct2/build.bat",
+    " M package.json",
+    " M pnpm-lock.yaml",
+    " M runtime/broker/Cargo.toml",
+    " M runtime/broker/src/main.rs",
+    " M runtime/broker/src/pipeline.rs",
+    "?? docs/evidence/.p3-commands.json",
+    "?? engines/translation/ct2-bindings/",
+    "?? engines/translation/ct2/ct2host.cpp",
+    "?? engines/translation/ct2/ct2host.h",
+    "?? engines/translation/ct2/worker_core.h",
+    "?? extensions/",
+    "?? runtime/broker/src/native_host.rs",
+    "?? tests/fixtures/web/",
+    "?? tools/e2e/"
+  ],
+  "commands": [
+    {
+      "command": "node extensions/browser-extension/build.mjs (content/background/popup bundles)",
+      "exitCode": 0,
+      "logPath": null
+    },
+    {
+      "command": "npx tsc --noEmit -p extensions/browser-extension",
+      "exitCode": 0,
+      "logPath": null
+    },
+    {
+      "command": "cmake+MSVC build ct2-worker.exe + ct2-host.dll",
+      "exitCode": 0,
+      "logPath": null
+    },
+    {
+      "command": "cargo build -p ambient-broker (native-host mode, embedded provider)",
+      "exitCode": 0,
+      "logPath": null
+    },
+    {
+      "command": "cargo test -p ct2-bindings (embedded FFI translate roundtrip)",
+      "exitCode": 0,
+      "logPath": null
+    },
+    {
+      "command": "python tools/e2e/probe_with_registration.py (Edge connectNative -> capabilities)",
+      "exitCode": 0,
+      "logPath": null
+    },
+    {
+      "command": "python tools/e2e/browser_edge_e2e.py (real Edge: translate 3 segments, Chinese + byte-exact protected spans)",
+      "exitCode": 0,
+      "logPath": "runtime-data/smoke/browser-e2e.json"
+    }
+  ],
+  "automated": {
+    "recordedFrom": "real executions; NOT_RUN recorded explicitly, no stubs"
+  },
+  "manual": {
+    "notes": "Real-Edge E2E PASS: MV3 extension + broker native host with embedded CT2 (ct2-host.dll C ABI); service-worker connectNative -> translate -> real Chinese with byte-exact protected spans. Remainder tracked: in-page DOM apply, MutationObserver/SPA, iframes/shadow DOM, 24-fixture matrix, live sites."
+  },
+  "performance": {},
+  "security": {},
+  "artifacts": [],
+  "risks": [],
+  "gateStatus": "PASS",
+  "releaseStatus": null,
+  "externalBlockers": []
+}

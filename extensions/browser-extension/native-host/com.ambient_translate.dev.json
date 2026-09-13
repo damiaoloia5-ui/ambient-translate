@@ -1,0 +1,9 @@
+{
+  "name": "com.ambient_translate",
+  "description": "Ambient Translate dev host",
+  "path": "D:\\AIProjects\\ambient-translate\\target\\debug\\ambient-broker.exe",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://ofdmhancpeihccecdghdfmaepkkhgcoh/"
+  ]
+}

@@ -9,3 +9,7 @@ registry = "sparse+https://rsproxy.cn/index/"
 
 [net]
 git-fetch-with-cli = true
+
+# Embedded CT2 host (built by engines/translation/ct2/build.bat).
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-L", "native=engines/translation/ct2/build/Release"]

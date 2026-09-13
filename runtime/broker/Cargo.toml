@@ -12,6 +12,7 @@ path = "src/main.rs"
 [dependencies]
 translation-core = { path = "../../core/translation-core" }
 spm = { path = "../../engines/translation/spm" }
+ct2-bindings = { path = "../../engines/translation/ct2-bindings" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }

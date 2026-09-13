@@ -1,0 +1,14 @@
+[package]
+name = "ct2-bindings"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "FFI binding to the embedded CT2 host DLL (C ABI, no process spawn)."
+
+[dependencies]
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+translation-core = { path = "../../../core/translation-core" }
+spm = { path = "../spm" }

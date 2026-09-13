@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "Ambient Translate",
+  "version": "0.1.0",
+  "description": "Context-aware web translation with byte-exact protection for code, commands, URLs and identifiers. Local-first.",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "nativeMessaging"
+  ],
+  "optional_host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Ambient Translate"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ]
+}

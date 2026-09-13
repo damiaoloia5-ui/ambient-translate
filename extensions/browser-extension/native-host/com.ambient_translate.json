@@ -1,0 +1,9 @@
+{
+  "name": "com.ambient_translate",
+  "description": "Ambient Translate local translation host (embedded CPU model, offline)",
+  "path": "D:\\AIProjects\\ambient-translate\\target\\debug\\ambient-broker.exe",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://REPLACE_WITH_EXTENSION_ID/"
+  ]
+}

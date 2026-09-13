@@ -20,10 +20,49 @@ use spm::UnigramModel;
 pub enum PipelineError {
     #[error("worker: {0}")]
     Worker(#[from] WorkerError),
+    #[error("embedded provider: {0}")]
+    Embedded(#[from] ct2_bindings::HostError),
     #[error("core: {0}")]
     Core(#[from] SegmentError),
     #[error("model io: {0}")]
     ModelIo(#[from] std::io::Error),
+}
+
+/// Provider transport: framed child process (P2 attach mode) or the
+/// embedded C-ABI DLL (P3 native host; no process spawn).
+pub enum Provider {
+    Channel(WorkerChannel),
+    Embedded(ct2_bindings::Ct2Host),
+}
+
+impl Provider {
+    pub fn roundtrip(&mut self, msg: &Value, deadline: Duration) -> Result<Value, PipelineError> {
+        match self {
+            Provider::Channel(ch) => Ok(ch.roundtrip(msg, deadline)?),
+            Provider::Embedded(host) => Ok(host.translate_json(msg)?),
+        }
+    }
+
+    pub fn provider_id(&self) -> &str {
+        match self {
+            Provider::Channel(ch) => &ch.provider_id,
+            Provider::Embedded(_) => "ct2-opus-en-zh",
+        }
+    }
+
+    pub fn model_revision(&self) -> &str {
+        match self {
+            Provider::Channel(ch) => &ch.model_revision,
+            Provider::Embedded(_) => "opus-mt-en-zh@408d9bc-int8",
+        }
+    }
+
+    pub fn max_input_tokens(&self) -> u32 {
+        match self {
+            Provider::Channel(ch) => ch.max_input_tokens(),
+            Provider::Embedded(_) => 512,
+        }
+    }
 }
 
 pub struct Broker {
@@ -31,7 +70,7 @@ pub struct Broker {
     pub source_spm: UnigramModel,
     #[allow(dead_code)]
     pub target_spm: UnigramModel,
-    pub worker: WorkerChannel,
+    pub worker: Provider,
     /// Session RAM translation memory: repeated segments hit the cache
     /// and never reach the provider (P2 gate: 1000 repeats => 1 call).
     pub memory: translation_core::decision::memory::TranslationMemory,
@@ -56,7 +95,7 @@ impl Broker {
         engine: DecisionEngine,
         source_spm: UnigramModel,
         target_spm: UnigramModel,
-        worker: WorkerChannel,
+        worker: Provider,
     ) -> Self {
         Self {
             engine,
@@ -71,7 +110,7 @@ impl Broker {
 
     pub fn capabilities(&self) -> ProviderCapabilities {
         ProviderCapabilities {
-            provider_id: self.worker.provider_id.clone(),
+            provider_id: self.worker.provider_id().to_string(),
             languages: vec!["en".into(), "zh-Hans".into()],
             offline: true,
             supports_context: false,
@@ -79,7 +118,7 @@ impl Broker {
             supports_partial: false,
             max_input_tokens: self.worker.max_input_tokens(),
             max_batch_bytes: 65536,
-            model_revision: self.worker.model_revision.clone(),
+            model_revision: self.worker.model_revision().to_string(),
             license_status: LicenseStatus::Approved,
         }
     }
@@ -122,8 +161,8 @@ impl Broker {
                 &seg,
                 report,
                 "session",
-                &self.worker.provider_id,
-                &self.worker.model_revision,
+                self.worker.provider_id(),
+                self.worker.model_revision(),
                 1,
                 "",
             );
@@ -221,8 +260,8 @@ impl Broker {
         }
         let response = TranslationResponse {
             request_id: request_id.clone(),
-            provider_id: self.worker.provider_id.clone(),
-            model_revision: self.worker.model_revision.clone(),
+            provider_id: self.worker.provider_id().to_string(),
+            model_revision: self.worker.model_revision().to_string(),
             segments: response_segments,
             error: None,
         };
@@ -247,8 +286,8 @@ impl Broker {
                                         seg,
                                         &outcomes[outcome_idx].report,
                                         "session",
-                                        &self.worker.provider_id,
-                                        &self.worker.model_revision,
+                                        self.worker.provider_id(),
+                                        self.worker.model_revision(),
                                         1,
                                         "",
                                     ),

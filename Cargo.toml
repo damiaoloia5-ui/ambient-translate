@@ -6,6 +6,7 @@ members = [
     "core/bindings/cabi",
     "core/bindings/uniffi",
     "engines/translation/spm",
+    "engines/translation/ct2-bindings",
     "runtime/broker",
 ]
 

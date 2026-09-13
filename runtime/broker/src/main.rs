@@ -7,12 +7,13 @@
 //! stdin/stdout and results are written to `--out` (default stderr).
 
 mod channel;
+mod native_host;
 mod pipeline;
 
 use std::io::Read;
 
 use channel::{Bidirectional, WorkerChannel};
-use pipeline::{Broker, PipelineError};
+use pipeline::{Broker, PipelineError, Provider};
 use translation_core::decision::engine::{DecisionEngine, EngineConfig};
 use translation_core::TranslationSegment;
 
@@ -40,19 +41,42 @@ impl Bidirectional for StdioAttach {}
 #[derive(Debug)]
 struct Args {
     hf_model_dir: String,
+    ct2_model_dir: String,
     input: Option<String>,
     text: Option<String>,
     out: String,
+    native_host: bool,
 }
 
 fn parse_args() -> Result<Args, String> {
+    // Model defaults resolve relative to the repo root derived from
+    // this executable's location (.../target/debug -> repo), so the
+    // native host works regardless of the browser's working directory.
+    let repo_root = std::env::current_exe()
+        .ok()
+        .and_then(|p| p.ancestors().nth(3).map(|a| a.to_path_buf()))
+        .unwrap_or_default();
     let mut args = Args {
-        hf_model_dir: "runtime-data/models/opus-mt-en-zh-hf".into(),
+        hf_model_dir: repo_root
+            .join("runtime-data/models/opus-mt-en-zh-hf")
+            .to_string_lossy()
+            .into_owned(),
+        ct2_model_dir: repo_root
+            .join("runtime-data/models/opus-mt-en-zh-ct2")
+            .to_string_lossy()
+            .into_owned(),
         input: None,
         text: None,
         out: String::new(),
+        native_host: false,
     };
     let mut it = std::env::args().skip(1);
+    // Pre-scan: native-host mode is signalled by --native-host (manual
+    // runs) OR by the browser's origin-URL argument
+    // (chrome-extension://<id>/), which Edge/Chrome always passes.
+    let native_mode = std::env::args().any(|a| {
+        a == "--native-host" || a.starts_with("chrome-extension://") || a.starts_with("moz-extension://")
+    });
     while let Some(a) = it.next() {
         match a.as_str() {
             "--hf-model-dir" => args.hf_model_dir = it.next().ok_or("missing value")?,
@@ -60,10 +84,21 @@ fn parse_args() -> Result<Args, String> {
             "--text" => args.text = Some(it.next().ok_or("missing value")?),
             "--out" => args.out = it.next().ok_or("missing value")?,
             "--attach-stdio" => {}
+            "--native-host" => args.native_host = true,
+            "--ct2-model-dir" => args.ct2_model_dir = it.next().ok_or("missing value")?,
+            // Chrome/Edge append a parent-window handle argument to
+            // native hosts on Windows; it is UI-only and ignored here.
+            s if s.starts_with("--parent-window") => {}
+            // The browser may append other platform tokens; tolerated
+            // only in native-host mode.
+            _other if native_mode => {}
             other => return Err(format!("unknown arg {other}")),
         }
     }
-    if args.input.is_none() && args.text.is_none() {
+    if native_mode {
+        args.native_host = true;
+    }
+    if !args.native_host && args.input.is_none() && args.text.is_none() {
         return Err("provide --text or --input".into());
     }
     Ok(args)
@@ -77,6 +112,24 @@ fn build_segment(id: &str, text: &str) -> TranslationSegment {
 }
 
 fn main() {
+    // First-line trace: proves the process reached Rust main at all.
+    {
+        let line = format!(
+            "[{}] main-enter argv={:?}\n",
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_millis())
+                .unwrap_or(0),
+            std::env::args().collect::<Vec<_>>()
+        );
+        if let Ok(tmp) = std::env::var("TEMP") {
+            let _ = std::fs::OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(std::path::Path::new(&tmp).join("ambient-native.log"))
+                .and_then(|mut f| std::io::Write::write_all(&mut f, line.as_bytes()));
+        }
+    }
     let args = match parse_args() {
         Ok(a) => a,
         Err(e) => {
@@ -84,6 +137,10 @@ fn main() {
             std::process::exit(2);
         }
     };
+
+    if args.native_host {
+        std::process::exit(native_host::run(&args.hf_model_dir, &args.ct2_model_dir));
+    }
 
     let source_bytes = match std::fs::read(format!("{}/source.spm", args.hf_model_dir)) {
         Ok(b) => b,
@@ -129,7 +186,7 @@ fn main() {
     };
 
     let engine = DecisionEngine::new(EngineConfig::default());
-    let mut broker = Broker::new(engine, source_spm, target_spm, worker);
+    let mut broker = Broker::new(engine, source_spm, target_spm, Provider::Channel(worker));
 
     // Input segments: --text single, or --input JSONL [{id, text}].
     let segments: Vec<TranslationSegment> = if let Some(text) = &args.text {
@@ -174,8 +231,8 @@ fn main() {
                 })
                 .collect();
             let payload = serde_json::to_string_pretty(&serde_json::json!({
-                "provider": broker.worker.provider_id,
-                "modelRevision": broker.worker.model_revision,
+                "provider": broker.worker.provider_id(),
+                "modelRevision": broker.worker.model_revision(),
                 "providerCalls": broker.provider_calls,
                 "results": results,
             }))
