@@ -1,0 +1,251 @@
+{
+  "scope": "Planning documents, seed corpus and selected evidence; excludes legacy build copy",
+  "createdAt": "2026-09-11T06:38:14.1709533Z",
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 434,
+      "sha256": "a9a4293b90cf8a9dfd601c58d9cdaab546a28af7a9942f8d044754cef4ec66c6"
+    },
+    {
+      "path": "docs/00-project-charter.md",
+      "bytes": 3193,
+      "sha256": "23e1e5e9088e16ec30c946a69f43cdc4fd0da0684e2f9909adc37a2c80186a22"
+    },
+    {
+      "path": "docs/01-legacy-audit.md",
+      "bytes": 6529,
+      "sha256": "c68904151d97cc9d00c4643279ccf0a4c0a9100475f8ed25389c3cb62d5c9a81"
+    },
+    {
+      "path": "docs/02-product-requirements.md",
+      "bytes": 4143,
+      "sha256": "457dcb6ba7b7d7a3c2bc13b5d672875f639f30029962c5dd4c7e4689c7fe1769"
+    },
+    {
+      "path": "docs/03-system-architecture.md",
+      "bytes": 7594,
+      "sha256": "1b00dcbf5f70d303ec71b86f69d85ba05ce1bb702ea4feadd2daf6f2a0a4d4af"
+    },
+    {
+      "path": "docs/04-technology-research.md",
+      "bytes": 6449,
+      "sha256": "68307e4d9a1e58ac10b016fa06bdd93dcb1751438b3bba6d1a486722232c3936"
+    },
+    {
+      "path": "docs/05-translation-segment-contract.md",
+      "bytes": 7745,
+      "sha256": "3efa66a00cb7e24446255060e1d9407950e530f2d2f9bd3d4109897aaa11b10c"
+    },
+    {
+      "path": "docs/06-translation-decision-engine.md",
+      "bytes": 5730,
+      "sha256": "13cd34e3f020c1248454a47d0d5ead5c844619c1134f1b19451fcc84d317e9de"
+    },
+    {
+      "path": "docs/07-web-translation-plan.md",
+      "bytes": 4727,
+      "sha256": "f2c85c7176f34a6fbeaf7d0750742ca93f0ba187701c16aa80b3222f05529556"
+    },
+    {
+      "path": "docs/08-windows-plan.md",
+      "bytes": 3917,
+      "sha256": "63b63cbad8665149126e5f4f88e624bb5cde9de6e16f6e0d6f1a462234baee63"
+    },
+    {
+      "path": "docs/09-live-subtitle-plan.md",
+      "bytes": 4788,
+      "sha256": "9f1c883a07f23c05f7dd813e744254df4fafc323101191ab4a7aa9e4401ebb4d"
+    },
+    {
+      "path": "docs/10-android-plan.md",
+      "bytes": 4635,
+      "sha256": "f40cad4798d2ab4dc52dbcc99c8025f362defeb732a5a9e02a1526c33ff03283"
+    },
+    {
+      "path": "docs/11-ios-plan.md",
+      "bytes": 3708,
+      "sha256": "f1d1f801b6599716494215b14932c80139e694aa7117df42a57ca5bdffc7ee18"
+    },
+    {
+      "path": "docs/12-ai-model-strategy.md",
+      "bytes": 7615,
+      "sha256": "6807c497b21d2475379cc4e481f00c5e636122dbf9227f754eddc6fb1f9d94d7"
+    },
+    {
+      "path": "docs/13-license-matrix.md",
+      "bytes": 8780,
+      "sha256": "ce6babfad9c8636baee06323cdb98b074477cae66c63d67b418d33a2d3086e14"
+    },
+    {
+      "path": "docs/14-security-privacy.md",
+      "bytes": 4970,
+      "sha256": "ff33c0b8ba38c08dc8bd840d412a3f69e6d4f14a9b36710dd162cea3b95b303f"
+    },
+    {
+      "path": "docs/15-testing-strategy.md",
+      "bytes": 5553,
+      "sha256": "daa9804f44ffb90f9292d107904131272fc0e0ff21481b06b590501f6906f6d3"
+    },
+    {
+      "path": "docs/16-performance-benchmarks.md",
+      "bytes": 3787,
+      "sha256": "6498608482bc3907f972a304d7a4a4f7afbc739a77415f8b4f10f011ddca7195"
+    },
+    {
+      "path": "docs/17-roadmap.md",
+      "bytes": 2443,
+      "sha256": "880f489befb814f0579287e59e89f44b09ff9db270207b94c785f41ab5dd892a"
+    },
+    {
+      "path": "docs/18-risk-register.md",
+      "bytes": 3452,
+      "sha256": "43ea20f11cde2e6a42d4c6c13995e8d9f5fc4152d775822bb239e617d925cec3"
+    },
+    {
+      "path": "docs/19-release-strategy.md",
+      "bytes": 3613,
+      "sha256": "3daf488bfe881e476eac8bb7889147ca908c2b31f23763a02b0524680fbf5e53"
+    },
+    {
+      "path": "docs/adr/ADR-001-monorepo.md",
+      "bytes": 1150,
+      "sha256": "bfd3f72e95b7385669171433b7a3efbe9e5db69e59f0b0d3b58756db6af4d4d8"
+    },
+    {
+      "path": "docs/adr/ADR-002-shared-core.md",
+      "bytes": 1222,
+      "sha256": "abbebf236a0fe79c3d1c626abda6c6c553841ce4fec39d89e7b5846916bde4af"
+    },
+    {
+      "path": "docs/adr/ADR-003-windows-ui.md",
+      "bytes": 1192,
+      "sha256": "1b87632749aa6d253fd5c656d5eafcc74f0e68b180cde08009b373efd17d6199"
+    },
+    {
+      "path": "docs/adr/ADR-004-browser-extension.md",
+      "bytes": 1189,
+      "sha256": "821e30ab2221004f30601ebb6ae36f8eff6b916ca26a9547aacccb7b1d66f5ac"
+    },
+    {
+      "path": "docs/adr/ADR-005-asr-engine.md",
+      "bytes": 1242,
+      "sha256": "b365353bacd036a0579cba566e3b78d39a7b104908264a4fe0e74a32c21e76ee"
+    },
+    {
+      "path": "docs/adr/ADR-006-translation-engine.md",
+      "bytes": 1194,
+      "sha256": "804d8dc7763fa87a0c2a12ea310b73c8b675a54b8f893240b5d22f5eea20f440"
+    },
+    {
+      "path": "docs/adr/ADR-007-ocr-engine.md",
+      "bytes": 1194,
+      "sha256": "495d2a88cb6f2e355f9d58a5c6b3157b975b401b9adb75240888bcb938983d63"
+    },
+    {
+      "path": "docs/adr/ADR-008-ipc.md",
+      "bytes": 1229,
+      "sha256": "bfde2f65bef0d4cbabaa086e8f6d7324c0913f709b0690ae224dcb5a2fe81229"
+    },
+    {
+      "path": "docs/adr/ADR-009-android-architecture.md",
+      "bytes": 1131,
+      "sha256": "1ae969178dcfb95bf96c3060f142c07b65176a0541347c722c4acd2ae6c5cd9e"
+    },
+    {
+      "path": "docs/adr/ADR-010-ios-architecture.md",
+      "bytes": 1209,
+      "sha256": "8fc230a8d4552f6aded0814d5106762e889ef845bbc90185c7dab802940f6b51"
+    },
+    {
+      "path": "docs/ARCHITECTURE_DECISION_SUMMARY.md",
+      "bytes": 1704,
+      "sha256": "eba8e8e9bbd2a2ae83f0628eda06bcf3461f68007905127d41dd18c0e989c96c"
+    },
+    {
+      "path": "docs/PLANNING_COMPLETION_REPORT.md",
+      "bytes": 5006,
+      "sha256": "45241a143b5cd6e240522706153ec7638d93dff6a3fb7a7b1de69b1dac323849"
+    },
+    {
+      "path": "docs/PLANNING_CONSISTENCY_REVIEW.md",
+      "bytes": 4904,
+      "sha256": "fc45f9f7f814e5af8ce8d897ea1db45ecf76663a8b89f895781bb0f38bbb970d"
+    },
+    {
+      "path": "docs/requirements-traceability.md",
+      "bytes": 7653,
+      "sha256": "ba6a34fc2630418b04a5b5b1042233472bfe35d571f716bd1a993a40d87738df"
+    },
+    {
+      "path": "docs/research-sources.md",
+      "bytes": 8010,
+      "sha256": "c2d86b7b17cf47a6379449b4b1b2b1eba595c5cb8b531ac92b8bbc186a74c247"
+    },
+    {
+      "path": "docs/ZCODE_EXECUTION_PLAN.md",
+      "bytes": 52374,
+      "sha256": "b2cf654ddae5485fbdccefabaaf92b5364e42173663252c29f8954758cfe2318"
+    },
+    {
+      "path": "LICENSE_MATRIX.md",
+      "bytes": 199,
+      "sha256": "f347db8cc53fbdb353f93d167e7966c9d671b1dd3f01b6e99846a1acc1a7d7c0"
+    },
+    {
+      "path": "README.md",
+      "bytes": 2281,
+      "sha256": "17aaafa01e95a484b3929f12e565ec14180d8ac10b3f2e84486ec92a73257400"
+    },
+    {
+      "path": "research/evidence/legacy-source-before.json",
+      "bytes": 4648,
+      "sha256": "6c1e420d4170866ca290592932d9da8fa02e75d2e91f2ee99a0427a46851ef22"
+    },
+    {
+      "path": "research/evidence/legacy-test-verified.txt",
+      "bytes": 1130,
+      "sha256": "a8ab978f3da4abac5f38d4a8476cc0ef9072c8311059b4345e01835864e5f744"
+    },
+    {
+      "path": "research/evidence/legacy-tests-verified.trx",
+      "bytes": 6190,
+      "sha256": "5cd4afb96becd481d49af036f6c3b6dc719f0af90671c0b031b2ca161552be3e"
+    },
+    {
+      "path": "research/evidence/planning-validation.json",
+      "bytes": 1164,
+      "sha256": "0998946102e842cca98799caff10b75530098bf87869d5b0359cb0d6a72cdcfe"
+    },
+    {
+      "path": "research/README.md",
+      "bytes": 930,
+      "sha256": "b4e5cc2ea09a6aa584da8ff3a121a722ad7e963aabdbb279b8498a78f840ba55"
+    },
+    {
+      "path": "tests/golden/corpus-manifest.json",
+      "bytes": 971,
+      "sha256": "12a288e58ad625965932cb972a1021630a74da210f848ac02e99a44a03d97767"
+    },
+    {
+      "path": "tests/golden/README.md",
+      "bytes": 754,
+      "sha256": "3fdc36ac1a9402aad5227cc846d55471d5afbd4deb624e2a74c713d09cb0aacc"
+    },
+    {
+      "path": "tests/golden/segments.seed.jsonl",
+      "bytes": 29877,
+      "sha256": "38ab8ecaec985db910f54425e6266b9f72094369baa17cf0fecd4272c1d81794"
+    },
+    {
+      "path": "tests/golden/subtitle-sequences.json",
+      "bytes": 4400,
+      "sha256": "b1440f64a3f7c4d3e76359b0a980cd7852a1fb623aa4111bdb6941daf3b7247e"
+    },
+    {
+      "path": "tools/validate_planning.py",
+      "bytes": 8096,
+      "sha256": "64ff953d934772ca3cfe87586e87adc07c1ac1ae0ddf8ba0182e4a03423427d3"
+    }
+  ]
+}

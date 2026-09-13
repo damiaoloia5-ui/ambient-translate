@@ -1,0 +1,203 @@
+{
+  "version": "seed-v1",
+  "provenance": "self-authored, no audio recorded",
+  "cases": [
+    {
+      "id": "S1-negation",
+      "events": [
+        {
+          "kind": "PARTIAL",
+          "session": "a",
+          "utterance": "u1",
+          "revision": 1,
+          "text": "I don't think"
+        },
+        {
+          "kind": "PARTIAL",
+          "session": "a",
+          "utterance": "u1",
+          "revision": 2,
+          "text": "I don't think we should go"
+        },
+        {
+          "kind": "FINAL",
+          "session": "a",
+          "utterance": "u1",
+          "revision": 3,
+          "text": "I don't think we should go there tonight."
+        }
+      ],
+      "expected": {
+        "finalMeaning": "我觉得我们今晚不该去那里。",
+        "oldPartialAfterFinal": "DROP",
+        "allowTargetReordering": true
+      }
+    },
+    {
+      "id": "S2-source-change",
+      "events": [
+        {
+          "kind": "PARTIAL",
+          "session": "a",
+          "utterance": "u1",
+          "revision": 1,
+          "text": "Open the door."
+        },
+        {
+          "kind": "SOURCE_CHANGED",
+          "session": "b"
+        },
+        {
+          "kind": "TRANSLATION_RESULT",
+          "session": "a",
+          "utterance": "u1",
+          "revision": 1,
+          "text": "打开门。"
+        }
+      ],
+      "expected": {
+        "renderedOldResults": 0,
+        "contextAVisibleToB": false
+      }
+    },
+    {
+      "id": "S3-reordered-provider",
+      "events": [
+        {
+          "kind": "PARTIAL",
+          "session": "a",
+          "utterance": "u1",
+          "revision": 1,
+          "text": "We can go"
+        },
+        {
+          "kind": "PARTIAL",
+          "session": "a",
+          "utterance": "u1",
+          "revision": 2,
+          "text": "We cannot go"
+        },
+        {
+          "kind": "TRANSLATION_RESULT",
+          "session": "a",
+          "utterance": "u1",
+          "revision": 2,
+          "text": "我们不能去。"
+        },
+        {
+          "kind": "TRANSLATION_RESULT",
+          "session": "a",
+          "utterance": "u1",
+          "revision": 1,
+          "text": "我们可以去。"
+        }
+      ],
+      "expected": {
+        "lastAcceptedRevision": 2,
+        "finalVisibleText": "我们不能去。"
+      }
+    },
+    {
+      "id": "S4-no-audio",
+      "events": [
+        {
+          "kind": "PCM_SILENCE",
+          "durationMs": 10000
+        }
+      ],
+      "expected": {
+        "capturedFiles": 0,
+        "subtitleCount": 0,
+        "diagnosis": "NO_AUDIO_OR_UNKNOWN"
+      }
+    },
+    {
+      "id": "S5-late-refine",
+      "events": [
+        {
+          "kind": "FINAL",
+          "session": "a",
+          "utterance": "u1",
+          "revision": 1,
+          "text": "Leave now."
+        },
+        {
+          "kind": "DISPLAY_EXPIRED",
+          "utterance": "u1"
+        },
+        {
+          "kind": "REFINED",
+          "session": "a",
+          "utterance": "u1",
+          "revision": 1,
+          "text": "现在离开。"
+        }
+      ],
+      "expected": {
+        "resurrectExpiredSubtitle": false,
+        "persistOnlyIfHistoryOptIn": true
+      }
+    },
+    {
+      "id": "S6-stop",
+      "events": [
+        {
+          "kind": "LISTENING",
+          "session": "a"
+        },
+        {
+          "kind": "PERMISSION_REVOKED",
+          "session": "a"
+        },
+        {
+          "kind": "PARTIAL",
+          "session": "a",
+          "utterance": "u2",
+          "revision": 1,
+          "text": "Continue."
+        }
+      ],
+      "expected": {
+        "lateRendered": 0,
+        "bufferConsumptionAfterStop": false
+      }
+    },
+    {
+      "id": "S7-duplicate-final",
+      "events": [
+        {
+          "kind": "FINAL",
+          "session": "a",
+          "utterance": "u1",
+          "revision": 1,
+          "text": "Try again."
+        },
+        {
+          "kind": "FINAL",
+          "session": "a",
+          "utterance": "u1",
+          "revision": 1,
+          "text": "Try again."
+        }
+      ],
+      "expected": {
+        "acceptedFinalCount": 1
+      }
+    },
+    {
+      "id": "S8-overload",
+      "events": [
+        {
+          "kind": "BACKLOG",
+          "durationMs": 4000
+        }
+      ],
+      "expected": {
+        "pauseRefine": true,
+        "boundedQueue": true,
+        "silentSentenceLoss": false
+      }
+    }
+  ]
+}
+

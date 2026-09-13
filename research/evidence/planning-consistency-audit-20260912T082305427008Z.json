@@ -1,0 +1,46 @@
+{
+  "version": "Planning 1.1",
+  "timestamp": "2026-09-12T08:23:05.427008+00:00",
+  "status": "PASS",
+  "scope": "Document revision safety; not product validation",
+  "unchangedCoreDesignAndSeeds": {
+    "docs/05-translation-segment-contract.md": true,
+    "docs/06-translation-decision-engine.md": true,
+    "docs/08-windows-plan.md": true,
+    "docs/09-live-subtitle-plan.md": true,
+    "docs/12-ai-model-strategy.md": true,
+    "docs/13-license-matrix.md": true,
+    "docs/14-security-privacy.md": true,
+    "docs/16-performance-benchmarks.md": true,
+    "tests/golden/README.md": true,
+    "tests/golden/segments.seed.jsonl": true,
+    "tests/golden/subtitle-sequences.json": true,
+    "tests/golden/corpus-manifest.json": true
+  },
+  "unchangedQuantitativeQualitySection": true,
+  "unchangedFeatureAcceptanceGates": {
+    "1": true,
+    "2": true,
+    "3": true,
+    "4": true,
+    "5": true,
+    "6": true,
+    "8": true,
+    "9": true,
+    "10": true,
+    "11": true
+  },
+  "historicalEvidenceUnchangedAgainstBackup": {
+    "research/evidence/delivery-manifest.json": true,
+    "research/evidence/legacy-source-before.json": true,
+    "research/evidence/legacy-test-output.txt": true,
+    "research/evidence/legacy-test-verified.txt": true,
+    "research/evidence/legacy-tests-verified.trx": true,
+    "research/evidence/legacy-tests.trx": true,
+    "research/evidence/planning-validation.json": true,
+    "research/evidence/user-request.md": true
+  },
+  "authorityOrderVerified": true,
+  "safariSeparateBridgeVerified": true,
+  "productSourceDirectoriesCreated": false
+}

@@ -1,0 +1,15 @@
+{
+    "node":  "planning",
+    "timestampUtc":  "2026-09-13T05:31:11.6220637Z",
+    "workingDirectory":  "D:\\AIProjects\\ambient-translate",
+    "steps":  [
+                  {
+                      "node":  "planning",
+                      "step":  "validate-planning-artifact",
+                      "command":  "python tools/validate_planning.py --mode artifact-only",
+                      "exitCode":  0,
+                      "logPath":  "docs/evidence/gate-runs/20260913T0531108844035Z/validate-planning-artifact.log"
+                  }
+              ],
+    "status":  "PASS"
+}

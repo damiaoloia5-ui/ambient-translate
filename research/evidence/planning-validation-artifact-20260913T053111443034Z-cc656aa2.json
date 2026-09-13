@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "mode": "artifact-only",
+  "workingDirectory": "D:\\AIProjects\\ambient-translate",
+  "legacyRoot": {
+    "provided": false,
+    "source": null,
+    "locatorSha256": null
+  },
+  "timestamp": "2026-09-13T05:31:11.443034+00:00",
+  "validatorVersion": "1.1.1",
+  "validatorSha256": "cb39b9a1cd6df7ad75b8d6dbd6e565ae9c8e3c12409f9cff49c978fb35b6c1a7",
+  "gitRevision": null,
+  "checks": {
+    "required_documents": 28,
+    "local_links_checked": 240,
+    "markdown_files_checked": 41,
+    "phases_checked": 14,
+    "phase_fields_checked": 182,
+    "adrs_checked": 10,
+    "requirements_mapped": 70,
+    "golden_segments": 52,
+    "protected_spans": 26,
+    "subtitle_sequences": 8,
+    "audio_categories": 11,
+    "revisions_mapped": 9,
+    "research_sources": 42,
+    "license_rows": 35,
+    "historical_evidence_hashes": 8,
+    "engineering_nodes": 16,
+    "per_platform_release_gates": 5,
+    "dependency_dag": "ACYCLIC_AND_SCOPE_ISOLATED",
+    "legacy_workspace": "NOT_REQUESTED: artifact-only never inspects legacy source",
+    "new_workspace_git": "NOT_A_GIT_REPOSITORY_OR_GIT_UNAVAILABLE",
+    "product_tests": "NOT_RUN: planning only, no product implementation"
+  },
+  "errors": [],
+  "externalBlockers": [],
+  "output": "D:\\AIProjects\\ambient-translate\\research\\evidence\\planning-validation-artifact-20260913T053111443034Z-cc656aa2.json"
+}

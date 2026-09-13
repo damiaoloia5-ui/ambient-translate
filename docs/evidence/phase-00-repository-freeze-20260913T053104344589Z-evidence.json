@@ -1,0 +1,74 @@
+{
+  "schema": "ambient-translate-evidence/1.0",
+  "phase": "0",
+  "scope": "repository-freeze",
+  "timestampUtc": "2026-09-13T05:31:04.346586+00:00",
+  "gitCommit": null,
+  "gitBranch": null,
+  "dirtyPaths": [
+    "?? .gitignore",
+    "?? .mimosa/",
+    "?? LICENSE_MATRIX.md",
+    "?? README.md",
+    "?? docs/",
+    "?? research/",
+    "?? tests/",
+    "?? tools/"
+  ],
+  "commands": [
+    {
+      "command": "python tools/validate_planning.py --mode artifact-only",
+      "exitCode": 0,
+      "logPath": "research/evidence/planning-validation-artifact-20260913T052942920909Z-ee45a269.json"
+    },
+    {
+      "command": "python tools/validate_planning.py --mode workspace-full --legacy-root <legacy root>",
+      "exitCode": 0,
+      "logPath": "research/evidence/planning-validation-workspace-20260913T052948486569Z-f4db0dc5.json"
+    },
+    {
+      "command": "git -C <legacy root> status --short --branch  (## main, clean)",
+      "exitCode": 0,
+      "logPath": null
+    },
+    {
+      "command": "git init (ambient-translate root, per explicit user authorization)",
+      "exitCode": 0,
+      "logPath": null
+    }
+  ],
+  "automated": {
+    "recordedFrom": "real executions; NOT_RUN recorded explicitly, no stubs"
+  },
+  "manual": {
+    "notes": "P0.1 root verified no parent worktree; P0.2 legacy main/b07a348 clean unchanged; artifact-only+workspace-full PASS; git init authorized per charter template quoted in final execution instruction; toolchain inventory docs/toolchain-lock.md; .NET10/MSVC deferred to P4; Android SDK to P8; Apple SDK absent (Windows host). Legacy path passed explicitly, not hardcoded."
+  },
+  "performance": {},
+  "security": {},
+  "artifacts": [
+    {
+      "path": "docs/toolchain-lock.md",
+      "sha256": "b6363d15e734d42ac6021a8b6c7b1dc0ab724e5eb1cc755b1a27d4db93e30dec",
+      "bytes": 2088
+    },
+    {
+      "path": "tools/gate/run.ps1",
+      "sha256": "c00d2d237f0d07be10f2001a60c77f84cf66b9356a472875ae36086df8568f62",
+      "bytes": 4563
+    },
+    {
+      "path": "tools/evidence/record_evidence.py",
+      "sha256": "b1cbcaecb14821a7bb7eca96b9d5196a656abfc695127dfa008ba4836bf597a3",
+      "bytes": 4191
+    }
+  ],
+  "risks": [
+    "No Mac/Xcode on this machine -> P11 Apple sub-gates expected BLOCKED_EXTERNAL",
+    "No real Android device confirmed yet -> P8+ device sub-gates expected BLOCKED_EXTERNAL"
+  ],
+  "gateStatus": "PASS",
+  "releaseStatus": null,
+  "externalBlockers": [
+    "none for P0"
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "version": "seed-v1",
+  "segmentCount": 52,
+  "subtitleSequenceCount": 8,
+  "source": "self-authored",
+  "planningOnly": true,
+  "audio": {
+    "status": "NOT_RECORDED",
+    "requiredCategories": [
+      "clean_speech",
+      "movie_style_dialogue",
+      "background_music",
+      "multiple_speakers",
+      "fast_speech",
+      "accent",
+      "whispering",
+      "noise",
+      "technical_speech",
+      "short_utterances",
+      "long_utterances"
+    ],
+    "minimumClipsPerCategory": 10,
+    "minimumSpeechMinutes": 60,
+    "minimumNegativeMinutes": 10,
+    "requiredAssetMetadata": [
+      "assetId",
+      "sha256",
+      "author",
+      "license",
+      "consent",
+      "allowedUses",
+      "sourceUrlOrRecordingRecord",
+      "referenceTranscript",
+      "segmentTimes",
+      "referenceTranslation",
+      "speakerLabelsIfKnown"
+    ],
+    "admission": "No unlicensed movie/audio downloads; original recordings or documented authorized assets only"
+  }
+}
+

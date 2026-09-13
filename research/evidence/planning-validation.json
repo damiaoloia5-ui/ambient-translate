@@ -1,0 +1,41 @@
+{
+  "status": "PASS",
+  "checks": {
+    "required_documents": 27,
+    "local_links_checked": 166,
+    "markdown_files_checked": 40,
+    "phases_checked": 14,
+    "phase_fields_checked": 182,
+    "adrs_checked": 10,
+    "requirements_mapped": 70,
+    "golden_segments": 52,
+    "protected_spans": 26,
+    "subtitle_sequences": 8,
+    "audio_categories": 11,
+    "legacy_source_files_unchanged": 31,
+    "legacy_git_status": "## main",
+    "legacy_head": "b07a34824c9f6d4413984d6c2989f3c8de0a91ff",
+    "legacy_tests": {
+      "total": "3",
+      "executed": "3",
+      "passed": "3",
+      "failed": "0",
+      "error": "0",
+      "timeout": "0",
+      "aborted": "0",
+      "inconclusive": "0",
+      "passedButRunAborted": "0",
+      "notRunnable": "0",
+      "notExecuted": "0",
+      "disconnected": "0",
+      "warning": "0",
+      "completed": "0",
+      "inProgress": "0",
+      "pending": "0"
+    },
+    "legacy_vulnerability_audit": "NOT_VERIFIED: NU1900 / TLS failure",
+    "new_workspace_git": "NOT_A_GIT_REPOSITORY",
+    "product_tests": "NOT_RUN: planning only, no product implementation"
+  },
+  "errors": []
+}

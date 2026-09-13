@@ -1,0 +1,126 @@
+[
+  {
+    "path": ".gitignore",
+    "sha256": "9326169DF4BA542FA463068259F08FD36336454171A18B8D09639C50BA4593E9"
+  },
+  {
+    "path": "README.md",
+    "sha256": "C48A1BF85A74819B2036DB92C8563AF669DE015EB38664BF4A707845ED9D8FD5"
+  },
+  {
+    "path": "scripts/install-ocr-en.ps1",
+    "sha256": "DBA49BA267001A1AC9A655D5A26C0FA8C768BADB5F22B825389B7F71E74DC62C"
+  },
+  {
+    "path": "scripts/list-ocr-lang.ps1",
+    "sha256": "B743E025166D732894D735452DB10FD2779E391FC0310AE2EF51A464C1D13392"
+  },
+  {
+    "path": "src/DeskTranslate/Capture/RegionSelector.cs",
+    "sha256": "3E4F146D6C20AAA26DB274B82F3E1C36F2D7028F3404667D432A389FCA4831A7"
+  },
+  {
+    "path": "src/DeskTranslate/Capture/ScreenCapturer.cs",
+    "sha256": "65863EA7B6AB55A200D1681BB0E83BBD80B1FB3B46B464F45BE41056E54DDFFE"
+  },
+  {
+    "path": "src/DeskTranslate/Configuration/AppConfig.cs",
+    "sha256": "C89D6FBDDAFA0FB708D833DB4108095F0F2D9E7D713C25171059AF4C9E50C0EB"
+  },
+  {
+    "path": "src/DeskTranslate/DeskTranslate.csproj",
+    "sha256": "E76884DF6C97E928E6C686A5293AB7CAD693B6EC24017BB609869E94BACAA2B1"
+  },
+  {
+    "path": "src/DeskTranslate/Hotkeys/HotkeyManager.cs",
+    "sha256": "277A1ECE6EDABC550A362206D31E3F564F5B17377D662BC9891046D65176D6A0"
+  },
+  {
+    "path": "src/DeskTranslate/Ocr/OcrResult.cs",
+    "sha256": "0738CD8FBD6700FAD6930F2954E8FA0B3C213536514A03BE31DB11139173CBBB"
+  },
+  {
+    "path": "src/DeskTranslate/Ocr/WindowsOcrEngine.cs",
+    "sha256": "66D7212D01FE3325E2D5F8F40A157B209619A0AB7F44A390C00C8309A5EDD3E5"
+  },
+  {
+    "path": "src/DeskTranslate/Program.cs",
+    "sha256": "045F86D6404C8E18F96D09205E6BD1A6319A472FF9D4307D35C70D9F67E7E865"
+  },
+  {
+    "path": "src/DeskTranslate/SelfTest.cs",
+    "sha256": "3599BAF919918AC6772A3C4A40F4995738C0CAA9BAED2554CA5F285E3CA115FF"
+  },
+  {
+    "path": "src/DeskTranslate/Translation/BaiduTranslator.cs",
+    "sha256": "DA0864B037C9F79D3CCEDD25EA2A651AE05E22EE477F341D0DC4772FC6135787"
+  },
+  {
+    "path": "src/DeskTranslate/Translation/ITranslator.cs",
+    "sha256": "4B68BB1463B73CFA486CB3F033E37F5488720119221104FD1C29F204D3B86A03"
+  },
+  {
+    "path": "src/DeskTranslate/Translation/LlmTranslator.cs",
+    "sha256": "EC1D10BE02C26334E78E8414AE54D1038F94B3B1F0ED86966E27F31B4D29DA46"
+  },
+  {
+    "path": "src/DeskTranslate/Translation/MyMemoryTranslator.cs",
+    "sha256": "330A431CA5626BDBB898C7909976303D3C56E4F47D64FF11EBC4CFD0920D20D7"
+  },
+  {
+    "path": "src/DeskTranslate/Translation/TextUtil.cs",
+    "sha256": "64E7D85CE3CC415B1246254825BB65E6E95EAD4DCF77C6A1C4BCB1B3F0B56D98"
+  },
+  {
+    "path": "src/DeskTranslate/Translation/TranslationCache.cs",
+    "sha256": "B33120C3FD96E02785FE4BE5DEDED602310AE7F23411AD98ADBC59A3D2124461"
+  },
+  {
+    "path": "src/DeskTranslate/Translation/TranslatorFactory.cs",
+    "sha256": "BF2C76426997F49A211D507EDCA522361650F370C3D007DCE79103960B1085A5"
+  },
+  {
+    "path": "src/DeskTranslate/UI/ContinuousTranslationAbstractions.cs",
+    "sha256": "25C4DBB0B43CC17A1436B043D5AE33F96BDEA4B3A005C17A921450D6BEB12D11"
+  },
+  {
+    "path": "src/DeskTranslate/UI/ContinuousTranslationService.cs",
+    "sha256": "D4FA977AAFDC35A0456D373A4BC32BCB96F46914D9F86D0DF0FFAC7349749EC9"
+  },
+  {
+    "path": "src/DeskTranslate/UI/OverlayWindow.cs",
+    "sha256": "9F92C6072106149CAC01AFDDBD7438FFC09CD23E4508D24EDF9928D82F2AE7DA"
+  },
+  {
+    "path": "src/DeskTranslate/UI/ResultForm.cs",
+    "sha256": "3738DAB32777E6D682841BF4B69449CC3175FEEB00F87D7E8767177BE7606696"
+  },
+  {
+    "path": "src/DeskTranslate/UI/SettingsForm.cs",
+    "sha256": "B6725F60BE2D0D57D63F4CB3938684455FBAC7203FB8C5775124A70F907BC8D2"
+  },
+  {
+    "path": "src/DeskTranslate/UI/TrayApplicationContext.cs",
+    "sha256": "58A6FC064DE8FA05D76FC4B7FBC719AC83BE3D3BB83E474BFC4DA6E0D35DBE10"
+  },
+  {
+    "path": "src/DeskTranslate/Utils/AutoStart.cs",
+    "sha256": "565CA9EAE4D4B7D9F197207CD395E194A7480F1A53402C8C55A47DAB872FE0BC"
+  },
+  {
+    "path": "src/DeskTranslate/Utils/Logger.cs",
+    "sha256": "87EFDF2D49A1FFF0339A4FD9AC307301BBEB455F43B0755D94BCF94B1A77BC35"
+  },
+  {
+    "path": "tests/DeskTranslate.Tests/ContinuousTranslationServiceTests.cs",
+    "sha256": "E4EDD9C26A529D819726A1C8AAA1704C268D1BCFDB2ACC886B0CB257D040EA61"
+  },
+  {
+    "path": "tests/DeskTranslate.Tests/DeskTranslate.Tests.csproj",
+    "sha256": "AE2640DC05BF49119E4976CF9F90DE1F32D59CD1E672ADDF28D295C21AA3E8A4"
+  },
+  {
+    "path": "tests/DeskTranslate.Tests/OverlayWindowTests.cs",
+    "sha256": "1F2C27171472A3F53695E21D97AE00263402CA7BA6F9F504EA83D36EB2BE7E90"
+  }
+]

@@ -1,0 +1,16 @@
+{
+  "version": "Planning 1.1",
+  "timestamp": "2026-09-12T08:28:18.552689+00:00",
+  "status": "PASS",
+  "manifest": "delivery-manifest-planning-1.1-20260912T082817990740Z.json",
+  "manifestSha256": "b4c524f4c0582e1630a7c8ec2fc57e8415207ca966fd169289434f983fcb687f",
+  "filesVerified": 66,
+  "portableArtifactStatus": "PASS",
+  "portableOutputSha256": "0eccdd5000e11a742c03da694bb4fdb7674c1750702817f17acdc12c4d9f99b2",
+  "portableFixtureName": "planning-1.1-final-portable-mbmg_jm2",
+  "portableWorkingDirectoryOutsidePackage": true,
+  "portableLegacyRootProvided": false,
+  "diffWhitespaceCheck": "PASS: CRLF recognized; trailing blanks and EOF checks retained",
+  "historicalEvidencePreserved": true,
+  "productCodeDeveloped": false
+}

@@ -1,0 +1,172 @@
+{
+  "version": "planning-1.1.1",
+  "engineering": {
+    "P0": [],
+    "P1": [
+      "P0"
+    ],
+    "P2": [
+      "P1"
+    ],
+    "P3-DOM": [
+      "P2"
+    ],
+    "P3": [
+      "P3-DOM"
+    ],
+    "P4": [
+      "P2",
+      "P3-DOM"
+    ],
+    "P5": [
+      "P4"
+    ],
+    "P6": [
+      "P4",
+      "P2"
+    ],
+    "P7A-Mobile": [
+      "P2"
+    ],
+    "P7A": [
+      "P2",
+      "P7A-Mobile"
+    ],
+    "P7B": [
+      "P2",
+      "P7A"
+    ],
+    "P7C": [
+      "P3"
+    ],
+    "P8": [
+      "P2",
+      "P7A-Mobile"
+    ],
+    "P9": [
+      "P8"
+    ],
+    "P10": [
+      "P9"
+    ],
+    "P11": [
+      "P2",
+      "P3-DOM"
+    ]
+  },
+  "entryPrerequisites": {
+    "P6": [
+      "P6-ASR-VAD-RUNTIME-MODEL-LICENSE",
+      "P6-AUDIO-CORPUS"
+    ]
+  },
+  "release": {
+    "P12-Windows": {
+      "engineeringPrerequisites": [
+        "P5",
+        "P6",
+        "P7A",
+        "P7B"
+      ],
+      "qualityGate": "P7D-Windows",
+      "requiredEvidence": [
+        "protection",
+        "privacy",
+        "real-device-or-browser",
+        "performance",
+        "license",
+        "signing",
+        "supply-chain",
+        "install-upgrade-uninstall"
+      ]
+    },
+    "P12-ChromeEdge": {
+      "engineeringPrerequisites": [
+        "P3",
+        "P7A",
+        "P7B"
+      ],
+      "qualityGate": "P7D-ChromeEdge",
+      "requiredEvidence": [
+        "protection",
+        "privacy",
+        "real-device-or-browser",
+        "performance",
+        "license",
+        "signing",
+        "supply-chain",
+        "install-upgrade-uninstall"
+      ]
+    },
+    "P12-Firefox": {
+      "engineeringPrerequisites": [
+        "P7C",
+        "P7A",
+        "P7B"
+      ],
+      "qualityGate": "P7D-Firefox",
+      "requiredEvidence": [
+        "protection",
+        "privacy",
+        "real-device-or-browser",
+        "performance",
+        "license",
+        "signing",
+        "supply-chain",
+        "install-upgrade-uninstall"
+      ]
+    },
+    "P12-Android": {
+      "engineeringPrerequisites": [
+        "P10",
+        "P7A-Mobile"
+      ],
+      "qualityGate": "Android-HumanQuality",
+      "requiredEvidence": [
+        "protection",
+        "privacy",
+        "real-device-or-browser",
+        "performance",
+        "license",
+        "signing",
+        "supply-chain",
+        "install-upgrade-uninstall"
+      ]
+    },
+    "P12-iOSSafari": {
+      "engineeringPrerequisites": [
+        "P11"
+      ],
+      "qualityGate": "iOSSafari-HumanQuality",
+      "requiredEvidence": [
+        "protection",
+        "privacy",
+        "real-device-or-browser",
+        "performance",
+        "license",
+        "signing",
+        "supply-chain",
+        "install-upgrade-uninstall"
+      ]
+    }
+  },
+  "hardening": {
+    "P13-Windows": "P12-Windows",
+    "P13-ChromeEdge": "P12-ChromeEdge",
+    "P13-Firefox": "P12-Firefox",
+    "P13-Android": "P12-Android",
+    "P13-iOSSafari": "P12-iOSSafari"
+  },
+  "aggregateGate": "only-on-explicit-unified-release-selection",
+  "engineeringStatuses": [
+    "PASS",
+    "FAIL",
+    "BLOCKED_EXTERNAL",
+    "NOT_RUN"
+  ],
+  "releaseStatuses": [
+    "READY_TO_REVIEW",
+    "BLOCKED_EXTERNAL",
+    "NOT_READY"
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "version": "planning-1.1",
+  "historicalPlanningVersion": "1.0",
+  "legacyBaseline": {
+    "head": "b07a34824c9f6d4413984d6c2989f3c8de0a91ff",
+    "branch": "main",
+    "statusPorcelain": "",
+    "passedTests": 3
+  },
+  "files": [
+    {
+      "path": "research/evidence/delivery-manifest.json",
+      "bytes": 8464,
+      "sha256": "6de206603f87eea881467a99ac59e2955b2f284b6fdfc8af8a48d3df65f0b693"
+    },
+    {
+      "path": "research/evidence/legacy-source-before.json",
+      "bytes": 4648,
+      "sha256": "6c1e420d4170866ca290592932d9da8fa02e75d2e91f2ee99a0427a46851ef22"
+    },
+    {
+      "path": "research/evidence/legacy-test-output.txt",
+      "bytes": 2617,
+      "sha256": "df6de5cd085ccff1c6b9253a2e2e2db63acff857bf56c0d83d90b8bef3f1fd79"
+    },
+    {
+      "path": "research/evidence/legacy-test-verified.txt",
+      "bytes": 1130,
+      "sha256": "a8ab978f3da4abac5f38d4a8476cc0ef9072c8311059b4345e01835864e5f744"
+    },
+    {
+      "path": "research/evidence/legacy-tests-verified.trx",
+      "bytes": 6190,
+      "sha256": "5cd4afb96becd481d49af036f6c3b6dc719f0af90671c0b031b2ca161552be3e"
+    },
+    {
+      "path": "research/evidence/legacy-tests.trx",
+      "bytes": 3336,
+      "sha256": "cbf039b8ebabe186986107aa6787bac31af1960c177acb5a9f7a9475816b422c"
+    },
+    {
+      "path": "research/evidence/planning-validation.json",
+      "bytes": 1164,
+      "sha256": "0998946102e842cca98799caff10b75530098bf87869d5b0359cb0d6a72cdcfe"
+    },
+    {
+      "path": "research/evidence/user-request.md",
+      "bytes": 38583,
+      "sha256": "b69836ca263b36b6711679be8e6b08d8e937fcab4bacd00054bc3913547a263b"
+    }
+  ]
+}

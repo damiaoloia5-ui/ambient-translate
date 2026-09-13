@@ -1,0 +1,215 @@
+{
+  "status": "PASS",
+  "timestamp": "2026-09-11T12:07:46.599302+00:00",
+  "validatorVersion": "1.1.0",
+  "validatorSha256": "40caa8ea98835b37a15ff0a42efca8dcea14beebdd083429ce28d8094393f9f3",
+  "testRunnerSha256": "841e402e3d5081f5f6a20440d23548b9c65178d992def260f2f17bd7609b5181",
+  "testsRun": 20,
+  "failures": [],
+  "errors": [],
+  "skipped": 0,
+  "historicalEvidenceUnchanged": true,
+  "fixtureDirectoryName": "planning-1.1-regression-1afne6gq",
+  "invocations": [
+    {
+      "test": "test_01_portable_artifact_without_legacy",
+      "exitCode": 0,
+      "status": "PASS",
+      "errors": [],
+      "evidenceSha256": "ab561e74fd9aeab88a6838c6efd500b83836d92b670b6e53969520cfc6a357e8"
+    },
+    {
+      "test": "test_02_correct_legacy",
+      "exitCode": 0,
+      "status": "PASS",
+      "errors": [],
+      "evidenceSha256": "be49c94e8e5abba9af088e6d14a74e1a40ed15cf35cbb013dfe0f5afce0c1682"
+    },
+    {
+      "test": "test_03_wrong_legacy_root",
+      "exitCode": 1,
+      "status": "FAIL",
+      "errors": [
+        "LEGACY_ROOT_INVALID: expected repository root/HEAD identity not found"
+      ],
+      "evidenceSha256": "5674bb89b08af7ca482bcdd9a1b420b700ac4c6c72285d44db66e6b06bf48d17"
+    },
+    {
+      "test": "test_03_wrong_legacy_root",
+      "exitCode": 1,
+      "status": "FAIL",
+      "errors": [
+        "LEGACY_ROOT_INVALID: expected repository root/HEAD identity not found"
+      ],
+      "evidenceSha256": "30a1dc5705e8dbdc49421bd4a7249358bf60491156beb689b2406fe56251849e"
+    },
+    {
+      "test": "test_04_repeated_runs_preserve_evidence",
+      "exitCode": 0,
+      "status": "PASS",
+      "errors": [],
+      "evidenceSha256": "1fd4a761d6d2661456ed059c2afd187ef2df8c62812afde0064b9c45eaa84759"
+    },
+    {
+      "test": "test_04_repeated_runs_preserve_evidence",
+      "exitCode": 0,
+      "status": "PASS",
+      "errors": [],
+      "evidenceSha256": "fbf8171e3835e0fdb596a569cb62cec90df56d30a3300113291a66f6e764274b"
+    },
+    {
+      "test": "test_05_broken_markdown",
+      "exitCode": 1,
+      "status": "FAIL",
+      "errors": [
+        "Broken link in README.md: missing-document.md"
+      ],
+      "evidenceSha256": "eb8a1a6f7c2af7479e042afdd17b6b67a8e594dd6f2353509b789874cd25b051"
+    },
+    {
+      "test": "test_06_broken_adr",
+      "exitCode": 1,
+      "status": "FAIL",
+      "errors": [
+        "ADR-001-monorepo.md missing Decision"
+      ],
+      "evidenceSha256": "b2bc3f43e49b2e3d7d26cb1eadbf3a9bfcd3bfd2fa8aa5a53f4b90fa9b748946"
+    },
+    {
+      "test": "test_07_broken_phase",
+      "exitCode": 1,
+      "status": "FAIL",
+      "errors": [
+        "Plan must contain Phase 0 through 13 exactly once in order"
+      ],
+      "evidenceSha256": "a8933c587afbdc0ded9c6c82e88caab54b1198e178854946db2265fb3b0d1902"
+    },
+    {
+      "test": "test_08_broken_requirements",
+      "exitCode": 1,
+      "status": "FAIL",
+      "errors": [
+        "Request sections 0..69 must be mapped exactly once",
+        "Requirement mapping does not match actual supplied request headings"
+      ],
+      "evidenceSha256": "b93e2c64e8346448362a90cd5347b937a74036ad91c134883c66764bf4f9b257"
+    },
+    {
+      "test": "test_09_broken_utf8_span",
+      "exitCode": 1,
+      "status": "FAIL",
+      "errors": [
+        "Span byte mismatch: G002"
+      ],
+      "evidenceSha256": "126b60a2fede757ae71fb340d48e55d08dbe5888bc7edeaa54d53e00a40be387"
+    },
+    {
+      "test": "test_10_missing_legacy_root_is_external_blocker",
+      "exitCode": 2,
+      "status": "BLOCKED_EXTERNAL_LEGACY_ROOT",
+      "errors": [],
+      "evidenceSha256": "4b004efe52887da615278bc1bb3d31a1774e498200034428b145c62d687c8185"
+    },
+    {
+      "test": "test_11_environment_and_argument_precedence",
+      "exitCode": 0,
+      "status": "PASS",
+      "errors": [],
+      "evidenceSha256": "b221cb2798d846689e1188aefef7752f6566e40e0a093787b8c5c88069ec87ad"
+    },
+    {
+      "test": "test_11_environment_and_argument_precedence",
+      "exitCode": 0,
+      "status": "PASS",
+      "errors": [],
+      "evidenceSha256": "1ab9e5c3a29eec71ae4937e1be325342dc631c82dbe1ac3ed1fe25a38c5659dd"
+    },
+    {
+      "test": "test_12_output_is_exclusive",
+      "exitCode": 0,
+      "status": "PASS",
+      "errors": [],
+      "evidenceSha256": "62752eeb42891ca853d209f187b2ab6881b796bc8a4bb3acf7a16bfd5a50dffb"
+    },
+    {
+      "test": "test_12_output_is_exclusive",
+      "exitCode": 1,
+      "status": "FAIL",
+      "errors": [
+        "EVIDENCE_OUTPUT_EXISTS: refusing to overwrite existing file"
+      ],
+      "evidenceSha256": "62752eeb42891ca853d209f187b2ab6881b796bc8a4bb3acf7a16bfd5a50dffb"
+    },
+    {
+      "test": "test_13_explicit_historical_output_is_refused",
+      "exitCode": 1,
+      "status": "FAIL",
+      "errors": [
+        "EVIDENCE_OUTPUT_EXISTS: refusing to overwrite existing file"
+      ],
+      "evidenceSha256": "0998946102e842cca98799caff10b75530098bf87869d5b0359cb0d6a72cdcfe"
+    },
+    {
+      "test": "test_14_corrupted_historical_evidence",
+      "exitCode": 1,
+      "status": "FAIL",
+      "errors": [
+        "Historical evidence hash mismatch: research/evidence/legacy-test-verified.txt"
+      ],
+      "evidenceSha256": "bd7fbef455b0057c06d0d4c4ba735948c6ef8460a0418a27217ec0118b52696c"
+    },
+    {
+      "test": "test_15_unrelated_platform_dependency",
+      "exitCode": 1,
+      "status": "FAIL",
+      "errors": [
+        "Dependency DAG differs from approved engineering prerequisites",
+        "Unrelated platform blocker reaches iOS"
+      ],
+      "evidenceSha256": "0cf2f8569b89b65b002411b3b3235dca50b0b0a6f6fc00b6c7fd1474da69b6ba"
+    },
+    {
+      "test": "test_16_license_metadata",
+      "exitCode": 1,
+      "status": "FAIL",
+      "errors": [
+        "License metadata columns incomplete"
+      ],
+      "evidenceSha256": "e929582b3b2a749bb0940571053068ed6db85da17a587c119884a95ec0dee568"
+    },
+    {
+      "test": "test_17_research_metadata",
+      "exitCode": 1,
+      "status": "FAIL",
+      "errors": [
+        "Research source metadata R01..R42 incomplete"
+      ],
+      "evidenceSha256": "d68ef11902cf93be8adc40e2d1d31c43942509b80195d9a0690d254bb0fe25ad"
+    },
+    {
+      "test": "test_18_subtitle_stale_guard",
+      "exitCode": 1,
+      "status": "FAIL",
+      "errors": [
+        "Subtitle guard changed: S5-late-refine"
+      ],
+      "evidenceSha256": "a951a2fe45b83e42740512daeddb35ac4d87e4844bddfa182175f9a774ef55fa"
+    },
+    {
+      "test": "test_19_artifact_ignores_wrong_legacy_root",
+      "exitCode": 0,
+      "status": "PASS",
+      "errors": [],
+      "evidenceSha256": "a28eb582e011914cc1423f426eddfc616f5eb5f53489d6a42b902f156dc0d5e0"
+    },
+    {
+      "test": "test_20_revision_mapping",
+      "exitCode": 1,
+      "status": "FAIL",
+      "errors": [
+        "Revision mapping must cover A..I exactly once"
+      ],
+      "evidenceSha256": "9333d0c8aefc666cc5b4a5f13ea9b3edb3369327f0345ab0fe5c735ac470c841"
+    }
+  ]
+}
