@@ -13,8 +13,8 @@ Phase 0 环境冻结记录。每个 Phase 只安装该阶段需要的工具；�
 | pnpm | 11.25.0 | JS workspace 包管理 | P1 |
 | git | 2.54.0.windows.1 | 版本控制 | P0 |
 | CMake | 4.3.3 | native worker 构建脚本（如需要） | P4 |
-| MSVC / Visual Studio | P4 实测并追加（C++ inference worker） | P4 |
-| .NET SDK | **未安装**（本机仅 8.0.422；规划要求 .NET10 WPF） | P4 安装 .NET10 SDK | P4 |
+| MSVC / Visual Studio | VS2022 Community 14.44.35207 + Win SDK 10.0.26100（ct2 worker/DLL 已实测构建） | C++ worker/host DLL | P2-P3 |
+| .NET SDK | 10.0.401（winget 安装，2026-09-13 实测 dotnet build WPF net10.0-windows 0 警告 0 错误） | WPF shell | P4 |
 | wasm-pack | P1 按需安装并记录 | WASM 绑定打包 | P1 |
 
 ## 待安装（对应 Phase 安装，不在 P0 提前安装）

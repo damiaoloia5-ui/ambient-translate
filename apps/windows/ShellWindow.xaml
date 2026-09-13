@@ -1,0 +1,52 @@
+<Window x:Class="AmbientTranslate.Windows.ShellWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Ambient Translate" Height="640" Width="980"
+        Background="{StaticResource Surface}"
+        WindowStartupLocation="CenterScreen">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="200" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Navigation -->
+        <Border Grid.Column="0" Background="{StaticResource SurfaceAlt}">
+            <StackPanel Margin="8,16,8,8">
+                <TextBlock Text="Ambient Translate" Foreground="{StaticResource TextPrimary}"
+                           FontSize="16" FontWeight="SemiBold" Margin="8,0,0,16" />
+                <ListBox x:Name="NavList" Background="Transparent" BorderThickness="0"
+                         Foreground="{StaticResource TextSecondary}" SelectionChanged="NavList_SelectionChanged">
+                    <ListBoxItem Content="🏠 Home" Tag="home" IsSelected="True" />
+                    <ListBoxItem Content="🌐 Web" Tag="web" />
+                    <ListBoxItem Content="🖥 Screen" Tag="screen" />
+                    <ListBoxItem Content="💬 Subtitle" Tag="subtitle" />
+                    <ListBoxItem Content="🕘 History" Tag="history" />
+                    <ListBoxItem Content="📖 Glossary" Tag="glossary" />
+                    <ListBoxItem Content="📦 Models" Tag="models" />
+                    <ListBoxItem Content="⚙ Settings" Tag="settings" />
+                    <ListBoxItem Content="🩺 Diagnostics" Tag="diagnostics" />
+                </ListBox>
+            </StackPanel>
+        </Border>
+
+        <!-- Quick control bar + content -->
+        <DockPanel Grid.Column="1">
+            <Border DockPanel.Dock="Top" Background="{StaticResource SurfaceAlt}" Padding="12,8">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Quick Control" Foreground="{StaticResource TextSecondary}"
+                               VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <Button x:Name="ToggleTranslate" Content="翻译 开/关" Click="ToggleTranslate_Click"
+                            Padding="10,4" Margin="0,0,8,0" />
+                    <Button x:Name="ToggleSubtitle" Content="字幕 开/关" Click="ToggleSubtitle_Click"
+                            Padding="10,4" Margin="0,0,8,0" />
+                    <Ellipse x:Name="StatusDot" Width="10" Height="10" Fill="#FF666680"
+                             VerticalAlignment="Center" Margin="12,0,6,0" />
+                    <TextBlock x:Name="StatusText" Text="本地模型未检测" Foreground="{StaticResource TextSecondary}"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+            </Border>
+            <ContentControl x:Name="PageHost" Margin="16" />
+        </DockPanel>
+    </Grid>
+</Window>
