@@ -1,0 +1,36 @@
+{
+    "node":  "web",
+    "timestampUtc":  "2026-09-13T08:55:19.7900338Z",
+    "workingDirectory":  "D:\\AIProjects\\ambient-translate",
+    "steps":  [
+                  {
+                      "node":  "web",
+                      "step":  "web-typecheck",
+                      "command":  "pnpm -r --filter ./packages/* exec tsc --noEmit",
+                      "exitCode":  1,
+                      "logPath":  "docs/evidence/gate-runs/20260913T0855154744633Z/web-typecheck.log"
+                  },
+                  {
+                      "node":  "web",
+                      "step":  "web-test-contracts",
+                      "command":  "pnpm -C packages/contracts exec vitest run",
+                      "exitCode":  1,
+                      "logPath":  "docs/evidence/gate-runs/20260913T0855154744633Z/web-test-contracts.log"
+                  },
+                  {
+                      "node":  "web",
+                      "step":  "web-test-dom-adapter",
+                      "command":  "pnpm -C packages/dom-adapter exec vitest run",
+                      "exitCode":  1,
+                      "logPath":  "docs/evidence/gate-runs/20260913T0855154744633Z/web-test-dom-adapter.log"
+                  },
+                  {
+                      "node":  "web",
+                      "step":  "web-test-dom-renderer",
+                      "command":  "pnpm -C packages/dom-renderer exec vitest run",
+                      "exitCode":  1,
+                      "logPath":  "docs/evidence/gate-runs/20260913T0855154744633Z/web-test-dom-renderer.log"
+                  }
+              ],
+    "status":  "FAIL"
+}

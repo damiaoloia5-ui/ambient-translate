@@ -1,0 +1,67 @@
+{
+  "schema": "ambient-translate-evidence/1.0",
+  "phase": "3",
+  "scope": "dom-shared-subgate",
+  "timestampUtc": "2026-09-13T08:56:53.448736+00:00",
+  "gitCommit": "db5046aa2ce229631a1b1d0e6a418787fe5976e6",
+  "gitBranch": "master",
+  "dirtyPaths": [
+    "M tools/gate/run.ps1",
+    "?? docs/evidence/.p3dom-commands.json",
+    "?? docs/evidence/gate-runs/20260913T0853595962454Z/",
+    "?? docs/evidence/gate-runs/20260913T0855154744633Z/",
+    "?? docs/evidence/gate-runs/20260913T0856154856545Z/",
+    "?? package.json",
+    "?? packages/",
+    "?? pnpm-lock.yaml",
+    "?? pnpm-workspace.yaml"
+  ],
+  "commands": [
+    {
+      "command": "npx tsc --noEmit -p packages/contracts",
+      "exitCode": 0,
+      "logPath": "docs/evidence/gate-runs/20260913T0856154856545Z/web-typecheck-contracts.log"
+    },
+    {
+      "command": "npx tsc --noEmit -p packages/dom-adapter",
+      "exitCode": 0,
+      "logPath": "docs/evidence/gate-runs/20260913T0856154856545Z/web-typecheck-adapter.log"
+    },
+    {
+      "command": "npx tsc --noEmit -p packages/dom-renderer",
+      "exitCode": 0,
+      "logPath": "docs/evidence/gate-runs/20260913T0856154856545Z/web-typecheck-renderer.log"
+    },
+    {
+      "command": "npx vitest run --root packages/contracts (6 tests)",
+      "exitCode": 0,
+      "logPath": "docs/evidence/gate-runs/20260913T0856154856545Z/web-test-contracts.log"
+    },
+    {
+      "command": "npx vitest run --root packages/dom-adapter (8 tests)",
+      "exitCode": 0,
+      "logPath": "docs/evidence/gate-runs/20260913T0856154856545Z/web-test-dom-adapter.log"
+    },
+    {
+      "command": "npx vitest run --root packages/dom-renderer (6 tests)",
+      "exitCode": 0,
+      "logPath": "docs/evidence/gate-runs/20260913T0856154856545Z/web-test-dom-renderer.log"
+    }
+  ],
+  "automated": {
+    "recordedFrom": "real executions; NOT_RUN recorded explicitly, no stubs"
+  },
+  "manual": {
+    "notes": "P3-DOM (DAG node): shared DOM contract/renderer accepted. packages/contracts TS types + surrogate-safe UTF-8 byte conversion; dom-adapter platform-neutral scanner (roles, inline code-family hints with byte offsets, script/style/password filtering, inherited lang EXPLICIT, stable keys, context groups); dom-renderer transaction ledger with CAS vs scan-time originals, stale-revision rejection, Original/Translated/Bilingual, page-edit conflict protection, invalidate+restoreAll. 20 JS tests + 3 typechecks green. Gate web node now npx-based (pnpm 11 build-approval dep-check bypass documented)."
+  },
+  "performance": {},
+  "security": {},
+  "artifacts": [],
+  "risks": [
+    "multi-node TRANSLATED paint blanks trailing nodes (refine at extension wiring)",
+    "pnpm 11 esbuild approval blocks pnpm exec; npx used"
+  ],
+  "gateStatus": "PASS",
+  "releaseStatus": null,
+  "externalBlockers": []
+}

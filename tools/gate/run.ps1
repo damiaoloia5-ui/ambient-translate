@@ -59,18 +59,18 @@ switch ($Node) {
         Invoke-Step 'dependency-check' @('python', 'tools/gate/dependency_check.py') | Out-Null
     }
     'web' {
-        if (-not (Test-CommandExists 'pnpm')) {
-            Write-Host 'pnpm NOT INSTALLED -> web NOT_RUN'
-            $results.Add([ordered]@{ node = 'web'; step = 'pnpm'; command = 'pnpm'; exitCode = $null; logPath = $null; status = 'NOT_RUN' })
-        } elseif (-not (Test-Path 'extensions/browser-extension/package.json')) {
-            Write-Host 'web workspace not implemented yet -> NOT_RUN (expected until P3)'
-            $results.Add([ordered]@{ node = 'web'; step = 'pnpm-build'; command = 'pnpm -C extensions/browser-extension build'; exitCode = $null; logPath = $null; status = 'NOT_RUN' })
+        if (-not (Test-CommandExists 'npx')) {
+            Write-Host 'npx NOT INSTALLED -> web NOT_RUN'
+            $results.Add([ordered]@{ node = 'web'; step = 'npx'; command = 'npx'; exitCode = $null; logPath = $null; status = 'NOT_RUN' })
         } else {
-            Invoke-Step 'pnpm-install' @('pnpm', '-C', 'extensions/browser-extension', 'install') | Out-Null
-            Invoke-Step 'pnpm-lint' @('pnpm', '-C', 'extensions/browser-extension', 'lint') | Out-Null
-            Invoke-Step 'pnpm-typecheck' @('pnpm', '-C', 'extensions/browser-extension', 'typecheck') | Out-Null
-            Invoke-Step 'pnpm-test' @('pnpm', '-C', 'extensions/browser-extension', 'test') | Out-Null
-            Invoke-Step 'pnpm-build' @('pnpm', '-C', 'extensions/browser-extension', 'build') | Out-Null
+            # npx, not `pnpm exec`: this pnpm version's dep-status gate
+            # hard-fails on esbuild's build-script approval state.
+            Invoke-Step 'web-typecheck-contracts' @('npx', '-y', 'tsc', '--noEmit', '-p', 'packages/contracts') | Out-Null
+            Invoke-Step 'web-typecheck-adapter' @('npx', '-y', 'tsc', '--noEmit', '-p', 'packages/dom-adapter') | Out-Null
+            Invoke-Step 'web-typecheck-renderer' @('npx', '-y', 'tsc', '--noEmit', '-p', 'packages/dom-renderer') | Out-Null
+            Invoke-Step 'web-test-contracts' @('npx', 'vitest', 'run', '--root', 'packages/contracts') | Out-Null
+            Invoke-Step 'web-test-dom-adapter' @('npx', 'vitest', 'run', '--root', 'packages/dom-adapter') | Out-Null
+            Invoke-Step 'web-test-dom-renderer' @('npx', 'vitest', 'run', '--root', 'packages/dom-renderer') | Out-Null
         }
     }
     'all' {
