@@ -1,6 +1,6 @@
 {
-  "schema": "ambient-translate-gate-ledger/1.0",
-  "note": "Authoritative gate status ledger. Sub-gate PASS never equals full-phase PASS; engineering PASS never equals release-ready. Historical evidence files are immutable; this ledger is the single source of truth for current status.",
+  "schema": "ambient-translate-gate-ledger/1.1",
+  "note": "Authoritative gate status ledger. Sub-gate PASS never equals full-phase PASS; engineering PASS never equals release-ready. Historical evidence files are immutable; this ledger is the single source of truth for current status. Valid engineering statuses: PASS / FAIL / BLOCKED_EXTERNAL / NOT_RUN / IN_PROGRESS.",
   "engineering": {
     "P0": {
       "status": "PASS",
@@ -53,48 +53,95 @@
         "pageerror-free assertion matrix"
       ]
     },
-    "P4": {
+    "P4-AUTOMATED": {
       "status": "PASS",
+      "scope": "all P4 sub-gates with real automated tests: WPF shell, named-pipe IPC (user DACL, stale-reject), overlay HWND styles (topmost/no-activate/click-through, DPI math, negative coords), worker lifecycle (restart/circuit), panels, full pipe E2E with real model",
       "evidence": "phase-04-windows-foundation-full-20260914T002445567584Z-evidence.json",
-      "subGates": {
-        "P4.1": "PASS (5d58c9d)",
-        "P4.2": "PASS (860d276)",
-        "P4.3": "PASS (c6f7198)",
-        "P4.4": "PASS",
-        "P4.5": "PASS"
+      "commits": {
+        "P4.1": "5d58c9d",
+        "P4.2-pipe": "860d276",
+        "P4.3-overlay": "c6f7198",
+        "P4.4-lifecycle": "52e009e",
+        "P4.5-panels": "afebc49"
       },
-      "deferredItems": [
-        "tray icon",
-        "global hotkey",
-        "single-instance guard",
-        "manual DPI/multi-monitor interactive walkthrough"
-      ]
+      "testCounts": { "rust_ipc": 9, "rust_lifecycle": 5, "csharp": 42 }
+    },
+    "P4-MANUAL": {
+      "status": "NOT_RUN",
+      "scope": "tray icon lifecycle, global hotkey register/conflict/dispose, single-instance guard, manual 100/125/150/200% DPI + multi-monitor + negative-coordinate walkthrough, window move/resize/click-through physical verification",
+      "note": "Plan P4.2 lists tray/hotkey/single-instance as implementation tasks and the manual tests list DPI/multi-monitor as required manual tests. These were not implemented/verified. Does not block P5/P6 engineering."
+    },
+    "P4": {
+      "status": "IN_PROGRESS",
+      "note": "P4-AUTOMATED=PASS but P4-MANUAL=NOT_RUN; per plan, tray/hotkey/single-instance are P4.2 implementation tasks (not optional), and the manual test section is part of the P4 acceptance gate. P4 cannot be PASS while these are missing."
+    },
+    "P5.1-UIA": {
+      "status": "PASS",
+      "commit": "d00380d",
+      "testCounts": { "csharp": 16 }
+    },
+    "P5.3-DIRTY-REGION": {
+      "status": "PASS",
+      "commit": "2618ed1",
+      "testCounts": { "csharp": 9 }
     },
     "P5": {
-      "status": "NOT_RUN"
+      "status": "NOT_RUN",
+      "remaining": [
+        "P5.2 DOM/UIA/OCR source arbitration",
+        "Windows.Graphics.Capture implementation",
+        "P5.4 OCR provider benchmark (font sizes, themes, DPI, accuracy/latency/CPU/RAM)",
+        "P5.5 lifecycle binding (target window move/minimize/close)",
+        "Tracking overlay integration (text-unchanged=0 provider calls; geometry-only on move)",
+        "Self-overlay feedback prevention",
+        "P5 Security Gate (password/secure/lock/minimize/capture-denied/self-OCR)"
+      ]
+    },
+    "P6-CORE": {
+      "status": "PASS",
+      "commit": "1c9b57a",
+      "scope": "PCM ring buffer (no-disk), energy VAD baseline, resampler, subtitle state machine (PARTIAL/FINAL + FAST/REFINED, late-reject, LCP)",
+      "testCounts": { "csharp": 17 }
     },
     "P6": {
-      "status": "NOT_RUN"
+      "status": "NOT_RUN",
+      "remaining": [
+        "WASAPI endpoint loopback real capture (44.1k/48k, mono/stereo, device change)",
+        "Process/application loopback with source isolation",
+        "Capture failure taxonomy (NO_AUDIO vs DEVICE_UNAVAILABLE vs CAPTURE_NOT_SUPPORTED vs PERMISSION_OR_POLICY_DENIED vs PROTECTED_OR_UNAVAILABLE vs UNKNOWN)",
+        "Approved VAD comparison (energy baseline only, not final)",
+        "ASR model benchmark (streaming candidate + Whisper baseline, WER/RTF/latency)",
+        "Streaming ASR integration (real-time PARTIAL during playback)",
+        "Subtitle translation pipeline (FAST/REFINED with stale rejection)",
+        "Audio corpus with provenance",
+        "RTF<1 CPU profile or honest FAIL",
+        "30-min soak"
+      ]
     },
     "P7A-Mobile": {
-      "status": "NOT_RUN",
-      "note": "READY to start (P2 PASS); parallel with P5/P6."
+      "status": "PASS",
+      "commit": "2b2120c",
+      "evidence": "phase-07-p7a-mobile-shared-model-management-20260914T001518192513Z-evidence.json",
+      "scope": "shared manifest/profile/benchmark schemas + atomic ModelStore with rollback (5 tests)"
     },
     "P7A": {
-      "status": "NOT_RUN"
+      "status": "NOT_RUN",
+      "note": "Desktop Models Manager / Benchmark Infrastructure / Runtime profiles (P7.2-P7.3)"
     },
     "P7B": {
       "status": "NOT_RUN"
     },
     "P7C": {
-      "status": "NOT_RUN"
+      "status": "NOT_RUN",
+      "note": "requires P3-FULL PASS per DAG"
     },
     "P7D": {
       "status": "BLOCKED_EXTERNAL",
       "note": "requires human bilingual blind review"
     },
     "P8": {
-      "status": "NOT_RUN"
+      "status": "NOT_RUN",
+      "note": "engineering can start (P7A-Mobile PASS); device gates separate."
     },
     "P9": {
       "status": "NOT_RUN"
@@ -114,6 +161,11 @@
     "P12-Android": "NOT_READY",
     "P12-iOSSafari": "NOT_READY"
   },
-  "updatedAt": "2026-09-14T00:25:00Z",
-  "updatedBy": "session-2 P4 full gate"
+  "commitCountCorrection": {
+    "note": "Previous milestone report said '7 local commits' after starting commit 5d58c9d. Actual: 10 new commits (5365c88, 860d276, 2b2120c, c6f7198, 52e009e, afebc49, d00380d, 2618ed1, 1c9b57a, 334dac8).",
+    "startingCommit": "5d58c9d",
+    "newCommits": 10
+  },
+  "updatedAt": "2026-09-14T02:00:00Z",
+  "updatedBy": "session-3 gate bookkeeping correction"
 }
