@@ -6,9 +6,7 @@
 //! `--attach-stdio` the worker protocol runs on this process's
 //! stdin/stdout and results are written to `--out` (default stderr).
 
-mod channel;
-mod native_host;
-mod pipeline;
+use ambient_broker_lib::{channel, native_host, pipeline};
 
 use std::io::Read;
 
@@ -46,6 +44,7 @@ struct Args {
     text: Option<String>,
     out: String,
     native_host: bool,
+    serve_pipe: Option<String>,
 }
 
 fn parse_args() -> Result<Args, String> {
@@ -69,13 +68,17 @@ fn parse_args() -> Result<Args, String> {
         text: None,
         out: String::new(),
         native_host: false,
+        serve_pipe: None,
     };
+    let mut pipe_name: Option<String> = None;
     let mut it = std::env::args().skip(1);
     // Pre-scan: native-host mode is signalled by --native-host (manual
     // runs) OR by the browser's origin-URL argument
     // (chrome-extension://<id>/), which Edge/Chrome always passes.
     let native_mode = std::env::args().any(|a| {
-        a == "--native-host" || a.starts_with("chrome-extension://") || a.starts_with("moz-extension://")
+        a == "--native-host"
+            || a.starts_with("chrome-extension://")
+            || a.starts_with("moz-extension://")
     });
     while let Some(a) = it.next() {
         match a.as_str() {
@@ -85,6 +88,9 @@ fn parse_args() -> Result<Args, String> {
             "--out" => args.out = it.next().ok_or("missing value")?,
             "--attach-stdio" => {}
             "--native-host" => args.native_host = true,
+            "--serve-pipe" => {
+                pipe_name = Some(it.next().ok_or("missing pipe name")?);
+            }
             "--ct2-model-dir" => args.ct2_model_dir = it.next().ok_or("missing value")?,
             // Chrome/Edge append a parent-window handle argument to
             // native hosts on Windows; it is UI-only and ignored here.
@@ -98,7 +104,9 @@ fn parse_args() -> Result<Args, String> {
     if native_mode {
         args.native_host = true;
     }
-    if !args.native_host && args.input.is_none() && args.text.is_none() {
+    args.serve_pipe = pipe_name;
+    if !args.native_host && args.input.is_none() && args.text.is_none() && args.serve_pipe.is_none()
+    {
         return Err("provide --text or --input".into());
     }
     Ok(args)
@@ -140,6 +148,20 @@ fn main() {
 
     if args.native_host {
         std::process::exit(native_host::run(&args.hf_model_dir, &args.ct2_model_dir));
+    }
+
+    #[cfg(windows)]
+    if let Some(pipe) = &args.serve_pipe {
+        std::process::exit(pipe_server_main(
+            pipe,
+            &args.hf_model_dir,
+            &args.ct2_model_dir,
+        ));
+    }
+    #[cfg(not(windows))]
+    if args.serve_pipe.is_some() {
+        eprintln!("ambient-broker: --serve-pipe requires Windows");
+        std::process::exit(2);
     }
 
     let source_bytes = match std::fs::read(format!("{}/source.spm", args.hf_model_dir)) {
@@ -252,5 +274,94 @@ fn main() {
             eprintln!("ambient-broker: {e}");
             std::process::exit(1);
         }
+    }
+}
+
+#[cfg(windows)]
+fn pipe_server_main(pipe: &str, hf: &str, ct2: &str) -> i32 {
+    use std::sync::atomic::AtomicBool;
+    use std::sync::{Arc, Mutex};
+    let source_bytes = match std::fs::read(format!("{hf}/source.spm")) {
+        Ok(b) => b,
+        Err(e) => {
+            eprintln!("ambient-broker: source.spm: {e}");
+            return 3;
+        }
+    };
+    let target_bytes = match std::fs::read(format!("{hf}/target.spm")) {
+        Ok(b) => b,
+        Err(e) => {
+            eprintln!("ambient-broker: target.spm: {e}");
+            return 3;
+        }
+    };
+    let source_spm = match spm::UnigramModel::load(&source_bytes) {
+        Ok(m) => m,
+        Err(e) => {
+            eprintln!("ambient-broker: spm: {e}");
+            return 3;
+        }
+    };
+    let target_spm = match spm::UnigramModel::load(&target_bytes) {
+        Ok(m) => m,
+        Err(e) => {
+            eprintln!("ambient-broker: spm: {e}");
+            return 3;
+        }
+    };
+    let host = match ct2_bindings::Ct2Host::open(ct2) {
+        Ok(h) => h,
+        Err(e) => {
+            eprintln!("ambient-broker: ct2: {e}");
+            return 3;
+        }
+    };
+    let engine = translation_core::decision::engine::DecisionEngine::new(
+        translation_core::decision::engine::EngineConfig::default(),
+    );
+    let broker = ambient_broker_lib::pipeline::Broker::new(
+        engine,
+        source_spm,
+        target_spm,
+        ambient_broker_lib::pipeline::Provider::Embedded(host),
+    )
+    .with_model_dirs(hf.to_string(), ct2.to_string());
+    let registry = Arc::new(Mutex::new(translation_core::session::SessionRegistry::new()));
+    let shutdown = Arc::new(AtomicBool::new(false));
+    // Ctrl+C => graceful stop.
+    ctrlc_flag(shutdown.clone());
+    eprintln!("ambient-broker: serving pipe {pipe}");
+    match ambient_broker_lib::serve_pipe(
+        ambient_broker_lib::PipeServerConfig {
+            pipe_name: pipe.to_string(),
+        },
+        Arc::new(Mutex::new(broker)),
+        registry,
+        shutdown,
+    ) {
+        Ok(()) => 0,
+        Err(e) => {
+            eprintln!("ambient-broker: pipe error: {e}");
+            5
+        }
+    }
+}
+
+#[cfg(windows)]
+fn ctrlc_flag(shutdown: std::sync::Arc<std::sync::atomic::AtomicBool>) {
+    // SetConsoleCtrlHandler + a static Arc: the OS callback sets the
+    // shutdown flag so the accept loop exits gracefully.
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::OnceLock;
+    static FLAG: OnceLock<std::sync::Arc<AtomicBool>> = OnceLock::new();
+    let _ = FLAG.set(shutdown);
+    unsafe extern "system" fn handler(_: u32) -> i32 {
+        if let Some(f) = FLAG.get() {
+            f.store(true, Ordering::SeqCst);
+        }
+        1
+    }
+    unsafe {
+        windows_sys::Win32::System::Console::SetConsoleCtrlHandler(Some(handler), 1);
     }
 }

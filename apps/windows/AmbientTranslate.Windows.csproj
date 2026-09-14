@@ -9,6 +9,7 @@
     <RootNamespace>AmbientTranslate.Windows</RootNamespace>
     <AssemblyName>AmbientTranslate.Windows</AssemblyName>
     <InvariantGlobalization>false</InvariantGlobalization>
+    <InternalsVisibleTo>AmbientTranslate.Windows.Tests</InternalsVisibleTo>
   </PropertyGroup>
 
 </Project>

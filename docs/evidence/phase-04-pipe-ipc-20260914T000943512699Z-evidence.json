@@ -1,0 +1,69 @@
+{
+  "schema": "ambient-translate-evidence/1.0",
+  "phase": "4",
+  "scope": "pipe-ipc",
+  "timestampUtc": "2026-09-14T00:09:43.512699+00:00",
+  "gitCommit": "5365c8818c0a05296c4611e150a23bf34dc31b79",
+  "gitBranch": "master",
+  "dirtyPaths": [
+    "M Cargo.lock",
+    " M apps/windows/AmbientTranslate.Windows.csproj",
+    " M engines/translation/ct2-bindings/src/lib.rs",
+    " M runtime/broker/Cargo.toml",
+    " M runtime/broker/src/main.rs",
+    " M runtime/broker/src/native_host.rs",
+    " M runtime/broker/src/pipeline.rs",
+    "?? apps/windows.tests/",
+    "?? apps/windows/Ipc/",
+    "?? docs/evidence/.p42-commands.json",
+    "?? runtime/broker/src/lib.rs",
+    "?? runtime/broker/src/pipe.rs",
+    "?? runtime/broker/tests/",
+    "?? tools/e2e/pipe_ipc_e2e.py"
+  ],
+  "commands": [
+    {
+      "command": "cargo test -p ambient-broker --test pipe_ipc (9 IPC tests)",
+      "exitCode": 0,
+      "logPath": null
+    },
+    {
+      "command": "dotnet test apps/windows.tests (3 framing tests)",
+      "exitCode": 0,
+      "logPath": null
+    },
+    {
+      "command": "dotnet build apps/windows -c Debug",
+      "exitCode": 0,
+      "logPath": null
+    },
+    {
+      "command": "python tools/e2e/pipe_ipc_e2e.py (broker --serve-pipe + Python client lifecycle)",
+      "exitCode": 0,
+      "logPath": "runtime-data/smoke/pipe-e2e.json"
+    },
+    {
+      "command": "cargo clippy --workspace --all-targets -- -D warnings",
+      "exitCode": 0,
+      "logPath": null
+    },
+    {
+      "command": "cargo test --workspace (22 targets)",
+      "exitCode": 0,
+      "logPath": null
+    }
+  ],
+  "automated": {
+    "recordedFrom": "real executions; NOT_RUN recorded explicitly, no stubs"
+  },
+  "manual": {
+    "notes": "P4.2 named-pipe IPC PASS. Current-user DACL (raw Win32 ACL, user+SYSTEM+Admins only). Single-owner via FILE_FLAG_FIRST_PIPE_INSTANCE (duplicate broker rejected by OS, tested). 4-byte LE + JSON framing, 256KiB cap, malformed frames drop session. schemaMajor handshake; wrong major rejected. Typed errors. Cancel bumps session epoch; stale-epoch results dropped server-side (session registry admit_response). WorkerState lifecycle projected. Broker restructured as lib+bin. --serve-pipe CLI + graceful ctrl-c. 9 Rust IPC tests + 3 C# framing tests + live E2E with real model (protected span intact through pipe)."
+  },
+  "performance": {},
+  "security": {},
+  "artifacts": [],
+  "risks": [],
+  "gateStatus": "PASS",
+  "releaseStatus": null,
+  "externalBlockers": []
+}

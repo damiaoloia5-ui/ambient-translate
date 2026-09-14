@@ -65,6 +65,19 @@ impl Provider {
     }
 }
 
+/// Worker lifecycle (docs/04 P4.4): the broker owns provider state;
+/// the UI is a projection only.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WorkerState {
+    Starting,
+    Ready,
+    Busy,
+    Degraded,
+    Restarting,
+    Failed,
+    Stopped,
+}
+
 pub struct Broker {
     pub engine: DecisionEngine,
     pub source_spm: UnigramModel,
@@ -76,6 +89,12 @@ pub struct Broker {
     pub memory: translation_core::decision::memory::TranslationMemory,
     /// Provider calls actually issued (for the dedup gate test).
     pub provider_calls: u64,
+    /// Lifecycle state projected to the shell.
+    pub state: WorkerState,
+    /// Consecutive provider failures (reset on success).
+    pub consecutive_failures: u32,
+    /// Model dirs so a Restarting cycle can rebuild the embedded host.
+    pub model_dirs: Option<(String, String)>,
     deadline: Duration,
 }
 
@@ -104,7 +123,43 @@ impl Broker {
             worker,
             memory: translation_core::decision::memory::TranslationMemory::new(),
             provider_calls: 0,
+            state: WorkerState::Ready,
+            consecutive_failures: 0,
+            model_dirs: None,
             deadline: Duration::from_secs(120),
+        }
+    }
+
+    pub fn with_model_dirs(mut self, hf: String, ct2: String) -> Self {
+        self.model_dirs = Some((hf, ct2));
+        self
+    }
+
+    /// Restart cycle for the embedded provider: rebuild the Ct2Host
+    /// from the recorded model dirs. Channel providers re-attach via
+    /// their own replug. Returns false when dirs are unknown.
+    pub fn restart_provider(&mut self) -> bool {
+        let Some((hf, ct2)) = self.model_dirs.clone() else {
+            return false;
+        };
+        self.state = WorkerState::Restarting;
+        match ct2_bindings::Ct2Host::open(&ct2) {
+            Ok(host) => {
+                self.worker = Provider::Embedded(host);
+                let _ = hf;
+                self.consecutive_failures = 0;
+                self.state = WorkerState::Ready;
+                true
+            }
+            Err(_) => {
+                self.consecutive_failures += 1;
+                self.state = if self.consecutive_failures >= 3 {
+                    WorkerState::Failed
+                } else {
+                    WorkerState::Degraded
+                };
+                false
+            }
         }
     }
 

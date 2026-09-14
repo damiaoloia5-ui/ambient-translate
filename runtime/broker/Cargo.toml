@@ -3,11 +3,15 @@ name = "ambient-broker"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Headless broker CLI: source -> Core -> local CT2 NMT -> guard -> RenderPlan."
+description = "Broker: pipe/native-host IPC + translation pipeline over shared providers."
 
 [[bin]]
 name = "ambient-broker"
 path = "src/main.rs"
+
+[lib]
+name = "ambient_broker_lib"
+path = "src/lib.rs"
 
 [dependencies]
 translation-core = { path = "../../core/translation-core" }
@@ -16,3 +20,29 @@ ct2-bindings = { path = "../../engines/translation/ct2-bindings" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.60", features = [
+  "Win32_Foundation",
+  "Win32_Storage_FileSystem",
+  "Win32_System_IO",
+  "Win32_Security",
+  "Win32_System_Threading",
+  "Win32_System_Pipes",
+  "Win32_System_Memory",
+  "Win32_System_SystemServices",
+  "Win32_System_Console",
+] }
+
+[dev-dependencies]
+windows-sys = { version = "0.60", features = [
+  "Win32_Foundation",
+  "Win32_Storage_FileSystem",
+  "Win32_System_IO",
+  "Win32_Security",
+  "Win32_System_Threading",
+  "Win32_System_Pipes",
+  "Win32_System_Memory",
+  "Win32_System_SystemServices",
+  "Win32_System_Console",
+] }

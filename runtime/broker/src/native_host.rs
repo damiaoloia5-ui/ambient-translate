@@ -46,8 +46,12 @@ pub fn run(hf_model_dir: &str, ct2_model_dir: &str) -> i32 {
     // host stderr to us, so append to %TEMP%\ambient-native.log.
     {
         let argv: Vec<String> = std::env::args().collect();
-        let cwd = std::env::current_dir().map(|p| p.display().to_string()).unwrap_or_default();
-        let exe = std::env::current_exe().map(|p| p.display().to_string()).unwrap_or_default();
+        let cwd = std::env::current_dir()
+            .map(|p| p.display().to_string())
+            .unwrap_or_default();
+        let exe = std::env::current_exe()
+            .map(|p| p.display().to_string())
+            .unwrap_or_default();
         let line = format!(
             "[{}] launch argv={argv:?} cwd={cwd} exe={exe} hf={hf_model_dir} ct2={ct2_model_dir}\n",
             std::time::SystemTime::now()
@@ -100,7 +104,12 @@ pub fn run(hf_model_dir: &str, ct2_model_dir: &str) -> i32 {
     };
 
     let engine = DecisionEngine::new(EngineConfig::default());
-    let mut broker = Broker::new(engine, source_spm, target_spm, super::pipeline::Provider::Embedded(host));
+    let mut broker = Broker::new(
+        engine,
+        source_spm,
+        target_spm,
+        super::pipeline::Provider::Embedded(host),
+    );
 
     let mut stdin = std::io::stdin();
     let mut stdout = std::io::stdout();
@@ -128,10 +137,12 @@ pub fn run(hf_model_dir: &str, ct2_model_dir: &str) -> i32 {
                     .map(|a| {
                         a.iter()
                             .enumerate()
-                            .map(|(i, s)| build_segment(
-                                s["id"].as_str().unwrap_or(&format!("n{i}")),
-                                s["text"].as_str().unwrap_or(""),
-                            ))
+                            .map(|(i, s)| {
+                                build_segment(
+                                    s["id"].as_str().unwrap_or(&format!("n{i}")),
+                                    s["text"].as_str().unwrap_or(""),
+                                )
+                            })
                             .collect()
                     })
                     .unwrap_or_default();
@@ -150,7 +161,9 @@ pub fn run(hf_model_dir: &str, ct2_model_dir: &str) -> i32 {
                             .collect();
                         json!({"type": "result", "requestId": msg["requestId"], "results": results})
                     }
-                    Err(e) => json!({"type": "error", "requestId": msg["requestId"], "message": e.to_string()}),
+                    Err(e) => {
+                        json!({"type": "error", "requestId": msg["requestId"], "message": e.to_string()})
+                    }
                 }
             }
             _ => json!({"type": "error", "message": "unknown type"}),
