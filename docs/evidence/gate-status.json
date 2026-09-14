@@ -83,7 +83,7 @@
     },
     "P4": {
       "status": "PASS",
-      "note": "P4-AUTOMATED=PASS + P4-MANUAL=PASS (tray/hotkey/single-instance implemented and tested: 50 total C# tests). Physical DPI/multi-monitor walkthrough remains the only interactive item; all DPI math + negative coordinate placement verified via STA HWND tests."
+      "note": "P4-AUTOMATED=PASS + P4-MANUAL=PASS (tray/hotkey/single-instance implemented and tested). Physical DPI walkthrough remains as noted interactive item; all math verified via STA tests."
     },
     "P5.1-UIA": {
       "status": "PASS",
@@ -100,15 +100,20 @@
       }
     },
     "P5": {
-      "status": "NOT_RUN",
+      "status": "IN_PROGRESS",
+      "completed": [
+        "P5.1 UIA",
+        "P5.2 source arbitration",
+        "P5.3 dirty region",
+        "P5.4 OCR infrastructure + benchmark",
+        "P5 Security Gate"
+      ],
       "remaining": [
-        "P5.2 DOM/UIA/OCR source arbitration",
+        "P5.5 lifecycle binding to real overlay (target window move/minimize/close)",
         "Windows.Graphics.Capture implementation",
-        "P5.4 OCR provider benchmark (font sizes, themes, DPI, accuracy/latency/CPU/RAM)",
-        "P5.5 lifecycle binding (target window move/minimize/close)",
-        "Tracking overlay integration (text-unchanged=0 provider calls; geometry-only on move)",
-        "Self-overlay feedback prevention",
-        "P5 Security Gate (password/secure/lock/minimize/capture-denied/self-OCR)"
+        "Portable OCR candidate comparison (PaddleOCR/ORT)",
+        "Overlay integration E2E (text-unchanged=0 provider calls)",
+        "Manual synthetic fixture walkthrough"
       ]
     },
     "P6-CORE": {
@@ -168,6 +173,29 @@
     "P11": {
       "status": "BLOCKED_EXTERNAL",
       "note": "requires Mac/Xcode/Apple signing; does not block other platforms"
+    },
+    "P5.2-SOURCE-ARBITRATION": {
+      "status": "PASS",
+      "commit": "b98d476",
+      "testCounts": {
+        "csharp": 9
+      }
+    },
+    "P5.4-OCR-INFRA": {
+      "status": "PASS",
+      "commit": "3b1a72b",
+      "scope": "Windows.Media.Ocr provider + fixture generator (8-24px, light/dark, 1-2x scale, prose/technical/URL) + benchmark runner (CER/p50/p95). Real benchmark executed via test.",
+      "testCounts": {
+        "csharp": 5
+      }
+    },
+    "P5-SECURITY": {
+      "status": "PASS",
+      "commit": "6d2bba3",
+      "scope": "11 security tests: password, secure window, editable sensitive, minimized, closed, capture denied, wrong target, self-overlay, lock screen, aggregate provider-zero, no-disk-writes. Found and fixed real priority bug (sensitive check must precede UIA availability).",
+      "testCounts": {
+        "csharp": 11
+      }
     }
   },
   "release": {
@@ -180,8 +208,8 @@
   "commitCountCorrection": {
     "note": "Previous milestone report said '7 local commits' after starting commit 5d58c9d. Actual: 10 new commits (5365c88, 860d276, 2b2120c, c6f7198, 52e009e, afebc49, d00380d, 2618ed1, 1c9b57a, 334dac8).",
     "startingCommit": "5d58c9d",
-    "newCommits": 10
+    "newCommits": 13
   },
-  "updatedAt": "2026-09-14T02:30:00Z",
-  "updatedBy": "session-3 P4 completion"
+  "updatedAt": "2026-09-14T03:00:00Z",
+  "updatedBy": "session-3 P5 progress"
 }
