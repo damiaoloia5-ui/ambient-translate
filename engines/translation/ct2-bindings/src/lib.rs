@@ -47,7 +47,10 @@ impl Ct2Host {
     }
 
     /// JSON request -> JSON result (same envelopes as the worker exe).
-    pub fn translate_json(&self, request: &serde_json::Value) -> Result<serde_json::Value, HostError> {
+    pub fn translate_json(
+        &self,
+        request: &serde_json::Value,
+    ) -> Result<serde_json::Value, HostError> {
         let req = CString::new(serde_json::to_string(request).map_err(|_| HostError::Translate)?)?;
         let out = unsafe { ct2h_translate(self.handle, req.as_ptr()) };
         if out.is_null() {
