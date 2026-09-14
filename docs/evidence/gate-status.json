@@ -2,10 +2,26 @@
   "schema": "ambient-translate-gate-ledger/1.0",
   "note": "Authoritative gate status ledger. Sub-gate PASS never equals full-phase PASS; engineering PASS never equals release-ready. Historical evidence files are immutable; this ledger is the single source of truth for current status.",
   "engineering": {
-    "P0": { "status": "PASS", "evidence": "phase-00-repository-freeze-20260913T053104344589Z-evidence.json", "commit": "ec9bb57" },
-    "P1": { "status": "PASS", "evidence": "phase-01-contracts-golden-corpus-20260913T061752802335Z-evidence.json", "commit": "8bd8d4b" },
-    "P2": { "status": "PASS", "evidence": "phase-02-offline-provider-baseline-20260913T084313545762Z-evidence.json", "commit": "add9c02" },
-    "P3-DOM": { "status": "PASS", "evidence": "phase-03-dom-shared-subgate-20260913T085653447736Z-evidence.json", "commit": "c56164a" },
+    "P0": {
+      "status": "PASS",
+      "evidence": "phase-00-repository-freeze-20260913T053104344589Z-evidence.json",
+      "commit": "ec9bb57"
+    },
+    "P1": {
+      "status": "PASS",
+      "evidence": "phase-01-contracts-golden-corpus-20260913T061752802335Z-evidence.json",
+      "commit": "8bd8d4b"
+    },
+    "P2": {
+      "status": "PASS",
+      "evidence": "phase-02-offline-provider-baseline-20260913T084313545762Z-evidence.json",
+      "commit": "add9c02"
+    },
+    "P3-DOM": {
+      "status": "PASS",
+      "evidence": "phase-03-dom-shared-subgate-20260913T085653447736Z-evidence.json",
+      "commit": "c56164a"
+    },
     "P3-NATIVE-HOST-E2E": {
       "status": "PASS",
       "scope": "real Edge browser -> MV3 extension -> native messaging -> broker (embedded CT2) -> Chinese with byte-exact protected spans",
@@ -15,7 +31,12 @@
     },
     "P3": {
       "status": "IN_PROGRESS",
-      "completed": ["P3.1 manifest/popup skeleton", "P3.2 scanner basics (shared)", "P3.3 CAS ledger renderer (shared, unit-tested)", "native-host core E2E in Edge"],
+      "completed": [
+        "P3.1 manifest/popup skeleton",
+        "P3.2 scanner basics (shared)",
+        "P3.3 CAS ledger renderer (shared, unit-tested)",
+        "native-host core E2E in Edge"
+      ],
       "remaining": [
         "MutationObserver / dynamic DOM",
         "dirty subtree batching",
@@ -33,21 +54,58 @@
       ]
     },
     "P4": {
-      "status": "IN_PROGRESS",
-      "completed": ["P4.1 WPF shell skeleton (9 pages, quick control, .NET 10)"],
-      "remaining": ["P4.2 named-pipe IPC + handshake + cancel/timeout/stale", "P4.3 native overlay (topmost/no-activate/click-through/DPI/multi-monitor)", "P4.4 worker lifecycle state machine + crash/restart tests", "P4.5 minimal Models/Settings/Diagnostics/Glossary/History panels", "full acceptance gate"]
+      "status": "PASS",
+      "evidence": "phase-04-windows-foundation-full-20260914T002445567584Z-evidence.json",
+      "subGates": {
+        "P4.1": "PASS (5d58c9d)",
+        "P4.2": "PASS (860d276)",
+        "P4.3": "PASS (c6f7198)",
+        "P4.4": "PASS",
+        "P4.5": "PASS"
+      },
+      "deferredItems": [
+        "tray icon",
+        "global hotkey",
+        "single-instance guard",
+        "manual DPI/multi-monitor interactive walkthrough"
+      ]
     },
-    "P5": { "status": "NOT_RUN" },
-    "P6": { "status": "NOT_RUN" },
-    "P7A-Mobile": { "status": "NOT_RUN", "note": "READY to start (P2 PASS); parallel with P5/P6." },
-    "P7A": { "status": "NOT_RUN" },
-    "P7B": { "status": "NOT_RUN" },
-    "P7C": { "status": "NOT_RUN" },
-    "P7D": { "status": "BLOCKED_EXTERNAL", "note": "requires human bilingual blind review" },
-    "P8": { "status": "NOT_RUN" },
-    "P9": { "status": "NOT_RUN" },
-    "P10": { "status": "NOT_RUN" },
-    "P11": { "status": "BLOCKED_EXTERNAL", "note": "requires Mac/Xcode/Apple signing; does not block other platforms" }
+    "P5": {
+      "status": "NOT_RUN"
+    },
+    "P6": {
+      "status": "NOT_RUN"
+    },
+    "P7A-Mobile": {
+      "status": "NOT_RUN",
+      "note": "READY to start (P2 PASS); parallel with P5/P6."
+    },
+    "P7A": {
+      "status": "NOT_RUN"
+    },
+    "P7B": {
+      "status": "NOT_RUN"
+    },
+    "P7C": {
+      "status": "NOT_RUN"
+    },
+    "P7D": {
+      "status": "BLOCKED_EXTERNAL",
+      "note": "requires human bilingual blind review"
+    },
+    "P8": {
+      "status": "NOT_RUN"
+    },
+    "P9": {
+      "status": "NOT_RUN"
+    },
+    "P10": {
+      "status": "NOT_RUN"
+    },
+    "P11": {
+      "status": "BLOCKED_EXTERNAL",
+      "note": "requires Mac/Xcode/Apple signing; does not block other platforms"
+    }
   },
   "release": {
     "P12-Windows": "NOT_READY",
@@ -56,6 +114,6 @@
     "P12-Android": "NOT_READY",
     "P12-iOSSafari": "NOT_READY"
   },
-  "updatedAt": "2026-09-14T00:00:00Z",
-  "updatedBy": "session-2 initial ledger"
+  "updatedAt": "2026-09-14T00:25:00Z",
+  "updatedBy": "session-2 P4 full gate"
 }

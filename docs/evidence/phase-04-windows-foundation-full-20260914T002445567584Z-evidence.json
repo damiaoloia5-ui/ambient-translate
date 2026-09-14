@@ -1,0 +1,99 @@
+{
+  "schema": "ambient-translate-evidence/1.0",
+  "phase": "4",
+  "scope": "windows-foundation-full",
+  "timestampUtc": "2026-09-14T00:24:45.567584+00:00",
+  "gitCommit": "52e009e26c143c654d0019534c2fe65246e1774e",
+  "gitBranch": "master",
+  "dirtyPaths": [
+    "M apps/windows/ShellWindow.xaml.cs",
+    " M core/translation-core/src/decision/model_store.rs",
+    " M engines/translation/ct2-bindings/src/lib.rs",
+    "?? apps/windows/Panels/",
+    "?? docs/evidence/.p4-commands.json",
+    "?? docs/evidence/gate-runs/20260914T0019466371766Z/",
+    "?? docs/evidence/gate-runs/20260914T0022595567537Z/",
+    "?? docs/evidence/gate-runs/20260914T0023080825652Z/",
+    "?? docs/evidence/gate-runs/20260914T0023089664659Z/",
+    "?? tools/e2e/p4_full_e2e.py"
+  ],
+  "commands": [
+    {
+      "command": "cargo test --workspace (23 test targets, 77+ tests)",
+      "exitCode": 0,
+      "logPath": "docs/evidence/gate-runs/20260914T0022595567537Z/cargo-test.log"
+    },
+    {
+      "command": "cargo clippy --workspace --all-targets -- -D warnings",
+      "exitCode": 0,
+      "logPath": "docs/evidence/gate-runs/20260914T0022595567537Z/cargo-clippy.log"
+    },
+    {
+      "command": "cargo fmt --all --check",
+      "exitCode": 0,
+      "logPath": "docs/evidence/gate-runs/20260914T0022595567537Z/cargo-fmt-check.log"
+    },
+    {
+      "command": "cargo build -p ambient-wasm --target wasm32-unknown-unknown",
+      "exitCode": 0,
+      "logPath": "docs/evidence/gate-runs/20260914T0022595567537Z/wasm-build.log"
+    },
+    {
+      "command": "dotnet build apps/windows -c Debug + Release (0 errors)",
+      "exitCode": 0,
+      "logPath": null
+    },
+    {
+      "command": "dotnet test apps/windows.tests (12 tests: framing + overlay HWND/DPI/negative-coords)",
+      "exitCode": 0,
+      "logPath": null
+    },
+    {
+      "command": "cargo test -p ambient-broker --test pipe_ipc (9 IPC tests)",
+      "exitCode": 0,
+      "logPath": null
+    },
+    {
+      "command": "cargo test -p ambient-broker --test worker_lifecycle (5 lifecycle tests)",
+      "exitCode": 0,
+      "logPath": null
+    },
+    {
+      "command": "python tools/e2e/pipe_ipc_e2e.py (broker pipe + Python client)",
+      "exitCode": 0,
+      "logPath": "runtime-data/smoke/pipe-e2e.json"
+    },
+    {
+      "command": "python tools/e2e/p4_full_e2e.py (full P4: translate+protect+health+cancel+stale-drop+new-epoch)",
+      "exitCode": 0,
+      "logPath": "runtime-data/smoke/p4-full-e2e.json"
+    },
+    {
+      "command": "python tools/contracts/validate_contracts.py",
+      "exitCode": 0,
+      "logPath": "docs/evidence/gate-runs/20260914T0023080825652Z/validate-contracts.log"
+    },
+    {
+      "command": "gate web (contracts+adapter+renderer vitest)",
+      "exitCode": 0,
+      "logPath": "docs/evidence/gate-runs/20260914T0023089664659Z"
+    }
+  ],
+  "automated": {
+    "recordedFrom": "real executions; NOT_RUN recorded explicitly, no stubs"
+  },
+  "manual": {
+    "notes": "P4 FULL Gate PASS. P4.1 WPF .NET10 shell. P4.2 named-pipe IPC (user DACL, single-owner, stale-drop). P4.3 overlay HWND (topmost/no-activate/click-through toggle, DPI math, negative coords). P4.4 lifecycle (restart/Degraded/Failed circuit, stale rejection). P4.5 panels (counters only). Full E2E: translate with byte-exact protection + health + cancel + stale-epoch drop + new-epoch recovery. Remaining: tray/hotkey/single-instance manual walkthrough deferred."
+  },
+  "performance": {},
+  "security": {},
+  "artifacts": [],
+  "risks": [
+    "manual tray/hotkey/multi-monitor physical walkthrough needs interactive session",
+    "pipe single-client",
+    "cancel is epoch-level"
+  ],
+  "gateStatus": "PASS",
+  "releaseStatus": null,
+  "externalBlockers": []
+}

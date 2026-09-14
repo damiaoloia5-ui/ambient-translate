@@ -319,7 +319,10 @@ mod tests {
     use super::*;
 
     fn temp_store() -> (ModelStore, PathBuf) {
-        let dir = std::env::temp_dir().join(format!("ambient-store-{}", std::process::id()));
+        use std::sync::atomic::{AtomicU64, Ordering};
+        static COUNTER: AtomicU64 = AtomicU64::new(0);
+        let n = COUNTER.fetch_add(1, Ordering::SeqCst);
+        let dir = std::env::temp_dir().join(format!("ambient-store-{}-{n}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let store = ModelStore::new(&dir).unwrap();
         (store, dir)

@@ -1,0 +1,50 @@
+{
+    "node":  "web",
+    "timestampUtc":  "2026-09-14T00:23:31.3728535Z",
+    "workingDirectory":  "D:\\AIProjects\\ambient-translate",
+    "steps":  [
+                  {
+                      "node":  "web",
+                      "step":  "web-typecheck-contracts",
+                      "command":  "npx -y tsc --noEmit -p packages/contracts",
+                      "exitCode":  0,
+                      "logPath":  "docs/evidence/gate-runs/20260914T0023089664659Z/web-typecheck-contracts.log"
+                  },
+                  {
+                      "node":  "web",
+                      "step":  "web-typecheck-adapter",
+                      "command":  "npx -y tsc --noEmit -p packages/dom-adapter",
+                      "exitCode":  0,
+                      "logPath":  "docs/evidence/gate-runs/20260914T0023089664659Z/web-typecheck-adapter.log"
+                  },
+                  {
+                      "node":  "web",
+                      "step":  "web-typecheck-renderer",
+                      "command":  "npx -y tsc --noEmit -p packages/dom-renderer",
+                      "exitCode":  0,
+                      "logPath":  "docs/evidence/gate-runs/20260914T0023089664659Z/web-typecheck-renderer.log"
+                  },
+                  {
+                      "node":  "web",
+                      "step":  "web-test-contracts",
+                      "command":  "npx vitest run --root packages/contracts",
+                      "exitCode":  0,
+                      "logPath":  "docs/evidence/gate-runs/20260914T0023089664659Z/web-test-contracts.log"
+                  },
+                  {
+                      "node":  "web",
+                      "step":  "web-test-dom-adapter",
+                      "command":  "npx vitest run --root packages/dom-adapter",
+                      "exitCode":  0,
+                      "logPath":  "docs/evidence/gate-runs/20260914T0023089664659Z/web-test-dom-adapter.log"
+                  },
+                  {
+                      "node":  "web",
+                      "step":  "web-test-dom-renderer",
+                      "command":  "npx vitest run --root packages/dom-renderer",
+                      "exitCode":  0,
+                      "logPath":  "docs/evidence/gate-runs/20260914T0023089664659Z/web-test-dom-renderer.log"
+                  }
+              ],
+    "status":  "PASS"
+}

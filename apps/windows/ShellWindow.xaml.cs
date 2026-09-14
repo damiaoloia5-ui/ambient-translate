@@ -56,9 +56,9 @@ public partial class ShellWindow : Window
         "subtitle" => Page("实时字幕", "实时字幕（P6）。\n\n选择合法系统音源，本地流式 ASR + 快速翻译，可修订字幕覆盖层。"),
         "history" => Page("历史", "翻译历史（默认关闭；opt-in 后记录，可随时清除）。"),
         "glossary" => Page("术语表", "三级术语（用户 > 领域 > 全局）；导入导出、冲突预览。"),
-        "models" => Page("模型管理", "本地模型包：大小、许可、SHA256、安装/切换/回滚。"),
-        "settings" => Page("设置", "语言对、Profile（CPU/Lite/Quality）、隐私与数据清除。"),
-        "diagnostics" => Page("诊断", "broker/worker 健康计数器；默认不记录正文内容。"),
+        "models" => new AmbientTranslate.Windows.Panels.ModelsPanel(),
+        "settings" => new AmbientTranslate.Windows.Panels.SettingsPanel(),
+        "diagnostics" => new AmbientTranslate.Windows.Panels.DiagnosticsPanel(),
         _ => Page("主页", string.Empty),
     };
 
