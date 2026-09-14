@@ -1,3 +1,5 @@
+using Color = System.Windows.Media.Color;
+using Brush = System.Windows.Media.Brush;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -72,14 +74,14 @@ public partial class ShellWindow : Window
                 Text = title,
                 FontSize = 22,
                 FontWeight = FontWeights.SemiBold,
-                Foreground = (Brush)Application.Current.Resources["TextPrimary"],
+                Foreground = (Brush)System.Windows.Application.Current.Resources["TextPrimary"],
             },
             new TextBlock
             {
                 Text = body,
                 FontSize = 13,
                 Margin = new Thickness(0, 12, 0, 0),
-                Foreground = (Brush)Application.Current.Resources["TextSecondary"],
+                Foreground = (Brush)System.Windows.Application.Current.Resources["TextSecondary"],
             },
         },
     };

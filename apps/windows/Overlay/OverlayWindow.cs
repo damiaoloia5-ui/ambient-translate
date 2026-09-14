@@ -1,3 +1,6 @@
+using Brush = System.Windows.Media.Brush;
+using Brushes = System.Windows.Media.Brushes;
+using Color = System.Windows.Media.Color;
 // P4.3 Native overlay window: HWND topmost, no-activate, click-through
 // (togglable), transparent, DPI-aware, multi-monitor with negative
 // coordinates. The overlay NEVER steals focus from the window beneath

@@ -6,6 +6,7 @@
 // the broker owns state (docs/03).
 
 using System.Windows;
+using Application = System.Windows.Application;
 
 namespace AmbientTranslate.Windows;
 

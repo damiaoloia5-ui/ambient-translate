@@ -1,3 +1,4 @@
+using Brush = System.Windows.Media.Brush;
 // P4.5 Models/Settings/Diagnostics minimal panels fed by broker state
 // over the pipe. Diagnostics shows counters only — never source text
 // (docs/04: no content in diagnostics).
@@ -21,13 +22,13 @@ public sealed class ModelsPanel : StackPanel
             Text = "模型管理",
             FontSize = 22,
             FontWeight = FontWeights.SemiBold,
-            Foreground = (Brush)Application.Current.Resources["TextPrimary"],
+            Foreground = (Brush)System.Windows.Application.Current.Resources["TextPrimary"],
         });
         var info = new TextBlock
         {
             FontSize = 13,
             Margin = new Thickness(0, 12, 0, 0),
-            Foreground = (Brush)Application.Current.Resources["TextSecondary"],
+            Foreground = (Brush)System.Windows.Application.Current.Resources["TextSecondary"],
             Text = "加载中...",
         };
         Children.Add(info);
@@ -71,14 +72,14 @@ public sealed class SettingsPanel : StackPanel
             Text = "设置",
             FontSize = 22,
             FontWeight = FontWeights.SemiBold,
-            Foreground = (Brush)Application.Current.Resources["TextPrimary"],
+            Foreground = (Brush)System.Windows.Application.Current.Resources["TextPrimary"],
         });
         Children.Add(new TextBlock
         {
             Text = "语言对: 英语 → 简体中文\nProfile: CPU Baseline (int8)\n隐私: 本地优先，不上传\n\n完整设置面板在后续 Phase 补充。",
             FontSize = 13,
             Margin = new Thickness(0, 12, 0, 0),
-            Foreground = (Brush)Application.Current.Resources["TextSecondary"],
+            Foreground = (Brush)System.Windows.Application.Current.Resources["TextSecondary"],
         });
     }
 }
@@ -88,7 +89,7 @@ public sealed class DiagnosticsPanel : StackPanel
     private readonly TextBlock _counters = new()
     {
         FontSize = 13,
-        Foreground = (Brush)Application.Current.Resources["TextSecondary"],
+        Foreground = (Brush)System.Windows.Application.Current.Resources["TextSecondary"],
     };
 
     public DiagnosticsPanel()
@@ -99,14 +100,14 @@ public sealed class DiagnosticsPanel : StackPanel
             Text = "诊断",
             FontSize = 22,
             FontWeight = FontWeights.SemiBold,
-            Foreground = (Brush)Application.Current.Resources["TextPrimary"],
+            Foreground = (Brush)System.Windows.Application.Current.Resources["TextPrimary"],
         });
         Children.Add(new TextBlock
         {
             Text = "计数器（不含任何正文内容）",
             FontSize = 12,
             Margin = new Thickness(0, 12, 0, 4),
-            Foreground = (Brush)Application.Current.Resources["TextSecondary"],
+            Foreground = (Brush)System.Windows.Application.Current.Resources["TextSecondary"],
         });
         Children.Add(_counters);
         Loaded += async (_, _) => await RefreshAsync();

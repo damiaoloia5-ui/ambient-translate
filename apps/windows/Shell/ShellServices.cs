@@ -1,3 +1,4 @@
+using MenuItem = System.Windows.Controls.MenuItem;
 // P4.2 completion: single-instance guard, tray icon lifecycle, global
 // hotkey register/unregister/conflict, and explicit (opt-in)
 // auto-start. Per plan: "单实例/托盘/显式开机自启，热键冲突/释放可观察".
