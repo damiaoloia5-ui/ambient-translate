@@ -65,21 +65,22 @@ public static class SourceArbitrator
                 "DOM session covers this region; no extraction needed");
         }
 
-        // 2. UIA text available (and not sensitive — sensitive was
-        // already filtered at the UIA adapter level, but double-check).
+        // 2. Sensitive/secure: FORBIDDEN before ANY extraction — even
+        // when UIA returned text, it must never reach the provider.
+        // Security outranks availability (docs/06 step 1).
+        if (region.IsSensitive)
+        {
+            return new ArbitrationDecision(SourceTier.Ocr,
+                RegionAccessibility.Forbidden, null,
+                "sensitive/secure region: extraction forbidden (never bypassed)");
+        }
+
+        // 3. UIA text available (sensitive already excluded above).
         if (!string.IsNullOrWhiteSpace(region.UiaText))
         {
             return new ArbitrationDecision(SourceTier.Uia,
                 RegionAccessibility.Readable, region.UiaText,
                 "UIA text available; OCR call count = 0");
-        }
-
-        // 3. Sensitive/secure: OCR is FORBIDDEN (never a fallback).
-        if (region.IsSensitive)
-        {
-            return new ArbitrationDecision(SourceTier.Ocr,
-                RegionAccessibility.Forbidden, null,
-                "sensitive/secure region: OCR forbidden (never bypassed)");
         }
 
         // 4. Unreadable + non-sensitive + user-selected area: OCR allowed.
