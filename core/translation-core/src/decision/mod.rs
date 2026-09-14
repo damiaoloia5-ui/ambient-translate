@@ -12,9 +12,11 @@ pub mod engine;
 pub mod glossary;
 pub mod language;
 pub mod memory;
+pub mod model_store;
 pub mod normalize;
 pub mod protect;
 pub mod sensitive;
 
 pub use engine::{DecisionEngine, EngineConfig};
 pub use memory::{cache_key, CacheKeyInputs, TranslationMemory};
+pub use model_store::{ManifestFile, ModelFiles, ModelStore, StoreError};

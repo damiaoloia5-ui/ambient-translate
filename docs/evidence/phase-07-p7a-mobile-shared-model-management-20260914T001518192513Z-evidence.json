@@ -1,0 +1,49 @@
+{
+  "schema": "ambient-translate-evidence/1.0",
+  "phase": "7",
+  "scope": "p7a-mobile-shared-model-management",
+  "timestampUtc": "2026-09-14T00:15:18.192513+00:00",
+  "gitCommit": "860d276d4b17a3b2c24023c36baa68691c97f562",
+  "gitBranch": "master",
+  "dirtyPaths": [
+    "M core/translation-core/src/decision/mod.rs",
+    " M engines/translation/ct2-bindings/src/lib.rs",
+    "?? core/contracts/schemas/benchmark-result.v1.schema.json",
+    "?? core/contracts/schemas/model-manifest.v1.schema.json",
+    "?? core/contracts/schemas/provider-profile.v1.schema.json",
+    "?? core/translation-core/src/decision/model_store.rs",
+    "?? docs/evidence/.p7am-commands.json",
+    "?? models/manifests/opus-mt-en-zh-ct2-int8.v2.json",
+    "?? models/manifests/opus-mt-en-zh-ort-mobile.P7A.json"
+  ],
+  "commands": [
+    {
+      "command": "cargo test -p translation-core model_store (5 tests: sha256 vectors, atomic install/rollback, corruption, path traversal)",
+      "exitCode": 0,
+      "logPath": null
+    },
+    {
+      "command": "cargo clippy --workspace --all-targets -- -D warnings",
+      "exitCode": 0,
+      "logPath": null
+    },
+    {
+      "command": "python tools/contracts/validate_contracts.py (3 new schemas valid)",
+      "exitCode": 0,
+      "logPath": null
+    }
+  ],
+  "automated": {
+    "recordedFrom": "real executions; NOT_RUN recorded explicitly, no stubs"
+  },
+  "manual": {
+    "notes": "P7A-Mobile per plan P7.7: (1) shared model-manifest.v1 + provider-profile.v1 + benchmark-result.v1 JSON Schemas (2020-12) in core/contracts/schemas; (2) ORT Mobile manifest stub (admissionStatus=HOLD per license policy, files[] empty until P8 conversion, same pinned upstream revision 408d9bc Apache-2.0); (3) ModelStore in translation-core: no-crypto-dep SHA-256 (verified against hashlib: abc/empty/56a/200a all match), staging->verify->atomic-activate with .previous for rollback, corruption rejection, path-traversal guard, list/remove; 5 unit tests PASS. Mobile model conversion + on-device benchmark deferred to P8 per plan. NOT claiming P7A full (desktop Models Manager is P7.3, not attempted)."
+  },
+  "performance": {},
+  "security": {},
+  "artifacts": [],
+  "risks": [],
+  "gateStatus": "PASS",
+  "releaseStatus": null,
+  "externalBlockers": []
+}

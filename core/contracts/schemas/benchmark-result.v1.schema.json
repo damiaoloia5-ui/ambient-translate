@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ambient-translate.local/schemas/benchmark-result.v1.json",
+  "title": "Benchmark Result v1 (in/out schema for reproducible measurements)",
+  "type": "object",
+  "required": ["schemaVersion", "environment", "modelRef", "metrics"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "benchmarkId": { "type": "string" },
+    "environment": {
+      "type": "object",
+      "required": ["cpu", "os"],
+      "properties": {
+        "cpu": { "type": "string" },
+        "gpu": { "type": "string" },
+        "os": { "type": "string" },
+        "ramGb": { "type": "number" },
+        "powerMode": { "type": "string" },
+        "thermalState": { "type": "string" }
+      }
+    },
+    "modelRef": {
+      "type": "object",
+      "required": ["modelId", "modelRevision"],
+      "properties": {
+        "modelId": { "type": "string" },
+        "modelRevision": { "type": "string" },
+        "modelSha256": { "type": "string" },
+        "quantization": { "type": "string" },
+        "runtimeVersion": { "type": "string" }
+      }
+    },
+    "corpus": {
+      "type": "object",
+      "properties": {
+        "corpusId": { "type": "string" },
+        "sha256": { "type": "string" },
+        "segmentCount": { "type": "integer" }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "required": ["samples"],
+      "properties": {
+        "samples": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["operation", "elapsedMs"],
+            "properties": {
+              "operation": {
+                "enum": ["cold-start", "warm-translate", "asr-partial", "asr-final",
+                         "ocr-frame", "subtitle-stable", "tokenize", "detokenize"]
+              },
+              "elapsedMs": { "type": "number" },
+              "inputTokens": { "type": "integer" },
+              "outputTokens": { "type": "integer" },
+              "ramPeakMb": { "type": "number" },
+              "vramPeakMb": { "type": "number" },
+              "cpuPercent": { "type": "number" }
+            }
+          }
+        },
+        "p50Ms": { "type": "number" },
+        "p95Ms": { "type": "number" },
+        "rtf": { "type": "number", "description": "real-time factor; <1 = realtime capable" },
+        "wer": { "type": "number", "description": "word error rate for ASR benchmarks" },
+        "chrF": { "type": "number", "description": "translation quality score" }
+      }
+    },
+    "verdict": {
+      "type": "object",
+      "properties": {
+        "realtimeCapable": { "type": "boolean" },
+        "meetsBudget": { "type": "boolean" },
+        "notes": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ambient-translate.local/schemas/provider-profile.v1.json",
+  "title": "Runtime Profile v1 (CPU / GPU Lite / Balanced / Quality)",
+  "type": "object",
+  "required": ["profileId", "priorityOrder", "modelRefs"],
+  "additionalProperties": false,
+  "properties": {
+    "profileId": { "enum": ["cpu-baseline", "lite", "balanced", "quality"] },
+    "priorityOrder": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["correctness", "privacy", "stability", "translation-quality", "latency", "resource-usage"]
+      },
+      "minItems": 1
+    },
+    "modelRefs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["task", "modelId", "variant"],
+        "properties": {
+          "task": { "enum": ["translation", "asr", "ocr", "vad"] },
+          "modelId": { "type": "string" },
+          "variant": { "type": "string" }
+        }
+      }
+    },
+    "resourceBudget": {
+      "type": "object",
+      "properties": {
+        "maxRamMb": { "type": "integer" },
+        "maxVramMb": { "type": "integer" },
+        "subtitlePreemption": { "enum": ["pause-p2-prefetch", "pause-all", "none"] }
+      }
+    },
+    "decoding": {
+      "type": "object",
+      "properties": {
+        "beamSize": { "type": "integer", "minimum": 1 },
+        "maxDecodingLength": { "type": "integer" }
+      }
+    }
+  }
+}

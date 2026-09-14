@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ambient-translate.local/schemas/model-manifest.v1.json",
+  "title": "Model Manifest v1 (shared: desktop + mobile)",
+  "type": "object",
+  "required": [
+    "modelId", "providerId", "task", "sourceLanguage", "targetLanguage",
+    "runtime", "upstream", "tokenizer", "files", "admissionStatus"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "modelId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "providerId": { "type": "string" },
+    "task": { "enum": ["translation", "asr", "ocr", "vad"] },
+    "sourceLanguage": { "type": "string" },
+    "targetLanguage": { "type": "string" },
+    "variant": {
+      "type": "object",
+      "properties": {
+        "targets": {
+          "type": "array",
+          "items": { "enum": ["desktop-cpu", "desktop-gpu", "android-arm64", "ios-arm64"] }
+        },
+        "quantization": { "type": "string" },
+        "estimatedSizeBytes": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "type": "string" },
+        "version": { "type": "string" },
+        "quantization": { "type": "string" },
+        "device": { "type": "string" }
+      }
+    },
+    "upstream": {
+      "type": "object",
+      "required": ["repository", "revision", "license"],
+      "properties": {
+        "repository": { "type": "string" },
+        "host": { "type": "string" },
+        "revision": { "type": "string" },
+        "license": { "type": "string" },
+        "licenseUrl": { "type": "string" },
+        "licenseVerifiedAt": { "type": "string" },
+        "filesManifest": { "type": "string" }
+      }
+    },
+    "tokenizer": {
+      "type": "object",
+      "properties": {
+        "type": { "type": "string" },
+        "files": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "bytes", "sha256"],
+        "properties": {
+          "path": { "type": "string" },
+          "bytes": { "type": "integer", "minimum": 1 },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "properties": {
+        "offline": { "type": "boolean" },
+        "supportsContext": { "type": "boolean" },
+        "supportsPartial": { "type": "boolean" },
+        "maxInputTokens": { "type": "integer" },
+        "maxBatchBytes": { "type": "integer" }
+      }
+    },
+    "admissionStatus": { "enum": ["APPROVED", "HOLD", "UNKNOWN", "REJECTED"] },
+    "admissionNotes": { "type": "array", "items": { "type": "string" } }
+  }
+}

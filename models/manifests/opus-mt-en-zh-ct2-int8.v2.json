@@ -1,0 +1,45 @@
+{
+  "modelId": "opus-mt-en-zh-ct2-int8",
+  "providerId": "ct2-opus-en-zh",
+  "task": "translation",
+  "sourceLanguage": "en",
+  "targetLanguage": "zh-Hans",
+  "variant": {
+    "targets": ["desktop-cpu"],
+    "quantization": "int8",
+    "estimatedSizeBytes": 79567635
+  },
+  "runtime": {
+    "name": "CTranslate2",
+    "version": "4.8.2",
+    "quantization": "int8",
+    "device": "cpu"
+  },
+  "upstream": {
+    "repository": "Helsinki-NLP/opus-mt-en-zh",
+    "host": "huggingface.co (mirrored via hf-mirror.com)",
+    "revision": "408d9bc410a388e1d9aef112a2daba955b945255",
+    "license": "Apache-2.0",
+    "licenseVerifiedAt": "2026-09-13"
+  },
+  "tokenizer": {
+    "type": "sentencepiece-unigram",
+    "files": ["source.spm", "target.spm"]
+  },
+  "files": [
+    { "path": "model.bin", "bytes": 79567635, "sha256": "see-runtime-data-ct2-manifest" }
+  ],
+  "capabilities": {
+    "offline": true,
+    "supportsContext": false,
+    "supportsPartial": false,
+    "maxInputTokens": 512,
+    "maxBatchBytes": 65536
+  },
+  "admissionStatus": "APPROVED",
+  "admissionNotes": [
+    "P2 baseline: real closed-loop verified (20-segment smoke, Protection Accuracy 100%)",
+    "Known quality limitation: script mixing / repetitions; P7 model comparison addresses",
+    "OPUS training data rights risk recorded in docs/13-license-matrix"
+  ]
+}

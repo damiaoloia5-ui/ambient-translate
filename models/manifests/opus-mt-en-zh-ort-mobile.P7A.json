@@ -1,0 +1,43 @@
+{
+  "modelId": "opus-mt-en-zh-ort-mobile-int8",
+  "providerId": "ort-opus-en-zh",
+  "task": "translation",
+  "sourceLanguage": "en",
+  "targetLanguage": "zh-Hans",
+  "variant": {
+    "targets": ["android-arm64", "ios-arm64"],
+    "quantization": "int8",
+    "estimatedSizeBytes": 0
+  },
+  "runtime": {
+    "name": "ONNX Runtime Mobile",
+    "version": "TBD-P8",
+    "quantization": "int8",
+    "device": "cpu-arm64"
+  },
+  "upstream": {
+    "repository": "Helsinki-NLP/opus-mt-en-zh",
+    "host": "huggingface.co (mirrored via hf-mirror.com)",
+    "revision": "408d9bc410a388e1d9aef112a2daba955b945255",
+    "license": "Apache-2.0",
+    "licenseVerifiedAt": "2026-09-13"
+  },
+  "tokenizer": {
+    "type": "sentencepiece-unigram (Rust spm crate shared cross-platform)",
+    "files": ["source.spm", "target.spm"]
+  },
+  "files": [],
+  "capabilities": {
+    "offline": true,
+    "supportsContext": false,
+    "supportsPartial": false,
+    "maxInputTokens": 256,
+    "maxBatchBytes": 16384
+  },
+  "admissionStatus": "HOLD",
+  "admissionNotes": [
+    "P7A-Mobile: manifest/license/hash schema complete; model conversion + on-device benchmark deferred to P8 (per plan: mobile model conversion and real-device measurement by P8)",
+    "Same pinned upstream revision as desktop baseline",
+    "files[] empty until conversion produces arm64 ORT artifacts with SHA256"
+  ]
+}
