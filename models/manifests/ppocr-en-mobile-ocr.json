@@ -1,0 +1,57 @@
+{
+  "modelId": "ppocr-en-mobile-ocr",
+  "providerId": "ort-ppocr-en",
+  "task": "ocr",
+  "sourceLanguage": "en",
+  "runtime": {
+    "name": "ONNX Runtime",
+    "version": "1.22.0",
+    "device": "cpu",
+    "sourceOfRuntime": "NuGet Microsoft.ML.OnnxRuntime 1.22.0 (commit f217402897f40ebba457e2421bc0a4702771968e)",
+    "license": "MIT",
+    "licenseVerified": "2026-09-20: LICENSE.txt extracted from microsoft.ml.onnxruntime.1.22.0.nupkg via api.nuget.org = MIT License (Microsoft Corporation)"
+  },
+  "upstream": {
+    "weightsRepository": "PaddlePaddle/PaddleOCR",
+    "weightsLicense": "Apache-2.0",
+    "conversionRepository": "RapidAI/RapidOCR (paddle -> onnx conversion, Apache-2.0)",
+    "host": "modelscope.cn/models/RapidAI/RapidOCR (master)",
+    "licenseVerified": "2026-09-20: PaddleOCR Apache-2.0 LICENSE previously verified (docs/13 line 29); RapidOCR repo Apache-2.0; conversion is mechanical format translation of Apache-2.0 weights",
+    "lastModified": "2026-09-20"
+  },
+  "files": [
+    {
+      "path": "runtime-data/models/paddle-ocr/ch_PP-OCRv4_det_mobile.onnx",
+      "role": "detection (DBNet)",
+      "sizeBytes": 4745517,
+      "sha256": "d2a7720d45a54257208b1e13e36a8479894cb74155a5efe29462512d42f49da9",
+      "sha256Source": "modelscope.cn repo file metadata; recomputed locally on download: MATCH"
+    },
+    {
+      "path": "runtime-data/models/paddle-ocr/en_PP-OCRv4_rec_mobile.onnx",
+      "role": "recognition (CRNN)",
+      "sizeBytes": 7653044,
+      "sha256": "e8770c967605983d1570cdf5352041dfb68fa0c21664f49f47b155abd3e0e318",
+      "sha256Source": "modelscope.cn repo file metadata; recomputed locally on download: MATCH"
+    },
+    {
+      "path": "runtime-data/models/paddle-ocr/en_dict.txt",
+      "role": "recognition dictionary (95 entries)",
+      "source": "gitee.com/paddlepaddle/PaddleOCR raw main/ppocr/utils/en_dict.txt (official PaddleOCR repository mirror)",
+      "license": "Apache-2.0 (PaddleOCR repository)"
+    }
+  ],
+  "recognition": {
+    "inputHeight": 48,
+    "classCount": 97,
+    "ctcMapping": "index 0 = blank; 1..95 = en_dict.txt entries; 96 = space",
+    "normalization": "(x/255 - 0.5) / 0.5"
+  },
+  "detection": {
+    "normalization": "(x/255 - mean[0.485,0.456,0.406]) / std[0.229,0.224,0.225], RGB order",
+    "probThreshold": 0.3,
+    "boxType": "axis-aligned bounding rect of thresholded connected components (simplified DB postprocess; documented deviation from polygon unclip)"
+  },
+  "licenseMatrixStatus": "APPROVED 2026-09-20: weights provenance + SHA256 + licenses complete (un-HOLD per docs/13 line 30 conditions)",
+  "notes": "runtime-data is gitignored; this manifest is the durable provenance record. English-source OCR only (en rec model); Chinese-target rendering is not OCR-scoped."
+}

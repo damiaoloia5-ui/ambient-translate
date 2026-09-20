@@ -15,7 +15,7 @@
 | Android SDK / Play | Phase0/12当期 | 专有SDK/商店协议 | 按协议 | 不分发SDK本体 | 受限 | n/a | 商店声明 | policy review必过 |
 | Swift / SwiftUI / Apple SDK | Phase11 Xcode版本 | Swift开源部分与Apple专有framework区分 | 按协议 | 按Apple分发协议 | 受限 | n/a | 相关notice | signing/entitlement外部Gate |
 | TypeScript / Vite | Phase0 lock | Apache-2.0 / MIT候选 | 有条件 | 有条件 | 有条件 | n/a | 原license | transitive dependencies完整扫描 |
-| ONNX Runtime | Phase2/5/8 exact release | MIT候选，官方源码/包LICENSE复核 | 有条件 | 有条件 | 有条件 | n/a | notice | CUDA/DirectML/CoreML EP另核 |
+| ONNX Runtime | **1.22.0 锁定 (2026-09-20)**：NuGet nupkg 内 LICENSE.txt 实测=MIT，commit f217402 | **MIT 已从分发物核验** | 有条件 | 有条件 | 有条件 | n/a | notice | CUDA/DirectML/CoreML EP另核；当前仅CPU EP |
 | CTranslate2 | 文档4.8.2；二进制pin待Gate | MIT候选 | 有条件 | 有条件 | 有条件 | 不授予模型许可 | notice | 转换器/运行时一致；候选 |
 | SentencePiece | Phase2 exact commit | Apache-2.0候选 | 有条件 | 有条件 | 有条件 | tokenizer随模型复核 | notice | 字典也登记 |
 | llama.cpp | Phase7 exact commit | MIT（官方repo） | 有条件 | 有条件 | 有条件 | GGUF继承原模型许可 | notice | 量化不消除模型限制 |
@@ -27,7 +27,7 @@
 | Nemotron English0.6B | 2026-03checkpoint | NVIDIA Open Model License | 官方card称可商用；按条款 | 有条件 | 有条件 | 有条件 | 原协议/notice | 自定义许可；HOLD until全文+artifact签核 |
 | Nemotron3.5 streaming0.6B | 2026模型；exact revision待冻结 | OpenMDW-1.1，官方card+许可页已看 | 有条件 | 有条件 | 有条件 | 有条件 | license/notice | 不能沿用上一行许可证 |
 | PaddleOCR代码 | 文档3.7/main观察 | Apache-2.0，官方LICENSE已看 | 有条件 | 有条件 | 有条件 | 不自动覆盖全部weights | LICENSE/NOTICE | 候选 |
-| PP-OCRv6 / PP-OCRv5 weights | tiny/small/mobile det+rec+dict | 精确模型包尚未冻结 | 未批准 | 未批准 | 未批准 | 未批准 | 每file provenance | HOLD until原模型/字典/转换许可完整；OS OCR为受限fallback |
+| PP-OCRv4 mobile det+rec weights | **2026-09-20 准入 (un-HOLD)**：ch_PP-OCRv4_det_mobile.onnx (SHA256 d2a7720d…) + en_PP-OCRv4_rec_mobile.onnx (SHA256 e8770c96…) + en_dict.txt | 上游 PaddleOCR Apache-2.0，RapidAI/RapidOCR Apache-2.0 机械转换，modelscope.cn 分发 | 有条件 | 有条件 | 有条件 | 有条件（保留原许可+NOTICE） | LICENSE/NOTICE | provenance 完整记录于 models/manifests/ppocr-en-mobile-ocr.json；hash 双向核验(modelscope元数据+本地重算)一致；P5 DEFAULT provider |
 | Tesseract 5 / traineddata | 未选入默认shortlist | 精确版本/语言数据未核验 | 未批准 | 未批准 | 未批准 | 未批准 | 需原repo与data许可 | HOLD，重新研究后才可替代已选OCR |
 | Silero VAD | Phase6精确模型/commit | MIT（官方repo），artifact复核 | 有条件 | 有条件 | 有条件 | 有条件 | 原license | 转换ONNX/hash单列 |
 | OPUS-MT en-zh | 原卡2020-07-17；HF revision待锁 | Apache-2.0，官方card已看 | 有条件 | 有条件 | 有条件 | 有条件 | card/license/数据来源说明 | baseline候选；OPUS训练数据权利风险独立记录 |

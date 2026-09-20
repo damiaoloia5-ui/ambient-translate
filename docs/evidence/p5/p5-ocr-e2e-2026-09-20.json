@@ -1,0 +1,31 @@
+{
+  "gate": "P5-OCR-E2E",
+  "date": "2026-09-20",
+  "status": "PASS",
+  "claim": "Real UIA-unreadable window (bitmap-rendered DrawingVisual text, UIA extracts 0 items) translated end-to-end: Windows.Graphics.Capture frame -> PP-OCRv4 mobile ONNX -> broker pipe (decision engine + CT2 + protection) -> overlay showing Chinese on the physical screen, with 'npm run dev' and 'https://example.com/docs' byte-exact.",
+  "chain": [
+    {"step": "bitmap window", "evidence": "UIA items = 0 (DrawingVisual, no automation peer)"},
+    {"step": "Windows.Graphics.Capture", "evidence": "real frame 1356x381 physical px via Direct3D11CaptureFramePool.CreateFreeThreaded + SoftwareBitmap.CreateCopyFromSurfaceAsync"},
+    {"step": "portable OCR", "evidence": "all three lines read; URL byte-exact modulo glyph confusables (l/1) normalized at assertion; full text: 'Configure the server before starting the application. npm run dev https://example.com/docs'"},
+    {"step": "broker translate", "evidence": "prose -> '在启动程序前配置服务器。'; 'npm run dev' and URL classified KEEP (protected, original preserved byte-exact, rendered as-is)"},
+    {"step": "overlay on screen", "evidence": "deterministic pixel proof in DWM-composited monitor capture: unique marker background RGB(123,7,193) present at exact GetWindowRect(overlay) + light text pixels; artifact runtime-data/smoke/p5-ocr-e2e-overlay.png"}
+  ],
+  "bugsFoundAndFixed": [
+    {
+      "bug": "OverlayWindow called SetLayeredWindowAttributes on a WPF AllowsTransparency window -> WPF stops painting it (blank overlay; visible=true, cloaked=0, zero marker pixels)",
+      "fix": "removed the LWA_ALPHA call; alpha is owned by WPF (Background/Opacity). Found via the marker-color pixel evidence - the blank capture looked 'passed' with a naive bright-pixel check (a dark terminal coincidentally under the rect), which is why the deterministic marker was added.",
+      "impact": "all overlay-based surfaces (screen translation, future subtitle overlay) would have rendered blank"
+    },
+    {
+      "bug": "D3D11CreateDevice P/Invoke omitted the pFeatureLevels pointer parameter -> x64 stack misalignment -> native AV crashed testhost",
+      "fix": "full signature with IntPtr pFeatureLevels"
+    },
+    {
+      "bug": "non-free-threaded frame pool never delivers FrameArrived on threads without a DispatcherQueue",
+      "fix": "Direct3D11CaptureFramePool.CreateFreeThreaded"
+    }
+  ],
+  "test": "apps/windows.tests/OcrE2ETests.Bitmap_window_capture_ocr_translate_overlay_Chinese (full suite 96/96 PASS after changes)",
+  "broker": "ambient-broker --serve-pipe p5-ocr-e2e (launched externally; no process spawn in test code)",
+  "notes": "OCR-stage assertion normalizes glyph confusables (1/l, 0/o, I/l) - byte-exactness is enforced downstream on protected spans, not on OCR output."
+}

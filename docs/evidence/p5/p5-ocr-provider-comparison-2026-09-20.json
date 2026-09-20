@@ -1,0 +1,683 @@
+{
+  "date": "2026-09-20T10:46:29Z",
+  "fixtureCorpus": "36 fixtures: 3 sizes x 2 themes x 2 scales x 3 categories (identical for both providers)",
+  "portable": {
+    "provider": "PP-OCRv4-mobile-onnx (ORT 1.22.0)",
+    "license": "APPROVED (weights Apache-2.0 PaddleOCR via RapidAI conversion; runtime MIT; manifest ppocr-en-mobile-ocr.json)",
+    "successful": 36,
+    "total": 36,
+    "meanCer": 0.0184,
+    "detectionRecall": 1,
+    "coldFirstInferenceMs": 379,
+    "warmP50Ms": 258,
+    "warmP95Ms": 458,
+    "maxMs": 464,
+    "modelBytes": 12398751,
+    "runtimeNativeBytes": 0,
+    "ramDeltaModelLoadBytes": 0,
+    "processPeakRamBytes": 112963584,
+    "cpuSecondsBenchmark": 175.42,
+    "details": [
+      {
+        "fixture": "prose_12px_light_1x",
+        "ok": true,
+        "cer": 0.023,
+        "words": 1,
+        "expectedWords": 9,
+        "ms": 134,
+        "expected": "The quick brown fox jumps over the lazy dog.",
+        "actual": "The quick brown fox jumps over the Iazy dog."
+      },
+      {
+        "fixture": "technical_12px_light_1x",
+        "ok": true,
+        "cer": 0,
+        "words": 1,
+        "expectedWords": 4,
+        "ms": 136,
+        "expected": "npm install --save-dev typescript",
+        "actual": "npm install --save-dev typescript"
+      },
+      {
+        "fixture": "url_12px_light_1x",
+        "ok": true,
+        "cer": 0.024,
+        "words": 1,
+        "expectedWords": 1,
+        "ms": 146,
+        "expected": "https://docs.microsoft.com/en-us/windows/",
+        "actual": "https://docs.microsott.com/en-us/windows/"
+      },
+      {
+        "fixture": "prose_12px_light_1.5x",
+        "ok": true,
+        "cer": 0.023,
+        "words": 1,
+        "expectedWords": 9,
+        "ms": 127,
+        "expected": "The quick brown fox jumps over the lazy dog.",
+        "actual": "The quick brown fox jumps over the Iazy dog."
+      },
+      {
+        "fixture": "technical_12px_light_1.5x",
+        "ok": true,
+        "cer": 0.061,
+        "words": 2,
+        "expectedWords": 4,
+        "ms": 120,
+        "expected": "npm install --save-dev typescript",
+        "actual": "npm install I --save-dev typescript"
+      },
+      {
+        "fixture": "url_12px_light_1.5x",
+        "ok": true,
+        "cer": 0,
+        "words": 1,
+        "expectedWords": 1,
+        "ms": 152,
+        "expected": "https://docs.microsoft.com/en-us/windows/",
+        "actual": "https://docs.microsoft.com/en-us/windows/"
+      },
+      {
+        "fixture": "prose_12px_dark_1x",
+        "ok": true,
+        "cer": 0,
+        "words": 1,
+        "expectedWords": 9,
+        "ms": 112,
+        "expected": "The quick brown fox jumps over the lazy dog.",
+        "actual": "The quick brown fox jumps over the lazy dog."
+      },
+      {
+        "fixture": "technical_12px_dark_1x",
+        "ok": true,
+        "cer": 0,
+        "words": 1,
+        "expectedWords": 4,
+        "ms": 124,
+        "expected": "npm install --save-dev typescript",
+        "actual": "npm install --save-dev typescript"
+      },
+      {
+        "fixture": "url_12px_dark_1x",
+        "ok": true,
+        "cer": 0,
+        "words": 1,
+        "expectedWords": 1,
+        "ms": 101,
+        "expected": "https://docs.microsoft.com/en-us/windows/",
+        "actual": "https://docs.microsoft.com/en-us/windows/"
+      },
+      {
+        "fixture": "prose_12px_dark_1.5x",
+        "ok": true,
+        "cer": 0,
+        "words": 1,
+        "expectedWords": 9,
+        "ms": 105,
+        "expected": "The quick brown fox jumps over the lazy dog.",
+        "actual": "The quick brown fox jumps over the lazy dog."
+      },
+      {
+        "fixture": "technical_12px_dark_1.5x",
+        "ok": true,
+        "cer": 0.03,
+        "words": 1,
+        "expectedWords": 4,
+        "ms": 78,
+        "expected": "npm install --save-dev typescript",
+        "actual": "npm instal1 --save-dev typescript"
+      },
+      {
+        "fixture": "url_12px_dark_1.5x",
+        "ok": true,
+        "cer": 0,
+        "words": 1,
+        "expectedWords": 1,
+        "ms": 86,
+        "expected": "https://docs.microsoft.com/en-us/windows/",
+        "actual": "https://docs.microsoft.com/en-us/windows/"
+      },
+      {
+        "fixture": "prose_16px_light_1x",
+        "ok": true,
+        "cer": 0.023,
+        "words": 1,
+        "expectedWords": 9,
+        "ms": 129,
+        "expected": "The quick brown fox jumps over the lazy dog.",
+        "actual": "The quick brown fox jumps over the Iazy dog."
+      },
+      {
+        "fixture": "technical_16px_light_1x",
+        "ok": true,
+        "cer": 0,
+        "words": 1,
+        "expectedWords": 4,
+        "ms": 154,
+        "expected": "npm install --save-dev typescript",
+        "actual": "npm install --save-dev typescript"
+      },
+      {
+        "fixture": "url_16px_light_1x",
+        "ok": true,
+        "cer": 0,
+        "words": 1,
+        "expectedWords": 1,
+        "ms": 201,
+        "expected": "https://docs.microsoft.com/en-us/windows/",
+        "actual": "https://docs.microsoft.com/en-us/windows/"
+      },
+      {
+        "fixture": "prose_16px_light_1.5x",
+        "ok": true,
+        "cer": 0.023,
+        "words": 1,
+        "expectedWords": 9,
+        "ms": 449,
+        "expected": "The quick brown fox jumps over the lazy dog.",
+        "actual": "The quick brown fox jumps over the Iazy dog."
+      },
+      {
+        "fixture": "technical_16px_light_1.5x",
+        "ok": true,
+        "cer": 0,
+        "words": 1,
+        "expectedWords": 4,
+        "ms": 316,
+        "expected": "npm install --save-dev typescript",
+        "actual": "npm install --save-dev typescript"
+      },
+      {
+        "fixture": "url_16px_light_1.5x",
+        "ok": true,
+        "cer": 0.098,
+        "words": 1,
+        "expectedWords": 1,
+        "ms": 464,
+        "expected": "https://docs.microsoft.com/en-us/windows/",
+        "actual": "https: /docs.microsoft.com en-us windows"
+      },
+      {
+        "fixture": "prose_16px_dark_1x",
+        "ok": true,
+        "cer": 0,
+        "words": 1,
+        "expectedWords": 9,
+        "ms": 246,
+        "expected": "The quick brown fox jumps over the lazy dog.",
+        "actual": "The quick brown fox jumps over the lazy dog."
+      },
+      {
+        "fixture": "technical_16px_dark_1x",
+        "ok": true,
+        "cer": 0,
+        "words": 1,
+        "expectedWords": 4,
+        "ms": 258,
+        "expected": "npm install --save-dev typescript",
+        "actual": "npm install --save-dev typescript"
+      },
+      {
+        "fixture": "url_16px_dark_1x",
+        "ok": true,
+        "cer": 0,
+        "words": 1,
+        "expectedWords": 1,
+        "ms": 237,
+        "expected": "https://docs.microsoft.com/en-us/windows/",
+        "actual": "https://docs.microsoft.com/en-us/windows/"
+      },
+      {
+        "fixture": "prose_16px_dark_1.5x",
+        "ok": true,
+        "cer": 0.023,
+        "words": 1,
+        "expectedWords": 9,
+        "ms": 338,
+        "expected": "The quick brown fox jumps over the lazy dog.",
+        "actual": "The quick brown fox jumps over the Iazy dog."
+      },
+      {
+        "fixture": "technical_16px_dark_1.5x",
+        "ok": true,
+        "cer": 0,
+        "words": 1,
+        "expectedWords": 4,
+        "ms": 360,
+        "expected": "npm install --save-dev typescript",
+        "actual": "npm install --save-dev typescript"
+      },
+      {
+        "fixture": "url_16px_dark_1.5x",
+        "ok": true,
+        "cer": 0,
+        "words": 1,
+        "expectedWords": 1,
+        "ms": 435,
+        "expected": "https://docs.microsoft.com/en-us/windows/",
+        "actual": "https://docs.microsoft.com/en-us/windows/"
+      },
+      {
+        "fixture": "prose_24px_light_1x",
+        "ok": true,
+        "cer": 0.023,
+        "words": 1,
+        "expectedWords": 9,
+        "ms": 442,
+        "expected": "The quick brown fox jumps over the lazy dog.",
+        "actual": "The quick brown fox jumps over the Iazy dog."
+      },
+      {
+        "fixture": "technical_24px_light_1x",
+        "ok": true,
+        "cer": 0,
+        "words": 1,
+        "expectedWords": 4,
+        "ms": 362,
+        "expected": "npm install --save-dev typescript",
+        "actual": "npm install --save-dev typescript"
+      },
+      {
+        "fixture": "url_24px_light_1x",
+        "ok": true,
+        "cer": 0.098,
+        "words": 1,
+        "expectedWords": 1,
+        "ms": 431,
+        "expected": "https://docs.microsoft.com/en-us/windows/",
+        "actual": "https: /docs.microsoft.com en-us windows"
+      },
+      {
+        "fixture": "prose_24px_light_1.5x",
+        "ok": true,
+        "cer": 0.023,
+        "words": 1,
+        "expectedWords": 9,
+        "ms": 415,
+        "expected": "The quick brown fox jumps over the lazy dog.",
+        "actual": "The quick brown fox jumps over the Iazy dog."
+      },
+      {
+        "fixture": "technical_24px_light_1.5x",
+        "ok": true,
+        "cer": 0,
+        "words": 1,
+        "expectedWords": 4,
+        "ms": 388,
+        "expected": "npm install --save-dev typescript",
+        "actual": "npm install --save-dev typescript"
+      },
+      {
+        "fixture": "url_24px_light_1.5x",
+        "ok": true,
+        "cer": 0.122,
+        "words": 1,
+        "expectedWords": 1,
+        "ms": 458,
+        "expected": "https://docs.microsoft.com/en-us/windows/",
+        "actual": "https:  docs.microsoft.com en-us windows"
+      },
+      {
+        "fixture": "prose_24px_dark_1x",
+        "ok": true,
+        "cer": 0.023,
+        "words": 1,
+        "expectedWords": 9,
+        "ms": 442,
+        "expected": "The quick brown fox jumps over the lazy dog.",
+        "actual": "The quick brown fox jumps over the Iazy dog."
+      },
+      {
+        "fixture": "technical_24px_dark_1x",
+        "ok": true,
+        "cer": 0,
+        "words": 1,
+        "expectedWords": 4,
+        "ms": 350,
+        "expected": "npm install --save-dev typescript",
+        "actual": "npm install --save-dev typescript"
+      },
+      {
+        "fixture": "url_24px_dark_1x",
+        "ok": true,
+        "cer": 0,
+        "words": 1,
+        "expectedWords": 1,
+        "ms": 394,
+        "expected": "https://docs.microsoft.com/en-us/windows/",
+        "actual": "https://docs.microsoft.com/en-us/windows/"
+      },
+      {
+        "fixture": "prose_24px_dark_1.5x",
+        "ok": true,
+        "cer": 0.023,
+        "words": 1,
+        "expectedWords": 9,
+        "ms": 386,
+        "expected": "The quick brown fox jumps over the lazy dog.",
+        "actual": "The quick brown fox jumps over the Iazy dog."
+      },
+      {
+        "fixture": "technical_24px_dark_1.5x",
+        "ok": true,
+        "cer": 0,
+        "words": 1,
+        "expectedWords": 4,
+        "ms": 382,
+        "expected": "npm install --save-dev typescript",
+        "actual": "npm install --save-dev typescript"
+      },
+      {
+        "fixture": "url_24px_dark_1.5x",
+        "ok": true,
+        "cer": 0.024,
+        "words": 1,
+        "expectedWords": 1,
+        "ms": 413,
+        "expected": "https://docs.microsoft.com/en-us/windows/",
+        "actual": "https:/docs.microsoft.com/en-us/windows/"
+      }
+    ],
+    "windowsDetails": [
+      {
+        "fixture": "prose_12px_light_1x",
+        "ok": true,
+        "cer": 1,
+        "words": 0,
+        "ms": 22,
+        "actual": ""
+      },
+      {
+        "fixture": "technical_12px_light_1x",
+        "ok": true,
+        "cer": 1,
+        "words": 0,
+        "ms": 3,
+        "actual": ""
+      },
+      {
+        "fixture": "url_12px_light_1x",
+        "ok": true,
+        "cer": 1,
+        "words": 0,
+        "ms": 1,
+        "actual": ""
+      },
+      {
+        "fixture": "prose_12px_light_1.5x",
+        "ok": true,
+        "cer": 0,
+        "words": 9,
+        "ms": 9,
+        "actual": "The quick brown fox jumps over the lazy dog."
+      },
+      {
+        "fixture": "technical_12px_light_1.5x",
+        "ok": true,
+        "cer": 0.03,
+        "words": 4,
+        "ms": 2,
+        "actual": "npm install -save-dev typescript"
+      },
+      {
+        "fixture": "url_12px_light_1.5x",
+        "ok": true,
+        "cer": 0.171,
+        "words": 8,
+        "ms": 2,
+        "actual": "https : / /docs . microsoft . com/en-us/windows/"
+      },
+      {
+        "fixture": "prose_12px_dark_1x",
+        "ok": true,
+        "cer": 1,
+        "words": 0,
+        "ms": 0,
+        "actual": ""
+      },
+      {
+        "fixture": "technical_12px_dark_1x",
+        "ok": true,
+        "cer": 1,
+        "words": 0,
+        "ms": 1,
+        "actual": ""
+      },
+      {
+        "fixture": "url_12px_dark_1x",
+        "ok": true,
+        "cer": 1,
+        "words": 0,
+        "ms": 0,
+        "actual": ""
+      },
+      {
+        "fixture": "prose_12px_dark_1.5x",
+        "ok": true,
+        "cer": 0,
+        "words": 9,
+        "ms": 2,
+        "actual": "The quick brown fox jumps over the lazy dog."
+      },
+      {
+        "fixture": "technical_12px_dark_1.5x",
+        "ok": true,
+        "cer": 0.03,
+        "words": 4,
+        "ms": 1,
+        "actual": "npm install -save-dev typescript"
+      },
+      {
+        "fixture": "url_12px_dark_1.5x",
+        "ok": true,
+        "cer": 0.171,
+        "words": 8,
+        "ms": 2,
+        "actual": "https : / /docs . microsoft . com/en-us/windows/"
+      },
+      {
+        "fixture": "prose_16px_light_1x",
+        "ok": true,
+        "cer": 0,
+        "words": 9,
+        "ms": 1,
+        "actual": "The quick brown fox jumps over the lazy dog."
+      },
+      {
+        "fixture": "technical_16px_light_1x",
+        "ok": true,
+        "cer": 0,
+        "words": 4,
+        "ms": 1,
+        "actual": "npm install --save-dev typescript"
+      },
+      {
+        "fixture": "url_16px_light_1x",
+        "ok": true,
+        "cer": 0.22,
+        "words": 9,
+        "ms": 1,
+        "actual": "https : / / docs . microsoft . com/en-us[windows/"
+      },
+      {
+        "fixture": "prose_16px_light_1.5x",
+        "ok": true,
+        "cer": 0,
+        "words": 9,
+        "ms": 3,
+        "actual": "The quick brown fox jumps over the lazy dog."
+      },
+      {
+        "fixture": "technical_16px_light_1.5x",
+        "ok": true,
+        "cer": 0,
+        "words": 4,
+        "ms": 2,
+        "actual": "npm install --save-dev typescript"
+      },
+      {
+        "fixture": "url_16px_light_1.5x",
+        "ok": true,
+        "cer": 0.195,
+        "words": 8,
+        "ms": 2,
+        "actual": "https : / [docs . microsoft . com/en-us/windows/"
+      },
+      {
+        "fixture": "prose_16px_dark_1x",
+        "ok": true,
+        "cer": 0,
+        "words": 9,
+        "ms": 1,
+        "actual": "The quick brown fox jumps over the lazy dog."
+      },
+      {
+        "fixture": "technical_16px_dark_1x",
+        "ok": true,
+        "cer": 0.03,
+        "words": 5,
+        "ms": 2,
+        "actual": "npm install -- save-dev typescript"
+      },
+      {
+        "fixture": "url_16px_dark_1x",
+        "ok": true,
+        "cer": 0.195,
+        "words": 9,
+        "ms": 1,
+        "actual": "https : / / docs . microsoft . com/en-us/windows/"
+      },
+      {
+        "fixture": "prose_16px_dark_1.5x",
+        "ok": true,
+        "cer": 0,
+        "words": 9,
+        "ms": 2,
+        "actual": "The quick brown fox jumps over the lazy dog."
+      },
+      {
+        "fixture": "technical_16px_dark_1.5x",
+        "ok": true,
+        "cer": 0,
+        "words": 4,
+        "ms": 2,
+        "actual": "npm install --save-dev typescript"
+      },
+      {
+        "fixture": "url_16px_dark_1.5x",
+        "ok": true,
+        "cer": 0.195,
+        "words": 8,
+        "ms": 3,
+        "actual": "https : / [docs . microsoft . com/en-us/windows/"
+      },
+      {
+        "fixture": "prose_24px_light_1x",
+        "ok": true,
+        "cer": 0,
+        "words": 9,
+        "ms": 2,
+        "actual": "The quick brown fox jumps over the lazy dog."
+      },
+      {
+        "fixture": "technical_24px_light_1x",
+        "ok": true,
+        "cer": 0,
+        "words": 4,
+        "ms": 2,
+        "actual": "npm install --save-dev typescript"
+      },
+      {
+        "fixture": "url_24px_light_1x",
+        "ok": true,
+        "cer": 0.195,
+        "words": 8,
+        "ms": 2,
+        "actual": "https : / [docs . microsoft . com/en-us/windows/"
+      },
+      {
+        "fixture": "prose_24px_light_1.5x",
+        "ok": true,
+        "cer": 0,
+        "words": 9,
+        "ms": 3,
+        "actual": "The quick brown fox jumps over the lazy dog."
+      },
+      {
+        "fixture": "technical_24px_light_1.5x",
+        "ok": true,
+        "cer": 0,
+        "words": 4,
+        "ms": 3,
+        "actual": "npm install --save-dev typescript"
+      },
+      {
+        "fixture": "url_24px_light_1.5x",
+        "ok": true,
+        "cer": 0.22,
+        "words": 8,
+        "ms": 3,
+        "actual": "https : / [docs . microsoft . com/en-us[windows/"
+      },
+      {
+        "fixture": "prose_24px_dark_1x",
+        "ok": true,
+        "cer": 0,
+        "words": 9,
+        "ms": 2,
+        "actual": "The quick brown fox jumps over the lazy dog."
+      },
+      {
+        "fixture": "technical_24px_dark_1x",
+        "ok": true,
+        "cer": 0,
+        "words": 4,
+        "ms": 2,
+        "actual": "npm install --save-dev typescript"
+      },
+      {
+        "fixture": "url_24px_dark_1x",
+        "ok": true,
+        "cer": 0.195,
+        "words": 8,
+        "ms": 2,
+        "actual": "https : / [docs . microsoft . com/en-us/windows/"
+      },
+      {
+        "fixture": "prose_24px_dark_1.5x",
+        "ok": true,
+        "cer": 0,
+        "words": 9,
+        "ms": 3,
+        "actual": "The quick brown fox jumps over the lazy dog."
+      },
+      {
+        "fixture": "technical_24px_dark_1.5x",
+        "ok": true,
+        "cer": 0,
+        "words": 4,
+        "ms": 3,
+        "actual": "npm install --save-dev typescript"
+      },
+      {
+        "fixture": "url_24px_dark_1.5x",
+        "ok": true,
+        "cer": 0.171,
+        "words": 7,
+        "ms": 3,
+        "actual": "https : //docs . microsoft . com/en-us[windows/"
+      }
+    ]
+  },
+  "windowsOcr": {
+    "provider": "Windows.Media.Ocr",
+    "successful": 30,
+    "total": 36,
+    "meanCer": 0.0673,
+    "detectionRecall": 0.8333,
+    "warmP50Ms": 2,
+    "warmP95Ms": 9,
+    "maxMs": 22
+  }
+}

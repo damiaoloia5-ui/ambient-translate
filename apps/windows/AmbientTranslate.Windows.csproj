@@ -15,5 +15,8 @@
 
   <ItemGroup>
     <PackageReference Include="Hardcodet.NotifyIcon.Wpf" Version="2.0.1" />
+    <!-- Portable OCR runtime. MIT, verified from the 1.22.0 nupkg
+         LICENSE.txt (see models/manifests/ppocr-en-mobile-ocr.json). -->
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.22.0" />
   </ItemGroup>
 </Project>

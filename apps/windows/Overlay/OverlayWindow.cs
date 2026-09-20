@@ -80,7 +80,13 @@ public sealed class OverlayWindow : Window, IDisposable
         base.OnSourceInitialized(e);
         _hwnd = new WindowInteropHelper(this).Handle;
         ApplyExtendedStyles();
-        SetLayeredWindowAttributes(_hwnd, 0, 255, LWA_ALPHA);
+        // NOTE: do NOT call SetLayeredWindowAttributes here. WPF
+        // AllowsTransparency windows drive their own layered surface;
+        // switching the window into LWA_ALPHA mode makes WPF stop
+        // painting it (blank overlay). Alpha is controlled via WPF
+        // (Background/Opacity) instead. Found via the P5 OCR E2E pixel
+        // evidence (marker color missing from the DWM-composited
+        // monitor capture while the window was visible and uncloaked).
     }
 
     private void ApplyExtendedStyles()

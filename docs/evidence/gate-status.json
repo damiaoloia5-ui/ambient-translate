@@ -137,15 +137,37 @@
         "P5.3 dirty region",
         "P5.4 OCR infrastructure",
         "P5.5 lifecycle + screen translation engine",
-        "P5 Security Gate"
+        "P5 Security Gate",
+        "P5-GRAPHICS-CAPTURE (real window + monitor frames; lifecycle: epoch invalidation, ItemClosed teardown, resource release)",
+        "P5-PORTABLE-OCR (PP-OCRv4 mobile ONNX via ORT 1.22.0; license-first: MIT runtime verified from nupkg, Apache-2.0 weights provenance + SHA256, manifest + license matrix un-HOLD)",
+        "P5-OCR-COMPARISON (same 36-fixture corpus: portable meanCER 0.018 36/36 recall 1.0 vs Windows.Media.Ocr 0.067 30/36; ADR-007: portable=DEFAULT, Windows=FAST_PATH)",
+        "P5-OCR-E2E (UIA-blind bitmap window -> Graphics.Capture -> PP-OCR -> broker -> Chinese '在启动程序前配置服务器。' + byte-exact 'npm run dev'/URL on screen overlay with deterministic marker pixel proof)"
       ],
       "remaining": [
-        "Windows.Graphics.Capture (screen pixel capture for OCR fallback)",
-        "Portable OCR candidate download and real comparison",
-        "OCR provider decision from measured data",
-        "Manual fixture walkthrough with real overlay visible",
-        "10min static / 30min dynamic stability soak"
+        "P5 capture tracking matrix on a moving/resizing/DPI-changing window (geometry-only updates, provider calls = 0)",
+        "10min static / 30min dynamic stability soak with RAM/CPU/queue telemetry",
+        "Engine wiring: OCR fallback path in ScreenTranslationEngine for arbitrary windows (E2E used the test-driven chain)"
       ]
+    },
+    "P5-GRAPHICS-CAPTURE": {
+      "status": "PASS",
+      "scope": "GraphicsCaptureAdapter: CreateForWindow + CreateForMonitorOfWindow via IGraphicsCaptureItemInterop; Direct3D11CaptureFramePool.CreateFreeThreaded (events without DispatcherQueue); SoftwareBitmap.CreateCopyFromSurfaceAsync GPU->CPU; Stop/ItemClosed -> epoch++ + full resource release",
+      "evidence": "p5/p5-ocr-e2e-2026-09-20.json chain step 2 + frame artifact p5-ocr-e2e-frame.png"
+    },
+    "P5-PORTABLE-OCR": {
+      "status": "PASS",
+      "scope": "PaddleOnnxOcrProvider: DBNet det (ceiling-to-32 resize, connected components, unclip padding) + CRNN rec (aspect-preserving resize, CTC decode blank/dict/space=97) + line-clustered reading order; meanCER 0.018 on 36-fixture corpus",
+      "manifest": "models/manifests/ppocr-en-mobile-ocr.json (dual-verified SHA256)"
+    },
+    "P5-OCR-COMPARISON": {
+      "status": "PASS",
+      "scope": "same-corpus fair comparison + provider decision: portable=DEFAULT (accuracy 3.7x, full recall, portable, license-clean), Windows.Media.Ocr=FAST_PATH; ADR-007 updated; license matrix ORT 1.22.0 MIT + PP-OCRv4 weights un-HOLD",
+      "evidence": "p5/p5-ocr-provider-comparison-2026-09-20.json"
+    },
+    "P5-OCR-E2E": {
+      "status": "PASS",
+      "scope": "full real chain on a UIA-blind window; overlay Chinese verified by deterministic marker-color pixels in DWM-composited monitor capture; overlay blank-render bug (SetLayeredWindowAttributes on AllowsTransparency) found and fixed; suite 96/96",
+      "evidence": "p5/p5-ocr-e2e-2026-09-20.json + p5-ocr-e2e-overlay.png"
     },
     "P6-CORE": {
       "status": "PASS",
