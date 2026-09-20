@@ -28,6 +28,20 @@ Phase 0 环境冻结记录。每个 Phase 只安装该阶段需要的工具；�
 - Android Play 提交政策（规划核查日 2026-09-11）：targetSdk≥36（2026-08-31 起新提交）；minSdk 29 为产品兼容基线；compileSdk≥targetSdk。来源见 docs/04-technology-research.md。
 - .NET10 为规划锁定的 WPF 目标框架；当前本机没有该 SDK，P4 开始时安装并在此记录实测版本。
 
+## Android 工具链（2026-09-20 实测）
+
+| 工具 | 版本 | 位置 |
+|---|---|---|
+| JDK | OpenJDK 21.0.11 (Temurin) | 系统 PATH |
+| Android SDK cmdline-tools | 11076708 | runtime-data/android-sdk/ |
+| Android SDK Platform | android-34 | runtime-data/android-sdk/platforms/ |
+| Android Build Tools | 34.0.0 | runtime-data/android-sdk/build-tools/ |
+| adb | 1.0.41 (platform-tools r37) | runtime-data/android-sdk/platform-tools/ |
+| Gradle | 待项目 wrapper 拉取 | apps/android/gradle/wrapper/ |
+| Kotlin | 待 AGP 依赖解析 | apps/android/ |
+| NDK | 未安装（UniFFI 纯 Rust 不需要 NDK 编译，交叉编译用 rustup targets） | — |
+| rustup Android targets | 未安装（P8 编译时装） | — |
+
 ## 环境备注（2026-09-13 实测）
 
 - `rustup` 直连 static.rust-lang.org 超时；wasm32-unknown-unknown target 通过 `RUSTUP_DIST_SERVER=https://rsproxy.cn` 安装成功。
