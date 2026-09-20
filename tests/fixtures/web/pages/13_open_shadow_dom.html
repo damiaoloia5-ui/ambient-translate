@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<style>
+body { font: 14px system-ui, sans-serif; max-width: 800px; margin: 20px auto; padding: 0 20px; }
+code, pre { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-family: Consolas, monospace; }
+a { color: #0066cc; }
+input, textarea { padding: 4px 8px; border: 1px solid #ccc; border-radius: 3px; }
+button { padding: 6px 16px; cursor: pointer; }
+</style>
+</head><body>
+<h1>Shadow DOM Test</h1>
+<p>This paragraph is in the light DOM and should be translated.</p>
+<div id="shadow-host"></div>
+<script>
+const host = document.getElementById('shadow-host');
+const shadow = host.attachShadow({ mode: 'open' });
+shadow.innerHTML = `
+    <style>p { color: #666; font-style: italic; }</style>
+    <p>This text is inside the shadow DOM and should also be translated.</p>
+    <code>shadow-command --flag</code>
+`;
+</script>
+</body></html>

@@ -13,7 +13,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parents[3] / "tests/fixtures/web/pages"
+OUT = Path(__file__).resolve().parents[2] / "tests/fixtures/web/pages"
 
 BASE_CSS = """
 <style>

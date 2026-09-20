@@ -1,0 +1,28 @@
+{
+  "gate": "P3-PUBLIC-SITE-SMOKE",
+  "date": "2026-09-20",
+  "status": "PARTIAL",
+  "claim": "Real public sites translated through the full extension path in real Edge 153 (headed), CJK measured as before/after DELTA to exclude natively-present CJK (language switchers).",
+  "results": [
+    {
+      "url": "https://example.com/",
+      "pass": true,
+      "cjkDelta": 28,
+      "sample": "示例域 / 此域用于文档示例中, 无需许可。 / 学习更多"
+    },
+    {
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "pass": true,
+      "cjkDelta": 787,
+      "sample": "4.7. match发言发言 / 4.8职能的界定 / 4.9.1默认参数值4.9.2关键词参数 ... (duplication artifact visible - same table/grouping bug as fixture 07)"
+    },
+    {
+      "url": "https://www.python.org/",
+      "pass": false,
+      "cjkDelta": 0,
+      "analysis": "Content script DOES run (scan: 231 segments, live: 370 text nodes, bound: 231; sendMessage responded ok). The single 231-segment batch translation did not complete within the 30s poll. Large-page batching/chunked scheduling is not implemented yet - real scalability finding, not an injection failure."
+    }
+  ],
+  "raw": "runtime-data/smoke/p3-public-smoke.json",
+  "runner": "tools/e2e/p3_public_smoke.py + p3_public_smoke.cjs"
+}

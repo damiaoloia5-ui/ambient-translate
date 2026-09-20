@@ -81,6 +81,10 @@ function makeTarget(textNode: Text): RenderTarget {
     nodeId: reverse.get(textNode) ?? "",
     getData: () => textNode.data,
     setData: (v) => {
+      // Record our own writes so the MutationObserver can filter them
+      // (self-write filtering, docs/05); otherwise every paint triggers
+      // a re-scan loop.
+      ourTextNodes.add(textNode);
       textNode.data = v;
     },
   };
@@ -106,7 +110,12 @@ chrome.runtime.onMessage.addListener((msg, _sender, respond) => {
     enabled = true;
     mode = msg.mode ?? "TRANSLATED";
     epoch += 1;
-    scanAndTranslate();
+    try {
+      scanAndTranslate();
+    } catch (e) {
+      // A page DOM the scanner chokes on must never kill the listener.
+      console.error("[ambient] scan failed:", e);
+    }
     startMutationObserver();
     respond({ ok: true });
   } else if (msg.type === "set-mode") {
@@ -196,6 +205,11 @@ function scanAndTranslate(done?: (v: unknown) => void): void {
     segments.push(seg);
     idx++;
   }
+  console.info(
+    "[ambient] scan:", scanned.length, "live:", liveTextNodes.length,
+    "bound:", segments.length,
+    segments[0] && JSON.stringify(segments[0]!.rawText).slice(0, 80),
+  );
 
   if (segments.length === 0) {
     done?.(null);
@@ -203,24 +217,35 @@ function scanAndTranslate(done?: (v: unknown) => void): void {
   }
   void chrome.runtime
     .sendMessage({ type: "translate-segments", epoch, segments: segments.map(stripForWire) })
-    .then((res: { type?: string; plans?: { segmentId: string } & RenderPlan[] } | undefined) => {
-      if (!res || res.type !== "result") {
+    .then((res: {
+      type?: string;
+      results?: { id: string; action?: string; plan?: RenderPlan }[];
+      message?: string;
+    } | undefined) => {
+      console.info("[ambient] reply:", res && res.type, "results:", res?.results?.length ?? 0, res?.message ?? "");
+      if (!res || res.type !== "result" || !Array.isArray(res.results)) {
         done?.(null);
         return;
       }
-      for (const plan of res.plans ?? []) {
-        const seg = segments.find((x) => x.id === plan.segmentId);
+      for (const r of res.results) {
+        const plan = r.plan;
+        if (!plan) continue; // KEEP/BLOCK results carry no plan
+        const seg = segments.find((x) => x.id === r.id);
         if (!seg) continue;
         // CAS truth is the live node data captured above.
         const applied = renderer.applyPlan(
           { ...seg, rawText: segmentOriginals.get(seg.id)![0] ?? seg.rawText } as TranslationSegment,
           plan,
         );
+        console.info("[ambient] plan", r.id, "applied:", applied.applied, applied.reason ?? "");
         if (applied.applied) renderer.setMode(plan.segmentId, mode);
       }
       done?.(null);
     })
-    .catch(() => done?.(null));
+    .catch((e: unknown) => {
+      console.warn("[ambient] send failed:", e);
+      done?.(null);
+    });
 }
 
 function stripForWire(seg: TranslationSegment): TranslationSegment {
@@ -290,9 +315,3 @@ function stopMutationObserver(): void {
   mutationObserver = null;
   mutationScheduler.dispose();
 }
-
-// Track nodes we write to (for self-write filtering) — using the
-// registry directly in the renderer's setData, not prototype patching.
-// The renderer already records which nodes it writes to; we just need
-// to make the MutationObserver aware of them.
-const originalCollectLiveTextNodes = collectLiveTextNodes;

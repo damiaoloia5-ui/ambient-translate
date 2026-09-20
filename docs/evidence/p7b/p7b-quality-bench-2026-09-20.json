@@ -1,0 +1,22 @@
+{
+  "gate": "P7B-QUALITY-BENCH",
+  "date": "2026-09-20",
+  "status": "PASS",
+  "claim": "Automated translation-quality benchmark over golden reference segments through the REAL desktop pipeline (broker named pipe, embedded CTranslate2 opus-mt-en-zh int8, offline), scored with sacrebleu 2.6.0 zh tokenizer. Engineering half of P7B; the >=100-segment human bilingual blind review is P7D and remains NOT_RUN.",
+  "metrics": {
+    "corpusBLEU": 58.07,
+    "bleuSignature": "78.1/65.6/52.5/42.2 (BP = 1.000, ratio = 1.045, hyp_len = 187, ref_len = 179)",
+    "chrF2": 51.39,
+    "byGroup": { "seed (n=23)": { "bleu": 56.5, "chrf": 50.04 }, "subtitle:final (n=1)": { "bleu": 76.12, "chrf": 65.05 } }
+  },
+  "setup": {
+    "provider": "ct2-opus-en-zh",
+    "modelRevision": "opus-mt-en-zh@408d9bc-int8",
+    "offline": true,
+    "warmup": "2 sentences excluded (cold-start mitigation, see P6 evidence)",
+    "wire": "pipe protocol simplified segments {id,text}; per-segment session IDs (stale-revision guard drops repeated revision=1 on one session)"
+  },
+  "corpusLimitation": "Only 24 reference-bearing segments exist today (seed SHOULD_TRANSLATE=23 + subtitle finals=1). Docs require >=100 segments + 50 subtitle sentences for P7D review; corpus expansion is P7B remaining work.",
+  "raw": "runtime-data/smoke/p7b-quality-bench.json",
+  "runner": "tools/e2e/p7b_quality_bench.py (runtime-data/p2-tools-venv, sacrebleu 2.6.0)"
+}

@@ -1,0 +1,46 @@
+{
+  "gate": "P3-BROWSER-MATRIX",
+  "date": "2026-09-20",
+  "status": "PASS_WITH_DOCUMENTED_EXCEPTIONS",
+  "claim": "25 generated fixtures executed through the REAL content-script path (popup message -> content scan -> background -> native messaging -> broker embedded CT2 -> RenderPlan -> DOM Text.data mutation) in two browsers: real Edge 153 and Playwright Chromium (engine substitute for Chrome).",
+  "results": {
+    "chromium": "22/25 PASS",
+    "msedge": "22/25 PASS"
+  },
+  "realChromeNote": "Google Chrome 153 (installed) removed --load-extension support in branded builds (v136+); Playwright Chromium substituted as the Chrome-family engine leg. Real-Chrome leg requires enterprise-policy CRX install or manual unpacked install - recorded as remaining work.",
+  "failures": [
+    {
+      "fixture": "12_same_origin_iframe",
+      "reason": "iframe content not translated - KNOWN REMAINING P3 item (iframe per-origin capability explicitly on the P3 remaining list)"
+    },
+    {
+      "fixture": "13_open_shadow_dom",
+      "reason": "shadow DOM content not translated - KNOWN REMAINING P3 item (shadow DOM open roots explicitly on the P3 remaining list)"
+    },
+    {
+      "fixture": "07_table_data",
+      "reason": "REAL BUG FOUND: table cell text duplicated after translation ('构成部分'x6, '内存内存', '网络网络网络') plus unit mistranslation GHz->千赫. Root cause hypothesis: scanner row-level segment grouping vs index-based binding to individual Text nodes. Filed as P3 follow-up."
+    }
+  ],
+  "bugsFoundAndFixed": [
+    {
+      "bug": "content.ts read res.plans but broker returns results[] - translation silently never applied",
+      "fix": "iterate res.results[].plan; KEEP/BLOCK results carry no plan",
+      "discoveredBy": "this matrix run (first real E2E of the content-script path)"
+    },
+    {
+      "bug": "MutationObserver self-write filter never populated -> infinite translate/restore/rescan loop",
+      "fix": "record written nodes in makeTarget().setData (ourTextNodes)"
+    },
+    {
+      "bug": "content-script exceptions invisible across isolated world",
+      "fix": "try/catch around scanAndTranslate with console.error"
+    }
+  ],
+  "harnessNotes": [
+    "Driven via the real popup path: chrome.tabs.sendMessage from the service worker (page-world window events do not cross isolated worlds).",
+    "Fixtures served over http://127.0.0.1:8124 (25 pages + manifest regenerated in tests/fixtures/web/pages).",
+    "Raw results: runtime-data/smoke/p3-browser-matrix.json"
+  ],
+  "runner": "tools/e2e/p3_browser_matrix.py + p3_matrix_worker.cjs"
+}

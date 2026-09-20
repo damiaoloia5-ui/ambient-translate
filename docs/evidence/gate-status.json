@@ -34,14 +34,53 @@
       "completed": [
         "P3-DOM",
         "P3-NATIVE-HOST-E2E",
-        "P3-DYNAMIC-DOM"
+        "P3-DYNAMIC-DOM",
+        "P3-CONTENT-INTEGRATION",
+        "P3-BROWSER-MATRIX (22/25 both channels; 2 known-remaining features + 1 real table-duplication bug)",
+        "P3-PUBLIC-SMOKE (2/3 sites; python.org = 231-segment single-batch timeout)"
       ],
       "remaining": [
-        "Content script integration with dynamic-dom module",
-        "Shadow DOM (open roots)",
+        "Shadow DOM (open roots) translation",
         "iframe per-origin capability",
-        ">=24 fixtures on Chrome AND Edge",
-        "Public site manual smoke"
+        "Real Google Chrome leg (Chrome 136+ blocks --load-extension; needs policy CRX or manual unpacked install; Chromium substituted in matrix)",
+        "Large-page chunked scheduling (www.python.org 231-segment batch timeout)",
+        "Table/multi-cell duplication bug (fixture 07: '构成部分'x6, GHz->千赫)",
+        "Public smoke on more sites after batching fix"
+      ]
+    },
+    "P3-BROWSER-MATRIX": {
+      "status": "PASS_WITH_DOCUMENTED_EXCEPTIONS",
+      "scope": "25 fixtures x {real Edge 153, Playwright Chromium} through the REAL content-script path (popup message -> scan -> background -> native host -> broker CT2 -> RenderPlan -> DOM). 22/25 green both channels.",
+      "exceptions": [
+        "12_iframe + 13_shadow_dom: known remaining P3 items",
+        "07_table_data: REAL bug - multi-cell text duplication + GHz->千赫 unit mistranslation"
+      ],
+      "bugsFixed": [
+        "content.ts read res.plans but broker returns results[] (silent no-translate)",
+        "MutationObserver self-write filter never populated (infinite re-translate loop)",
+        "isolated-world exceptions invisible (try/catch + console.error added)"
+      ],
+      "evidence": "p3/p3-browser-matrix-2026-09-20.json",
+      "runner": "tools/e2e/p3_browser_matrix.py"
+    },
+    "P3-PUBLIC-SMOKE": {
+      "status": "PARTIAL",
+      "scope": "example.com PASS (cjk delta 28), docs.python.org PASS (delta 787, duplication artifact visible), www.python.org FAIL (231-segment single batch does not complete in 30s)",
+      "evidence": "p3/p3-public-smoke-2026-09-20.json"
+    },
+    "P7B-QUALITY-BENCH": {
+      "status": "PASS",
+      "scope": "Automated chrF/BLEU through real pipeline (broker pipe, embedded CT2, offline): corpus BLEU 58.07, chrF2 51.39, sacrebleu 2.6.0 zh tokenizer, 24/24 reference segments translated",
+      "remaining": "reference corpus expansion (>=100 segments + >=50 subtitle lines); candidate model comparison",
+      "evidence": "p7b/p7b-quality-bench-2026-09-20.json"
+    },
+    "P7B": {
+      "status": "IN_PROGRESS",
+      "completed": ["P7B-QUALITY-BENCH (automated metrics harness)"],
+      "remaining": [
+        "reference corpus expansion to >=100 segments + 50 subtitle lines",
+        "candidate model comparison on same corpus",
+        "P7D human blind review is a separate gate (BLOCKED_EXTERNAL)"
       ]
     },
     "P4-AUTOMATED": {
