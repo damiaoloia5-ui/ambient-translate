@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>P8 Reader Fixture</title>
+</head>
+<body>
+<h1>Understanding Ambient Computing</h1>
+<p>Ambient computing refers to electronic environments that respond to human presence
+without requiring explicit commands. The concept has moved from research laboratories
+into everyday devices over the past decade.</p>
+<h2>Core Principles</h2>
+<p>The system must be context aware, meaning it continuously senses the environment
+and adapts its behavior accordingly. Privacy is preserved by processing data locally
+rather than sending it to remote servers.</p>
+<p>Run <code>adb logcat -s AmbientReader</code> to inspect the extraction bridge.
+The configuration lives at <code>%LOCALAPPDATA%/ambient/config.toml</code>.</p>
+<h3>Real-Time Translation</h3>
+<p>A real-time translation layer captures audio and screen content, converts speech
+to text, and renders translated subtitles within one second. Latency budgets are
+enforced at every stage of the pipeline.</p>
+<ul>
+<li>Local first: no network round trips for translation.</li>
+<li>Deterministic output: the same input always yields the same result.</li>
+</ul>
+<p>For more background see the
+<a href="https://example.com/docs">project documentation</a> and the
+<a href="https://example.com/spec">specification draft</a>.</p>
+</body>
+</html>

@@ -9,6 +9,13 @@ description = "UniFFI sync facade for Android (Kotlin) and iOS (Swift)."
 crate-type = ["cdylib", "staticlib", "rlib"]
 name = "ambient_uniffi"
 
+# Bindgen CLI built from the same uniffi version as the facade (the
+# standalone uniffi-bindgen crate is not available from the registry
+# mirror used in this environment).
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/bin/uniffi_bindgen.rs"
+
 [dependencies]
 translation-core = { path = "../../translation-core" }
 uniffi = { version = "0.29", features = ["cli"] }

@@ -153,8 +153,8 @@
       "note": "requires human bilingual blind review"
     },
     "P8": {
-      "status": "NOT_RUN",
-      "note": "engineering can start (P7A-Mobile PASS); device gates separate."
+      "status": "IN_PROGRESS",
+      "note": "Engineering in progress: DOM extraction + on-device Rust core PASS; local NMT + offline Chinese output remaining."
     },
     "P9": {
       "status": "NOT_RUN"
@@ -281,7 +281,7 @@
     },
     "P8-ENGINEERING": {
       "status": "IN_PROGRESS",
-      "note": "Skeleton PASS but UniFFI/WebView/local translation NOT_RUN. P8 Engineering Gate requires: WebView + DOM extraction + UniFFI Rust Core + local model + Chinese output + offline + no PC + no cloud."
+      "note": "Sub-gates done: TOOLCHAIN, SKELETON, READER-DOM, CORE-UNIFFI. Remaining for full P8 Engineering: on-device local NMT model (Chinese output), offline verification with translation visible in Reader UI, prepare/accept render-plan path wired to UI."
     },
     "P8-SKELETON": {
       "status": "PASS",
@@ -294,6 +294,16 @@
       "testCounts": {
         "csharp": 8
       }
+    },
+    "P8-READER-DOM": {
+      "status": "PASS",
+      "scope": "Real WebView + secure JS bridge DOM extraction on emulator (API 36.1): 14 segments from live fixture page; tree-walker with protected-subtree exclusion",
+      "evidence": "p8/p8-reader-dom-extraction.json + p8-reader-emulator-dom-extraction.png"
+    },
+    "P8-CORE-UNIFFI": {
+      "status": "PASS",
+      "scope": "Rust translation-core executes on-device via UniFFI 0.29.5 facade + JNA: contract=1.0, 14 segments analyzed on-device through real validate+analyze pipeline; x86_64 verified on emulator, arm64 built+packaged",
+      "evidence": "p8/p8-core-uniffi-on-device.json"
     }
   },
   "release": {
@@ -308,6 +318,6 @@
     "startingCommit": "5d58c9d",
     "newCommits": 13
   },
-  "updatedAt": "2026-09-20T12:00:00Z",
+  "updatedAt": "2026-09-20T08:55:33Z",
   "updatedBy": "session-7 P6 tail fix + scheduler"
 }

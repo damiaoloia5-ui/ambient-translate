@@ -144,24 +144,48 @@ fun ReaderScreen(
             }
         }
 
-        // Placeholder: WebView will be integrated when the full reader
-        // with UniFFI + local model is connected.
-        Card(
-            modifier = Modifier.fillMaxWidth().weight(1f),
-        ) {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text("Loading: $url", fontSize = 14.sp)
-                Text(
-                    "WebView + local translation will render here.\n" +
-                    "Mode: $mode",
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+        // Real WebView with DOM extraction bridge; extracted segments run
+        // through the on-device Rust core (UniFFI).
+        var extractedCount by remember { mutableStateOf(0) }
+        var translateCount by remember { mutableStateOf(0) }
+        var coreStatus by remember { mutableStateOf("loading…") }
+        LaunchedEffect(Unit) {
+            coreStatus = try {
+                val v = TranslateEngine.core().contractVersion()
+                "rust-core v$v"
+            } catch (e: Exception) {
+                "rust-core FAILED: ${e.message}"
             }
         }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+        ) {
+            ReaderWebView(
+                url = url,
+                mode = mode,
+                onSegmentsReady = { segments ->
+                    extractedCount = segments.size
+                    if (segments.isNotEmpty()) {
+                        val analyzed = TranslateEngine.analyzeAll(segments)
+                        translateCount = analyzed.count { it.action == "TRANSLATE" }
+                        android.util.Log.i(
+                            "AmbientReader",
+                            "analyzed=${analyzed.size} translate=${translateCount} " +
+                                analyzed.take(3).joinToString("; ") {
+                                    "${it.id}:${it.action}"
+                                },
+                        )
+                    }
+                },
+            )
+        }
+        Text(
+            "$coreStatus | segments: $extractedCount | to-translate: $translateCount | mode: $mode",
+            fontSize = 11.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

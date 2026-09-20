@@ -14,6 +14,8 @@ node_modules/
 target/
 bin/
 obj/
+# Rust crate bin targets (e.g. the in-workspace uniffi-bindgen CLI) are source.
+!core/bindings/uniffi/src/bin/
 dist/
 build/
 publish/

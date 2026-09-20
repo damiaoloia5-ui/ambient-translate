@@ -1,0 +1,25 @@
+{
+  "gate": "P8-READER-DOM-EXTRACTION",
+  "date": "2026-09-20",
+  "status": "PASS",
+  "claim": "Android Reader extracts real DOM text segments from a live page in WebView via a secure JS bridge, on an API 36.1 emulator.",
+  "setup": {
+    "emulator": "Pixel_8 AVD, android-36.1 google_apis_playstore x86_64, emulator-5554",
+    "fixture": "tools/e2e/fixtures/p8_reader_fixture.html served from host at 10.0.2.2:8765 (cleartext allowed only for 10.0.2.2 via networkSecurityConfig)",
+    "screenshot": "docs/evidence/p8/p8-reader-emulator-dom-extraction.png"
+  },
+  "evidence": {
+    "logcat": [
+      "I AmbientReader: Rust core loaded, contract=1.0",
+      "I AmbientReader: analyzed=14 translate=14 seg-0:TRANSLATE; seg-1:TRANSLATE; seg-2:TRANSLATE"
+    ],
+    "ui_status_line": "rust-core v1.0 | segments: 14 | to-translate: 14 | mode: TRANSLATED"
+  },
+  "extraction_detail": "TreeWalker SHOW_TEXT over document.body; SCRIPT/STYLE/NOSCRIPT/TEMPLATE/TEXTAREA/IFRAME/svg/math/CANVAS/OBJECT/EMBED rejected; code/kbd/samp/pre subtrees rejected (protected); links marked protected; min text length 3 chars.",
+  "fixture_content": "3 headings, 5 paragraphs incl. inline <code> spans and 2 <a href> links, 2 list items",
+  "notes": [
+    "First run extracted 0 segments: injected JS called getRole() out of scope (ReferenceError). Fixed by hoisting getRole into the IIFE closure.",
+    "Cleartext page load initially blocked by default network policy; fixed with domain-scoped networkSecurityConfig (10.0.2.2 only).",
+    "Bridge hardening present: 256KiB message cap, per-navigation origin allowlist, session nonce, JS interfaces disabled for file/content access."
+  ]
+}

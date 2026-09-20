@@ -1,0 +1,24 @@
+{
+  "gate": "P8-CORE-UNIFFI-ON-DEVICE",
+  "date": "2026-09-20",
+  "status": "PASS",
+  "claim": "The shared Rust translation core (translation-core crate) executes on Android via a UniFFI sync facade loaded through JNA, with contract-faithful TranslationSegment JSON analyzed on-device (no network).",
+  "build": {
+    "facade": "core/bindings/uniffi (ambient-uniffi crate, uniffi 0.29.5)",
+    "bindgen": "in-workspace uniffi-bindgen bin (uniffi::uniffi_bindgen_main), generated from host cdylib metadata",
+    "kotlin_binding": "apps/android/app/src/main/java/dev/ambient/translate/core/ambient_uniffi.kt (package dev.ambient.translate.core)",
+    "targets": [
+      {"target": "x86_64-linux-android", "linker": "x86_64-linux-android29-clang.cmd (NDK 28.2.13676358)", "size_bytes": 1181344, "ran_on": "emulator-5554 (API 36.1)"},
+      {"target": "aarch64-linux-android", "linker": "aarch64-linux-android29-clang.cmd (NDK 28.2.13676358)", "size_bytes": 1175816, "ran_on": "not yet (no arm64 device; built and packaged)"}
+    ],
+    "packaging": "app/src/main/jniLibs/{x86_64,arm64-v8a}/libambient_uniffi.so; JNA 5.14.0 AAR provides libjnidispatch.so"
+  },
+  "evidence": {
+    "logcat": "I AmbientReader: Rust core loaded, contract=1.0 (UniFFI contract-version + 5 API checksums verified at load; a mismatch throws)",
+    "on_device_analyze": "14 segments analyzed via AmbientCore.analyzeJson on emulator; all returned action=TRANSLATE through the real validate+analyze pipeline (sensitivity gate, protected-span coverage, BCP-47 checks)"
+  },
+  "scope_limits": [
+    "Segments constructed in Kotlin from DOM extraction; protected-span detection itself is exercised via prepare/decision engine in later gates, not in analyze alone.",
+    "This gate proves core execution on-device, not local NMT inference (P8-NMT remains open)."
+  ]
+}

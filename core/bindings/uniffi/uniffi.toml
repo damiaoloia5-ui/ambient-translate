@@ -1,0 +1,8 @@
+# UniFFI binding configuration for the mobile facade.
+
+[bindings.kotlin]
+package_name = "dev.ambient.translate.core"
+
+[bindings.swift]
+# iOS binding defaults; generated on demand.
+module_name = "AmbientCore"

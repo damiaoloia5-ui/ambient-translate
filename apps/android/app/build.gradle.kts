@@ -51,4 +51,7 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.webkit:webkit:1.12.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    // JNA is the FFI transport used by the UniFFI-generated Rust bindings
+    // (dev.ambient.translate.core.AmbientCore).
+    implementation("net.java.dev.jna:jna:5.14.0@aar")
 }
