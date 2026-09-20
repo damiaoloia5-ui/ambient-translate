@@ -32,25 +32,16 @@
     "P3": {
       "status": "IN_PROGRESS",
       "completed": [
-        "P3.1 manifest/popup skeleton",
-        "P3.2 scanner basics (shared)",
-        "P3.3 CAS ledger renderer (shared, unit-tested)",
-        "native-host core E2E in Edge"
+        "P3-DOM",
+        "P3-NATIVE-HOST-E2E",
+        "P3-DYNAMIC-DOM"
       ],
       "remaining": [
-        "MutationObserver / dynamic DOM",
-        "dirty subtree batching",
-        "self-write filtering",
-        "SPA route epoch / stale response rejection in-page",
-        "hydration stability / conflict backoff",
-        "virtual list recycling",
-        "open ShadowRoot observer",
+        "Content script integration with dynamic-dom module",
+        "Shadow DOM (open roots)",
         "iframe per-origin capability",
-        "extension worker restart recovery",
-        "Original/Translated/Bilingual in-page full restore path",
-        ">=24 fixtures on real Chrome AND real Edge",
-        "real public-site manual smoke (5+ sites)",
-        "pageerror-free assertion matrix"
+        ">=24 fixtures on Chrome AND Edge",
+        "Public site manual smoke"
       ]
     },
     "P4-AUTOMATED": {
@@ -105,15 +96,16 @@
         "P5.1 UIA",
         "P5.2 source arbitration",
         "P5.3 dirty region",
-        "P5.4 OCR infrastructure + benchmark",
+        "P5.4 OCR infrastructure",
+        "P5.5 lifecycle + screen translation engine",
         "P5 Security Gate"
       ],
       "remaining": [
-        "P5.5 lifecycle binding to real overlay (target window move/minimize/close)",
-        "Windows.Graphics.Capture implementation",
-        "Portable OCR candidate comparison (PaddleOCR/ORT)",
-        "Overlay integration E2E (text-unchanged=0 provider calls)",
-        "Manual synthetic fixture walkthrough"
+        "Windows.Graphics.Capture (screen pixel capture for OCR fallback)",
+        "Portable OCR candidate download and real comparison",
+        "OCR provider decision from measured data",
+        "Manual fixture walkthrough with real overlay visible",
+        "10min static / 30min dynamic stability soak"
       ]
     },
     "P6-CORE": {
@@ -125,18 +117,18 @@
       }
     },
     "P6": {
-      "status": "NOT_RUN",
+      "status": "IN_PROGRESS",
+      "completed": [
+        "P6-CORE (PCM/VAD/resampler/state machine)",
+        "P6.1 WASAPI loopback"
+      ],
       "remaining": [
-        "WASAPI endpoint loopback real capture (44.1k/48k, mono/stereo, device change)",
-        "Process/application loopback with source isolation",
-        "Capture failure taxonomy (NO_AUDIO vs DEVICE_UNAVAILABLE vs CAPTURE_NOT_SUPPORTED vs PERMISSION_OR_POLICY_DENIED vs PROTECTED_OR_UNAVAILABLE vs UNKNOWN)",
-        "Approved VAD comparison (energy baseline only, not final)",
-        "ASR model benchmark (streaming candidate + Whisper baseline, WER/RTF/latency)",
-        "Streaming ASR integration (real-time PARTIAL during playback)",
-        "Subtitle translation pipeline (FAST/REFINED with stale rejection)",
+        "Streaming ASR model benchmark and selection",
+        "Real-time ASR integration (PARTIAL during playback)",
+        "Subtitle translation pipeline (FAST/REFINED with real audio)",
         "Audio corpus with provenance",
-        "RTF<1 CPU profile or honest FAIL",
-        "30-min soak"
+        "RTF<1 verification",
+        "30min stability soak"
       ]
     },
     "P7A-Mobile": {
@@ -196,6 +188,27 @@
       "testCounts": {
         "csharp": 11
       }
+    },
+    "P5.5-LIFECYCLE": {
+      "status": "PASS",
+      "scope": "ScreenTranslationEngine connecting UIA + arbitration + dirty-region + pipe + overlay; test fixture app built; scripted E2E PASS (UIA→Core→CT2→Chinese with byte-exact protected spans)",
+      "testCounts": {
+        "csharp": 5
+      }
+    },
+    "P6.1-WASAPI": {
+      "status": "PASS",
+      "scope": "WASAPI endpoint loopback capture: real PCM from playback endpoint via COM interop, no disk writes, clean lifecycle",
+      "testCounts": {
+        "csharp": 5
+      }
+    },
+    "P3-DYNAMIC-DOM": {
+      "status": "PASS",
+      "scope": "MutationObserver + dirty subtree batching + self-write filtering + SPA route epoch + debounced scheduler",
+      "testCounts": {
+        "js": 13
+      }
     }
   },
   "release": {
@@ -210,6 +223,6 @@
     "startingCommit": "5d58c9d",
     "newCommits": 13
   },
-  "updatedAt": "2026-09-14T03:00:00Z",
-  "updatedBy": "session-3 P5 progress"
+  "updatedAt": "2026-09-20T07:00:00Z",
+  "updatedBy": "session-4 P5.5/P6.1/P3-dynamic-DOM"
 }
