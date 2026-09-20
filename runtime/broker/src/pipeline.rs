@@ -502,7 +502,10 @@ fn decode_pieces(pieces: &[String]) -> String {
         .cloned()
         .collect::<Vec<_>>()
         .concat();
-    joined.replace('\u{2581}', " ").trim().to_string()
+    let decoded = joined.replace('\u{2581}', " ").trim().to_string();
+    // Shared-core repetition fold: breaks opus-mt greedy whole-phrase
+    // loops on short inputs (translation-core::pipeline::tokens).
+    translation_core::pipeline::tokens::fold_repetition(&decoded)
 }
 
 fn mono_now() -> u64 {

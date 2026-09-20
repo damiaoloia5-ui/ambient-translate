@@ -17,6 +17,11 @@ inline nlohmann::json worker_translate_json(
   options.beam_size = 1;
   options.max_decoding_length = 512;
   options.return_scores = false;
+  // NOTE: greedy opus-mt short-input repetition loops ('Component' ->
+  // '构成部分'x6) are folded POST-decode in translation-core
+  // (pipeline::tokens::fold_repetition, applied by the broker), not by
+  // decode-time penalties: repetition_penalty measurably perturbs
+  // normal translations (P7B corpus BLEU 58.07 -> 55.32).
 
   std::vector<std::vector<std::string>> batch;
   std::vector<std::string> ids;

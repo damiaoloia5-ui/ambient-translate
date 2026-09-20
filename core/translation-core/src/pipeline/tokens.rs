@@ -108,6 +108,33 @@ pub fn source_digest(seg: &TranslationSegment) -> String {
     format!("fnv1a64:{:016x}:{}", h, seg.raw_text.len())
 }
 
+/// Collapse greedy-decode repetition loops on the decoded TEXT.
+/// opus-mt with beam_size=1 occasionally emits a whole-phrase cycle on
+/// very short inputs ('Component' -> "构成部分"x6; token-level guards
+/// miss it when the repetition is character-aligned but not
+/// token-aligned). A minimal cycle is a prefix P of >= 2 chars (by
+/// Unicode scalar) repeated at least twice covering the whole string,
+/// optionally ending with a partial copy of P; both shapes fold to a
+/// single P. Normal prose never has this shape (the P7B corpus
+/// regression guards the tradeoff).
+pub fn fold_repetition(text: &str) -> String {
+    let chars: Vec<char> = text.chars().collect();
+    let n = chars.len();
+    if n < 3 {
+        return text.to_string();
+    }
+    // len covers full cycles (k >= 2) and a single cycle plus a
+    // partial trailing copy (k = 1, tail) — both are loop signatures.
+    for len in 2..n {
+        let cycle = &chars[..len];
+        if chars[len..].iter().enumerate().all(|(i, c)| *c == cycle[i % len]) {
+            let folded: String = cycle.iter().collect();
+            return folded.trim_end().to_string();
+        }
+    }
+    text.to_string()
+}
+
 /// Restore a provider answer: decode escapes and tokens, verify each
 /// token appears exactly once, unknown tokens / leftover escapes /
 /// mutated originals are hard rejections.
@@ -268,6 +295,39 @@ pub fn restore(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn fold_repetition_collapses_whole_cycles() {
+        // Real opus-mt greedy outputs observed on short inputs.
+        assert_eq!(fold_repetition("构成部分构成部分构成部分构成部分"), "构成部分");
+        assert_eq!(fold_repetition("内存内存"), "内存");
+        assert_eq!(fold_repetition("宽带宽带"), "宽带");
+    }
+
+    #[test]
+    fn fold_repetition_collapses_partial_tail() {
+        // '网络' repeated then a truncated copy of the cycle.
+        assert_eq!(fold_repetition("网络网"), "网络");
+        assert_eq!(fold_repetition("构成部分构成"), "构成部分");
+    }
+
+    #[test]
+    fn fold_repetition_keeps_normal_text() {
+        assert_eq!(fold_repetition("系统要求"), "系统要求");
+        assert_eq!(fold_repetition("双核心2.0千赫"), "双核心2.0千赫");
+        assert_eq!(fold_repetition("博物馆在日出后开放。"), "博物馆在日出后开放。");
+        // Not a cycle: differs mid-way.
+        assert_eq!(fold_repetition("最低建议"), "最低建议");
+        // Short strings untouched.
+        assert_eq!(fold_repetition("网络"), "网络");
+        assert_eq!(fold_repetition("ab"), "ab");
+    }
+
+    #[test]
+    fn fold_repetition_spaced_cycles() {
+        // Detokenized output can carry spaces between repetitions.
+        assert_eq!(fold_repetition("谢谢 谢谢 谢谢"), "谢谢");
+    }
 
     fn span(id: &str, s: u32, e: u32, original: &str) -> ProtectedSpan {
         ProtectedSpan {
