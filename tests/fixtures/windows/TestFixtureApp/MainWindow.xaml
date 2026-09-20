@@ -1,0 +1,62 @@
+<Window x:Class="AmbientTranslate.TestFixture.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Ambient Test Fixture - English UI" Height="480" Width="640"
+        WindowStartupLocation="CenterScreen">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="16">
+            <TextBlock Text="Application Settings" FontSize="20" FontWeight="Bold" Margin="0,0,0,12"/>
+
+            <TextBlock Text="Server Configuration" FontSize="14" FontWeight="SemiBold" Margin="0,8,0,4"/>
+            <TextBlock Text="Configure the server before starting the application."
+                       FontSize="13" TextWrapping="Wrap" Margin="8,0,0,8"/>
+
+            <TextBlock Text="Development Commands" FontSize="14" FontWeight="SemiBold" Margin="0,8,0,4"/>
+            <StackPanel Margin="8,0,0,8">
+                <TextBlock Text="Run the following command to start the development server:"
+                           FontSize="12" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                <Border Background="#F5F5F5" Padding="8,4" CornerRadius="4" Margin="0,0,0,4">
+                    <TextBlock Text="npm run dev" FontFamily="Consolas" FontSize="13"/>
+                </Border>
+                <TextBlock Text="For production builds, use the command below:"
+                           FontSize="12" Margin="0,4,0,4"/>
+                <Border Background="#F5F5F5" Padding="8,4" CornerRadius="4">
+                    <TextBlock Text="docker compose up -d" FontFamily="Consolas" FontSize="13"/>
+                </Border>
+            </StackPanel>
+
+            <TextBlock Text="Documentation Links" FontSize="14" FontWeight="SemiBold" Margin="0,8,0,4"/>
+            <StackPanel Margin="8,0,0,8">
+                <TextBlock FontSize="12">
+                    <Run Text="Full API reference: "/>
+                    <Run Text="https://api.example.com/v2/docs" FontFamily="Consolas"/>
+                </TextBlock>
+                <TextBlock FontSize="12" Margin="0,4,0,0">
+                    <Run Text="Source code repository: "/>
+                    <Run Text="https://github.com/example/project" FontFamily="Consolas"/>
+                </TextBlock>
+            </StackPanel>
+
+            <TextBlock Text="System Requirements" FontSize="14" FontWeight="SemiBold" Margin="0,8,0,4"/>
+            <TextBlock FontSize="12" TextWrapping="Wrap" Margin="8,0,0,8"
+                       Text="The application requires Node.js version 18.0.0 or later. Database migrations run automatically on first startup."/>
+
+            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                <Button Content="Save Configuration" Padding="16,6" Margin="0,0,8,0"/>
+                <Button Content="Reset to Defaults" Padding="16,6" Margin="0,0,8,0"/>
+                <Button Content="Cancel" Padding="16,6"/>
+            </StackPanel>
+
+            <TextBlock Text="Password:" FontSize="12" Margin="0,16,0,4"/>
+            <PasswordBox Width="200" HorizontalAlignment="Left"/>
+
+            <TextBlock Text="API Token:" FontSize="12" Margin="0,8,0,4"/>
+            <TextBox Width="200" HorizontalAlignment="Left" FontFamily="Consolas"/>
+
+            <TextBlock Text="The quick brown fox jumps over the lazy dog."
+                       FontSize="13" Margin="0,16,0,8" TextWrapping="Wrap"/>
+            <TextBlock Text="Version 2.4.1 build 20260913"
+                       FontSize="10" Foreground="Gray" Margin="0,8,0,0"/>
+        </StackPanel>
+    </ScrollViewer>
+</Window>

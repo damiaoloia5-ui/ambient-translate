@@ -413,8 +413,10 @@ fn handle_translate(
         return err_msg(&request_id, "SESSION_REQUIRED", "sessionId missing".into());
     }
 
-    // Session legality: register, then arm per-segment revisions so
-    // admit_response can verify (epoch, revision) legality later.
+    // Session legality: register, then track per-segment CURRENT
+    // revisions (returned by bump) so admit_response uses the right
+    // revision number instead of a stale hardcode.
+    let mut current_revisions: std::collections::BTreeMap<String, u32> = Default::default();
     {
         let segments = segments_from_msg(&msg).unwrap_or_default();
         let mut reg = registry.lock().unwrap();
@@ -423,7 +425,9 @@ fn handle_translate(
         }
         for seg in &segments {
             let stable = format!("{}:{}", session_id, seg.id);
-            let _ = reg.bump_revision(&session_id, &stable);
+            if let Ok(rev) = reg.bump_revision(&session_id, &stable) {
+                current_revisions.insert(stable, rev);
+            }
         }
     }
 
@@ -471,7 +475,7 @@ fn handle_translate(
             let mut filtered = Vec::new();
             for o in &outcomes {
                 let stable = format!("{}:{}", session_id, o.segment_id);
-                let rev = 1;
+                let rev = current_revisions.get(&stable).copied().unwrap_or(1);
                 if reg
                     .admit_response(&session_id, epoch, &stable, rev)
                     .is_err()
