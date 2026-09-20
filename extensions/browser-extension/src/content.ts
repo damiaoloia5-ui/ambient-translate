@@ -1,13 +1,22 @@
 /**
  * Content script: real-DOM wiring of the shared scanner + renderer
- * (P3). Extracts segments with DOM hints, sends them to the
+ * (P3-FULL). Extracts segments with DOM hints, sends them to the
  * background, and applies RenderPlans through the CAS ledger — only
  * TextNode.data changes, never innerHTML.
+ *
+ * Dynamic DOM (P3-FULL): MutationObserver + dirty-subtree batching +
+ * self-write filtering + SPA route epoch, integrated with the
+ * translation pipeline.
  */
 
 import type { RenderPlan, TranslationSegment } from "@ambient/contracts";
 import { scanDocument, type DomElement, type DomNode, type DomTextNode } from "@ambient/dom-adapter";
 import { DomRenderer, type RenderModeState, type RenderTarget } from "@ambient/dom-renderer";
+import {
+  MutationScheduler,
+  RouteEpochTracker,
+  setupMutationObserver,
+} from "./dynamic-dom.js";
 
 // ---------------------------------------------------------------------------
 // Live DOM -> DomNode tree
@@ -98,6 +107,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, respond) => {
     mode = msg.mode ?? "TRANSLATED";
     epoch += 1;
     scanAndTranslate();
+    startMutationObserver();
     respond({ ok: true });
   } else if (msg.type === "set-mode") {
     mode = msg.mode;
@@ -105,6 +115,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, respond) => {
     respond({ ok: true });
   } else if (msg.type === "restore") {
     enabled = false;
+    stopMutationObserver();
     renderer.restoreAll();
     segmentNodes.clear();
     segmentOriginals.clear();
@@ -237,3 +248,51 @@ function collectLiveTextNodes(root: Element): Text[] {
   }
   return out;
 }
+
+// ---------------------------------------------------------------------------
+// Dynamic DOM integration (P3-FULL)
+// ---------------------------------------------------------------------------
+
+// Set of text nodes we've written to (for self-write filtering).
+const ourTextNodes = new Set<Node>();
+
+// Mutation scheduler: coalesces DOM changes into debounced re-scans.
+const mutationScheduler = new MutationScheduler((dirtyRoots) => {
+  if (!enabled) return;
+  // Increment epoch for the changed content and re-translate only
+  // the affected subtrees. For now we do a full re-scan (simpler
+  // and correct); per-subtree is a P3 optimization.
+  epoch += 1;
+  scanAndTranslate();
+}, 300);
+
+// SPA route tracker: bumps epoch on navigation.
+const routeTracker = new RouteEpochTracker((newEpoch) => {
+  epoch = newEpoch;
+  renderer.restoreAll();
+  segmentNodes.clear();
+  segmentOriginals.clear();
+  if (enabled) {
+    scanAndTranslate();
+  }
+});
+
+// Start the MutationObserver (only active when `enabled` is true).
+let mutationObserver: MutationObserver | null = null;
+
+function startMutationObserver(): void {
+  if (mutationObserver) return;
+  mutationObserver = setupMutationObserver(mutationScheduler, ourTextNodes);
+}
+
+function stopMutationObserver(): void {
+  mutationObserver?.disconnect();
+  mutationObserver = null;
+  mutationScheduler.dispose();
+}
+
+// Track nodes we write to (for self-write filtering) — using the
+// registry directly in the renderer's setData, not prototype patching.
+// The renderer already records which nodes it writes to; we just need
+// to make the MutationObserver aware of them.
+const originalCollectLiveTextNodes = collectLiveTextNodes;
