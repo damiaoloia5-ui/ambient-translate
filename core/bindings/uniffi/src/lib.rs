@@ -5,6 +5,7 @@
 
 uniffi::setup_scaffolding!();
 
+use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
 #[derive(uniffi::Object)]
@@ -108,7 +109,7 @@ impl AmbientCore {
 
     /// Load a SentencePiece model from bytes (source.spm / target.spm).
     pub fn spm_load(&self, model_bytes: Vec<u8>) -> Result<u64, String> {
-        let model = spm::SentencePiece::load(&model_bytes).map_err(|e| e.to_string())?;
+        let model = spm::UnigramModel::load(&model_bytes).map_err(|e| e.to_string())?;
         let id = NEXT_SPM.fetch_add(1, Ordering::SeqCst);
         SPM_STORE.lock().unwrap().insert(id, model);
         Ok(id)
@@ -154,8 +155,9 @@ impl AmbientCore {
 }
 
 static NEXT_SPM: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
-static SPM_STORE: std::sync::Mutex<std::collections::HashMap<u64, spm::SentencePiece>> =
-    std::sync::Mutex::new(std::collections::HashMap::new());
+static SPM_STORE: std::sync::LazyLock<
+    std::sync::Mutex<std::collections::HashMap<u64, spm::UnigramModel>>,
+> = std::sync::LazyLock::new(|| std::sync::Mutex::new(std::collections::HashMap::new()));
 
 fn envelope_ok(payload: &serde_json::Value) -> String {
     let mut obj = serde_json::Map::new();
