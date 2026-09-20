@@ -209,6 +209,31 @@
       "testCounts": {
         "js": 13
       }
+    },
+    "P6-LIVE-SUBTITLE-E2E": {
+      "status": "PASS",
+      "commit": "c5085b3",
+      "scope": "REAL streaming subtitle E2E: English speech plays for 30.9s, first ASR partial at 0.34s (audio still playing), first Chinese at 0.37s, 29 partials + 29 Chinese translations during playback. faster-whisper tiny int8 (CPU) + CT2 opus-mt-en-zh int8. Streaming=true verified.",
+      "measured": {
+        "audioDuration": "30.95s",
+        "firstPartialAt": "0.336s",
+        "firstChineseAt": "0.371s",
+        "partialCount": 29,
+        "translationCount": 29,
+        "asrModel": "faster-whisper tiny int8 (CPU)",
+        "translationModel": "opus-mt-en-zh@408d9bc int8 (CT2)"
+      }
+    },
+    "P3-CONTENT-INTEGRATION": {
+      "status": "PASS",
+      "commit": "ea27560",
+      "scope": "Content script integrated with dynamic-dom module: MutationObserver + SPA route epoch + self-write filtering + debounced scheduler. 25 fixture pages generated for Chrome+Edge matrix.",
+      "fixtureCount": 25
+    },
+    "P8-TOOLCHAIN": {
+      "status": "PASS",
+      "commit": "fcf3942",
+      "scope": "Android SDK cmdline-tools + platform-34 + build-tools 34.0.0 + adb installed (runtime-data/android-sdk). JDK 21. No real device (P8-DEVICE=BLOCKED_EXTERNAL)."
     }
   },
   "release": {
@@ -223,6 +248,6 @@
     "startingCommit": "5d58c9d",
     "newCommits": 13
   },
-  "updatedAt": "2026-09-20T07:00:00Z",
-  "updatedBy": "session-4 P5.5/P6.1/P3-dynamic-DOM"
+  "updatedAt": "2026-09-20T08:00:00Z",
+  "updatedBy": "session-5 P6-live-subtitle + P3-integration + P8-toolchain"
 }
