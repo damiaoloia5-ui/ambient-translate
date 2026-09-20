@@ -17,6 +17,7 @@ import {
   RouteEpochTracker,
   setupMutationObserver,
 } from "./dynamic-dom.js";
+import { planBatches, runBatches } from "./batch-scheduler.js";
 
 // ---------------------------------------------------------------------------
 // Live DOM -> DomNode tree
@@ -215,37 +216,68 @@ function scanAndTranslate(done?: (v: unknown) => void): void {
     done?.(null);
     return;
   }
-  void chrome.runtime
-    .sendMessage({ type: "translate-segments", epoch, segments: segments.map(stripForWire) })
-    .then((res: {
+
+  // --- Large-page batching (P3 scalability): python.org = 231 segments
+  // in one request never completed in 30s. Chunk by viewport priority;
+  // the epoch check cancels superseded batches on re-scan/route flip. ---
+  const runEpoch = epoch;
+  const liveById = new Map(segments.map((s) => [s.id, segmentNodes.get(s.id)![0]!]));
+  const batchable = segments.map((s) => {
+    const live = liveById.get(s.id);
+    const rect = live?.parentElement?.getBoundingClientRect();
+    return {
+      id: s.id,
+      text: s.rawText,
+      rect: rect ? { top: rect.top + window.scrollY, bottom: rect.bottom + window.scrollY } : undefined,
+    };
+  });
+  const batches = planBatches(batchable, window.innerHeight || 800);
+  console.info("[ambient] batches:", batches.length,
+    "tiers:", batches.map((b) => b.segments.length).join(","));
+
+  const applyReply = (
+    res: {
       type?: string;
       results?: { id: string; action?: string; plan?: RenderPlan }[];
       message?: string;
-    } | undefined) => {
-      console.info("[ambient] reply:", res && res.type, "results:", res?.results?.length ?? 0, res?.message ?? "");
-      if (!res || res.type !== "result" || !Array.isArray(res.results)) {
-        done?.(null);
-        return;
-      }
-      for (const r of res.results) {
-        const plan = r.plan;
-        if (!plan) continue; // KEEP/BLOCK results carry no plan
-        const seg = segments.find((x) => x.id === r.id);
-        if (!seg) continue;
-        // CAS truth is the live node data captured above.
-        const applied = renderer.applyPlan(
-          { ...seg, rawText: segmentOriginals.get(seg.id)![0] ?? seg.rawText } as TranslationSegment,
-          plan,
-        );
-        console.info("[ambient] plan", r.id, "applied:", applied.applied, applied.reason ?? "");
-        if (applied.applied) renderer.setMode(plan.segmentId, mode);
-      }
-      done?.(null);
-    })
-    .catch((e: unknown) => {
-      console.warn("[ambient] send failed:", e);
-      done?.(null);
-    });
+    } | undefined,
+  ) => {
+    if (!res || res.type !== "result" || !Array.isArray(res.results)) return;
+    for (const r of res.results) {
+      const plan = r.plan;
+      if (!plan) continue; // KEEP/BLOCK results carry no plan
+      const seg = segments.find((x) => x.id === r.id);
+      if (!seg) continue;
+      // CAS truth is the live node data captured above.
+      const applied = renderer.applyPlan(
+        { ...seg, rawText: segmentOriginals.get(seg.id)![0] ?? seg.rawText } as TranslationSegment,
+        plan,
+      );
+      if (applied.applied) renderer.setMode(plan.segmentId, mode);
+    }
+  };
+
+  void runBatches(
+    batches,
+    (batch) =>
+      chrome.runtime
+        .sendMessage({
+          type: "translate-segments",
+          epoch: runEpoch,
+          segments: batch.segments.map((b) => stripForWire(segments.find((s) => s.id === b.id)!)),
+        })
+        .then((res) => res as never)
+        .catch((e: unknown) => {
+          console.warn("[ambient] batch send failed:", e);
+          return null;
+        }),
+    applyReply,
+    () => runEpoch !== epoch,
+  ).then((accepted) => {
+    console.info("[ambient] batches accepted:", accepted, "/", batches.length,
+      runEpoch !== epoch ? "(superseded)" : "");
+    done?.(null);
+  });
 }
 
 function stripForWire(seg: TranslationSegment): TranslationSegment {
