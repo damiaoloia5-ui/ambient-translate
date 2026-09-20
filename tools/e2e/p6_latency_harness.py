@@ -140,11 +140,38 @@ def main() -> int:
     from faster_whisper import WhisperModel
     model = WhisperModel("tiny", device="cpu", compute_type="int8")
     print("[4] faster-whisper tiny int8 loaded")
+    tmp_dir = ROOT / 'runtime-data/smoke/audio/latency'
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+    print("[4a] Warming up model (3 passes, excluded from stats)...")
+    # Warm up: run 3 transcription passes on the first chunk to trigger
+    # CTranslate2 graph optimization and file caching.
+    warmup_chunk = chunks[0]
+    warmup_wav = tmp_dir / "warmup.wav"
+    with wave.open(str(warmup_wav), "wb") as tw:
+        tw.setnchannels(channels)
+        tw.setsampwidth(width)
+        tw.setframerate(rate)
+        tw.writeframes(warmup_chunk)
+    for i in range(3):
+        _segs, _info = model.transcribe(str(warmup_wav), language="en", beam_size=1)
+        _ = " ".join(seg.text for seg in _segs)
+    warmup_wav.unlink(missing_ok=True)
+    # Also warm up the translation pipe.
+    pipe_send({
+        "type": "translate", "schemaMajor": 1,
+        "requestId": "warmup",
+        "sessionId": "p6-latency-measure", "documentEpoch": 1,
+        "deadlineMonoMs": 30000,
+        "segments": [{"id": "warmup", "text": "Warm up the translation model now."}],
+    })
+    pipe_recv()
+    # Reset session for clean measurements.
+    pipe_send({"type": "cancel", "schemaMajor": 1, "requestId": "cu", "sessionId": "p6-latency"})
+    pipe_recv()
+    print("[4b] Warm-up complete, starting measurements.")
 
     # 5. Process each utterance chunk.
     results = []
-    tmp_dir = ROOT / "runtime-data/smoke/audio/latency"
-    tmp_dir.mkdir(parents=True, exist_ok=True)
 
     for idx, chunk in enumerate(chunks):
         t0 = time.perf_counter()
@@ -177,7 +204,7 @@ def main() -> int:
             pipe_send({
                 "type": "translate", "schemaMajor": 1,
                 "requestId": f"lat-{idx}",
-                "sessionId": "p6-latency", "documentEpoch": 1,
+                "sessionId": "p6-latency-measure", "documentEpoch": 1,
                 "deadlineMonoMs": 15000,
                 "segments": [{"id": f"lat-{idx}", "text": asr_text}],
             })
@@ -203,7 +230,9 @@ def main() -> int:
         })
 
         if idx % 10 == 0:
-            print(f"    [{idx}/{len(chunks)}] raw={t_first_raw*1000:.0f}ms useful={t_first_useful*1000 if t_first_useful else 'N/A':.0f}ms cn={t_chinese*1000 if t_chinese else 'N/A':.0f}ms")
+            useful_str = f"{t_first_useful*1000:.0f}" if t_first_useful else "N/A"
+            cn_str = f"{t_chinese*1000:.0f}" if t_chinese else "N/A"
+            print(f"    [{idx}/{len(chunks)}] raw={t_first_raw*1000:.0f}ms useful={useful_str}ms cn={cn_str}ms")
 
     # Cleanup.
     hPipe.close()
