@@ -272,22 +272,13 @@
       "note": "p95 is elevated by occasional long chunks; p50 is the representative latency. The 94% useful rate means 4/67 chunks produced <2 words of ASR text."
     },
     "P8-ENGINEERING": {
+      "status": "IN_PROGRESS",
+      "note": "Skeleton PASS but UniFFI/WebView/local translation NOT_RUN. P8 Engineering Gate requires: WebView + DOM extraction + UniFFI Rust Core + local model + Chinese output + offline + no PC + no cloud."
+    },
+    "P8-SKELETON": {
       "status": "PASS",
-      "scope": "Android Reader skeleton: Compose UI (Home + URL input + Reader placeholder + ORIGINAL/TRANSLATED/BILINGUAL mode selector), INTERNET-only permissions, SDK 36, Gradle 8.11.1, AGP 8.7.3, Kotlin 2.1.0. APK built (22MB) and installed on emulator-5554. App launches and is interactive.",
-      "apk": {
-        "path": "apps/android/app/build/outputs/apk/debug/app-debug.apk",
-        "size": "22476909 bytes",
-        "permissions": [
-          "INTERNET only — no Accessibility/MediaProjection/RECORD_AUDIO/SYSTEM_ALERT_WINDOW"
-        ]
-      },
-      "emulator": "emulator-5554 (running, app installed and launched)",
-      "remaining": [
-        "WebView integration",
-        "UniFFI Rust Core binding",
-        "Local model + translation",
-        "Reader E2E with real content"
-      ]
+      "commit": "cbf9eeb",
+      "scope": "Compose skeleton APK built and running on emulator. INTERNET-only permissions. SDK36/AGP8.7.3/Kotlin2.1. This proves toolchain + skeleton only."
     }
   },
   "release": {
@@ -302,6 +293,6 @@
     "startingCommit": "5d58c9d",
     "newCommits": 13
   },
-  "updatedAt": "2026-09-20T10:30:00Z",
-  "updatedBy": "session-6 P6-latency + P8-engineering"
+  "updatedAt": "2026-09-20T11:00:00Z",
+  "updatedBy": "session-7 P8 gate correction"
 }
