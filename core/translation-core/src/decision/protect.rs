@@ -278,6 +278,46 @@ pub fn detect_spans(raw: &str) -> Vec<DetectedSpan> {
             continue;
         }
 
+        // --- Number followed by a unit token: protect the PAIR as one
+        // span ("8 GB", "2.0 GHz", "310 MB"). Covering only the number
+        // let the model translate the unit ("GHz" -> "千赫"), corrupting
+        // technical values (P3 fixture 07). A unit suffix legitimizes
+        // even bare 1-2 digit numbers ("8 GB") that is_number_token
+        // otherwise treats as prose ordinals. ---
+        if is_number_token(t) || {
+            // Bare decimal number (digits, optional . , grouping).
+            let core = t
+                .trim_end_matches(|c: char| c.is_ascii_alphabetic() || c == '%')
+                .replace('_', "");
+            !core.is_empty()
+                && core.bytes().all(|b| b.is_ascii_digit() || b == b'.' || b == b',')
+                && core.bytes().any(|b| b.is_ascii_digit())
+        } {
+            if let Some(next) = tokens.get(i + 1) {
+                let n = next.text.as_str();
+                const UNITS: &[&str] = &[
+                    "GB", "MB", "KB", "TB", "ms", "s", "h", "m", "GHz", "MHz", "kHz", "Hz",
+                    "kHz", "THz", "px", "pt", "°C", "°F", "K", "kbps", "Mbps", "Gbps", "TB/s",
+                    "GB/s", "MB/s", "GHz/s", "FPS", "fps", "dpi", "PPI", "ppi", "W", "kW",
+                    "V", "mA", "mAh", "Ah", "Ω", "cores", "vCPU", "x", "hours", "days",
+                    "minutes", "seconds", "weeks", "months", "years", "Jan", "Feb", "Mar",
+                    "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+                ];
+                if UNITS.contains(&n) {
+                    let span_text = &raw[tok.core_start as usize..next.core_end as usize];
+                    spans.push(DetectedSpan {
+                        start_byte: tok.core_start,
+                        end_byte: next.core_end,
+                        span_type: ProtectedSpanType::Number,
+                        original: span_text.to_string(),
+                        evidence: "number-with-unit",
+                    });
+                    i += 2;
+                    continue;
+                }
+            }
+        }
+
         // --- Specific single-token detectors ---
         if let Some(kind) = classify_token(t) {
             spans.push(DetectedSpan {
@@ -304,31 +344,6 @@ pub fn detect_spans(raw: &str) -> Vec<DetectedSpan> {
                 });
                 i += 1;
                 continue;
-            }
-        }
-
-        // --- Small numbers followed by a unit token stay protected
-        // ("8 GB", "25 °C", "310 MB"). ---
-        if t.chars().all(|c| c.is_ascii_digit()) && !t.is_empty() {
-            if let Some(next) = tokens.get(i + 1) {
-                let n = next.text.as_str();
-                const UNITS: &[&str] = &[
-                    "GB", "MB", "KB", "TB", "ms", "s", "h", "m", "GHz", "MHz", "px", "pt", "°C",
-                    "°F", "cores", "vCPU", "fps", "dpi", "x", "hours", "days", "minutes",
-                    "seconds", "weeks", "months", "years", "Jan", "Feb", "Mar", "Apr", "May",
-                    "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-                ];
-                if UNITS.contains(&n) {
-                    spans.push(DetectedSpan {
-                        start_byte: tok.core_start,
-                        end_byte: tok.core_end,
-                        span_type: ProtectedSpanType::Number,
-                        original: t.to_string(),
-                        evidence: "number-with-unit",
-                    });
-                    i += 1;
-                    continue;
-                }
             }
         }
 
