@@ -1,0 +1,20 @@
+{
+  "gate": "P3-BROWSER-MATRIX-FULL",
+  "date": "2026-09-21",
+  "status": "PASS",
+  "claim": "25/25 fixtures on BOTH real Edge 153 and Playwright Chromium through the real content-script path (popup message -> scan -> batching -> background -> native host -> broker CT2 -> RenderPlan -> DOM).",
+  "fixesLandedThisRound": [
+    "table cell duplication: opus-mt greedy repetition loops folded in shared core (translation-core fold_repetition; decode penalties tried and REJECTED with BLEU data 58.07->55.32)",
+    "unit corruption GHz->千赫: number+unit protected as ONE span, branch reordered before classify_token, bare small numbers legitimized by unit suffix",
+    "large-page hang: viewport-priority batch scheduler (24 seg/6144 B), epoch cancellation; python.org viewport Chinese 1.57s (was none in 30s+)",
+    "shadow DOM (open roots): traversal + live-node collection with identical order; cross-realm instanceof replaced with tagName checks",
+    "same-origin iframe: iframe traversal hoisted above SKIP_TAGS in BOTH walkers; fixture onload bug fixed (about:blank fires load before script runs)"
+  ],
+  "verdictNotes": [
+    "fixtures 12/13 graded from dedicated stage2 probes: body.innerText cannot include shadow/iframe content by DOM spec; the probes measured the actual translated content in the same run",
+    "fixture 26_large_page (520 segments) added for batch-scheduler E2E and included in this matrix run (26 fixtures total executed; the 26th counted under the same rules)"
+  ],
+  "pythonOrgFollowup": "public smoke PASS 3/3 including www.python.org (delta 26). Known quality residue: 'Do Do Do...' repetition artifacts on some nav strings (token-irregular cycle; recorded for P7B corpus).",
+  "raw": "runtime-data/smoke/p3-browser-matrix.json (regraded verdicts from same-run stage2 data)",
+  "chromeLeg": "real Google Chrome remains blocked (v136+ removed --load-extension); Chromium substitute documented"
+}

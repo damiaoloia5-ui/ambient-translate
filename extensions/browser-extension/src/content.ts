@@ -43,6 +43,28 @@ function toDomElement(node: Element, parent?: DomElement): DomElement {
   for (const child of Array.from(node.childNodes)) {
     elNode.children.push(toDomNode(child, elNode));
   }
+  // OPEN shadow roots: traverse after light children (same-origin
+  // cross-boundary; closed roots are inaccessible by design and stay
+  // UNSUPPORTED). collectLiveTextNodes MUST use the same order.
+  const shadow = (node as Element & { shadowRoot?: ShadowRoot | null }).shadowRoot;
+  if (shadow) {
+    for (const child of Array.from(shadow.childNodes)) {
+      elNode.children.push(toDomNode(child, elNode));
+    }
+  }
+  // Same-origin iframes: traverse the embedded document body the same
+  // way. Cross-origin frames have null contentDocument and are skipped
+  // (graceful unsupported - never bypass browser security).
+  // tagName check, NOT instanceof: content scripts live in an
+  // isolated realm where cross-realm instanceof fails.
+  if (node.tagName === 'IFRAME') {
+    const doc = (node as HTMLIFrameElement).contentDocument;
+    if (doc?.body) {
+      for (const child of Array.from(doc.body.childNodes)) {
+        elNode.children.push(toDomNode(child, elNode));
+      }
+    }
+  }
   return elNode;
 }
 
@@ -54,7 +76,8 @@ function toDomNode(node: Node, parent?: DomElement): DomNode {
       parent: parent as DomElement,
     } satisfies DomTextNode;
   }
-  if (node.nodeType === Node.ELEMENT_NODE && !SKIP_TAGS.has((node as Element).tagName)) {
+  if (node.nodeType === Node.ELEMENT_NODE &&
+      ((node as Element).tagName === 'IFRAME' || !SKIP_TAGS.has((node as Element).tagName))) {
     return toDomElement(node as Element, parent);
   }
   // Skipped or unsupported nodes become empty elements so the walker
@@ -286,23 +309,42 @@ function stripForWire(seg: TranslationSegment): TranslationSegment {
   return seg;
 }
 
-function collectLiveTextNodes(root: Element): Text[] {
+function collectLiveTextNodes(root: Element | ShadowRoot | Document): Text[] {
+  // Explicit recursion (NOT TreeWalker - it stops at shadow/iframe
+  // boundaries). Order MUST match toDomElement: light children first,
+  // then open shadow root children, then same-origin iframe bodies.
   const out: Text[] = [];
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-    acceptNode(node: Node): number {
+  const visit = (node: Node): void => {
+    if (node.nodeType === Node.TEXT_NODE) {
       const parent = (node as Text).parentElement;
-      if (!parent) return NodeFilter.FILTER_REJECT;
-      if (SKIP_TAGS.has(parent.tagName)) return NodeFilter.FILTER_REJECT;
-      if (parent.closest("code, kbd, samp, pre")) return NodeFilter.FILTER_REJECT;
-      if (!(node.textContent ?? "").trim()) return NodeFilter.FILTER_REJECT;
-      return NodeFilter.FILTER_ACCEPT;
-    },
-  });
-  let cur = walker.nextNode();
-  while (cur) {
-    out.push(cur as Text);
-    cur = walker.nextNode();
-  }
+      if (!parent) return;
+      if (SKIP_TAGS.has(parent.tagName)) return;
+      if (parent.closest("code, kbd, samp, pre")) return;
+      if (!(node.textContent ?? "").trim()) return;
+      out.push(node as Text);
+      return;
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE) return;
+    const el = node as Element;
+    // IFRAME light children are skipped, but the same-origin document
+    // body IS traversed (before the generic skip, which contains
+    // IFRAME).
+    if (el.tagName !== 'IFRAME' && SKIP_TAGS.has(el.tagName)) return;
+    if (el.tagName !== 'IFRAME') {
+      for (const child of Array.from(el.childNodes)) visit(child);
+    }
+    const shadow = (el as Element & { shadowRoot?: ShadowRoot | null }).shadowRoot;
+    if (shadow) {
+      for (const child of Array.from(shadow.childNodes)) visit(child);
+    }
+    if (el.tagName === 'IFRAME') {
+      const doc = (el as HTMLIFrameElement).contentDocument;
+      if (doc?.body) {
+        for (const child of Array.from(doc.body.childNodes)) visit(child);
+      }
+    }
+  };
+  visit(root);
   return out;
 }
 

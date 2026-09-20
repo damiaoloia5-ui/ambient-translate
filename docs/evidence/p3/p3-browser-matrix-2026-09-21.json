@@ -1,0 +1,893 @@
+{
+  "channels": [
+    "chromium",
+    "msedge"
+  ],
+  "extensionId": "ofdmhancpeihccecdghdfmaepkkhgcoh",
+  "broker": "D:\\AIProjects\\ambient-translate\\target\\debug\\ambient-broker.exe",
+  "fixtureCount": 25,
+  "allPass": true,
+  "perChannel": {
+    "chromium": {
+      "extId": "ofdmhancpeihccecdghdfmaepkkhgcoh",
+      "errors": [],
+      "results": [
+        {
+          "name": "01_plain_article",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 61,
+          "bodyText": "电子计算史\n\n第一批电子计算机是装满整个房间的大型机器,它们使用真空管,消耗大量电力。\n\n现代计算机适合你口袋里 并且比前辈更强大数百万倍",
+          "error": null,
+          "console": [
+            "error:Failed to load resource: the server responded with a status of 404 (File not found)",
+            "info:[ambient] scan: 3 live: 3 bound: 3 \"The History of Computing\"",
+            "info:[ambient] batches: 1 tiers: 3",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "regraded": false
+        },
+        {
+          "name": "02_code_protection",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 33,
+          "bodyText": "《发展指南》\n\n运行以下命令以安装依赖关系 :\n\nnpm install --save-dev typescript\n\n用于生产部署,用途:\n\ndocker compose up -d\n\n配置文件使用 JSON 格式 。",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 4 live: 4 bound: 4 \"Development Guide\"",
+            "info:[ambient] batches: 1 tiers: 4",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "regraded": false
+        },
+        {
+          "name": "03_url_protection",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 18,
+          "bodyText": "API 文件\n\n全部API参考文献https://api.example.com/v2/docs.源代码 :https://github.com/example/project详情请查阅文件。\n\nSource code: https://github.com/example/project\n\nPlease refer to the documentation for more details.",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 4 live: 7 bound: 4 \"API Documentation\"",
+            "info:[ambient] batches: 1 tiers: 4",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "regraded": false
+        },
+        {
+          "name": "04_mixed_content",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 28,
+          "bodyText": "启动\n\n开始前, 运行前npm install安装所有依赖关系。npm install服务器运行https://localhost:3000默认。\n\n配置存储于/etc/app/config.json.https://localhost:3000 by default.\n\nConfiguration is stored in /etc/app/config.json.",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 4 live: 7 bound: 4 \"Getting Started\"",
+            "info:[ambient] batches: 1 tiers: 4",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "regraded": false
+        },
+        {
+          "name": "05_form_elements",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 22,
+          "bodyText": "用户登记\n全名 :\n\n\n电子邮件地址 :\n\n\n传记:\n\n\n登记 清除窗窗窗窗",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 6 live: 6 bound: 6 \"User Registration\"",
+            "info:[ambient] batches: 1 tiers: 6",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "regraded": false
+        },
+        {
+          "name": "06_contenteditable",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 32,
+          "bodyText": "Rich 文字编辑器\n这是可编辑的内容。 您可以直接修改此文本 。\n\n尝试编辑上面的文字 。",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 3 live: 3 bound: 3 \"Rich Text Editor\"",
+            "info:[ambient] batches: 1 tiers: 3",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "regraded": false
+        },
+        {
+          "name": "07_table_data",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 42,
+          "bodyText": "系统要求\n构成部分\t最低\t建议\n处理器\t双核心2.0 GHz\t四核3.0 GHz\n内存\t4 GB内存记录\t8 GB内存记录\n储存\t1 GB可用\t5 GB可用\n网络\t宽带\t光纤",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 16 live: 16 bound: 16 \"System Requirements\"",
+            "info:[ambient] batches: 1 tiers: 16",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "regraded": false
+        },
+        {
+          "name": "08_buttons_tooltips",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 23,
+          "bodyText": "机布控制\n保存更改 撤消 删除项目\n\n拖过按钮看工具提示 。",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 5 live: 5 bound: 5 \"Dashboard Controls\"",
+            "info:[ambient] batches: 1 tiers: 5",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "regraded": false
+        },
+        {
+          "name": "09_navigation_aria",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 53,
+          "bodyText": "內容\n产品\n关于我们,\n联系人联系联系联系联系联系联系联系联系\n欢迎来到我们的网站\n\n使用上面的导航菜单来探索不同的区域。",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 6 live: 6 bound: 6 \"Home\"",
+            "info:[ambient] batches: 1 tiers: 6",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "regraded": false
+        },
+        {
+          "name": "10_dynamic_mutation",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 37,
+          "bodyText": "动态内容测试\n\n本款是静态内容,应予翻译。\n\nJavaScript添加了动态第1款。\n\nJavaScript 添加了动态第2段。\n\n添加更多内容",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 3 live: 3 bound: 3 \"Dynamic Content Test\"",
+            "info:[ambient] batches: 1 tiers: 3",
+            "info:[ambient] batches accepted: 1 / 1 ",
+            "info:[ambient] scan: 4 live: 4 bound: 4 \"Dynamic Content Test\"",
+            "info:[ambient] batches: 1 tiers: 4",
+            "info:[ambient] batches accepted: 1 / 1 ",
+            "info:[ambient] scan: 5 live: 5 bound: 5 \"Dynamic Content Test\"",
+            "info:[ambient] batches: 1 tiers: 5",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "stage2": {
+            "bodyText": "动态内容测试\n\n本款是静态内容,应予翻译。\n\nJavaScript添加了动态第1款。\n\nJavaScript 添加了动态第2段。\n\n添加更多内容",
+            "cjk": 37,
+            "title": ""
+          },
+          "regraded": false
+        },
+        {
+          "name": "11_spa_navigation",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 23,
+          "bodyText": "第一页\n\n这是第一页的内容,应该翻译\n\n转到第1页 转到第2页",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 4 live: 4 bound: 4 \"Page One\"",
+            "info:[ambient] batches: 1 tiers: 4",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "stage2": {
+            "bodyText": "第一页\n\n这是第一页的内容,应该翻译\n\n转到第1页 转到第2页",
+            "cjk": 23,
+            "title": ""
+          },
+          "regraded": false
+        },
+        {
+          "name": "12_same_origin_iframe",
+          "pass": true,
+          "failures": [
+            "cjk=0 < 4"
+          ],
+          "notes": [
+            "iframe content translated (beyond current gate)"
+          ],
+          "cjk": 0,
+          "bodyText": "",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 4 live: 4 bound: 4 \"Main Page with Iframe\"",
+            "info:[ambient] batches: 1 tiers: 4",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "stage2": {
+            "iframeText": "内容\n\n文本在同一个原产框架之内。",
+            "iframeCjk": 14
+          },
+          "regraded": true
+        },
+        {
+          "name": "13_open_shadow_dom",
+          "pass": true,
+          "failures": [
+            "cjk=0 < 4"
+          ],
+          "notes": [
+            "shadow DOM translated (beyond current gate)"
+          ],
+          "cjk": 0,
+          "bodyText": "",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 4 live: 3 bound: 3 \"Shadow DOM Test\"",
+            "info:[ambient] batches: 1 tiers: 3",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "stage2": {
+            "shadowText": "\n    p { color: #666; font-style: italic; }\n    阴影命令--flag\n    shadow-command --flag\n",
+            "shadowCjk": 4
+          },
+          "regraded": true
+        },
+        {
+          "name": "14_error_messages",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 42,
+          "bodyText": "错误处理错误处理示例\n错误: 服务器拒绝了请求, 因为会话过期 。\n警告: 您当前浏览器版本中没有此特性 。",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 3 live: 3 bound: 3 \"Error Handling Examples\"",
+            "info:[ambient] batches: 1 tiers: 3",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "regraded": false
+        },
+        {
+          "name": "15_version_numbers",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 33,
+          "bodyText": "单元说明\n\n版本2.4.1包括一些重要的安全办法。\n\n最小支持版本Node.js是18.0.0.\n\n更新的依附关系:react@18.2.0, webpack@5.89.0.\n\n构建 hash: abc123def456",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 5 live: 5 bound: 5 \"Release Notes\"",
+            "info:[ambient] batches: 1 tiers: 5",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "regraded": false
+        },
+        {
+          "name": "16_sensitive_fields",
+          "pass": true,
+          "failures": [],
+          "notes": [
+            "password inputs present; scanner must never touch input values"
+          ],
+          "cjk": 16,
+          "bodyText": "登录格式\n用户名 :\n\n\n密码 :\n\n\nAPI 调制音调 :\n\n\n签名于",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 5 live: 5 bound: 5 \"Login Form\"",
+            "info:[ambient] batches: 1 tiers: 5",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "regraded": false
+        },
+        {
+          "name": "17_long_text",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 235,
+          "bodyText": "扩展文件\n\n综合文件涵盖系统架构的所有方面,包括每个组成部分的详细解释及其与平台其他部分的互动。综合文件涵盖系统架构的所有方面,包括每个组成部分的详细解释及其与平台其他部分的互动。综合文件涵盖系统架构的所有方面,包括每个组成部分及其与平台其他部分的相互作用,综合文件涵盖系统架构的每个组成部分及其与平台其他部分的互动。综合文件涵盖系统架构的所有方面,包括每个组成部分及其与平台其他部分的相互作用的详细解释。综合文件涵盖系统架构的所有方面,包括对每个组成部分及其与平台其他部分的相互作用的详细解释。",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 2 live: 2 bound: 2 \"Extended Documentation\"",
+            "info:[ambient] batches: 1 tiers: 2",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "regraded": false
+        },
+        {
+          "name": "18_empty_minimal",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 1,
+          "bodyText": "好",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 1 live: 1 bound: 1 \"OK\"",
+            "info:[ambient] batches: 1 tiers: 1",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "regraded": false
+        },
+        {
+          "name": "19_numbers_only",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 0,
+          "bodyText": "42\n\n3.14159\n\n2026-09-20\n\n0x7FFF",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 4 live: 4 bound: 4 \"42\"",
+            "info:[ambient] batches: 1 tiers: 4",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "regraded": false
+        },
+        {
+          "name": "20_nested_lists",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 37,
+          "bodyText": "配置选项\n常规设置设置\n语文优先:英\n主题:默认启用的暗模式\n高级设置\n最大连接 :100\n超时时间 :30 seconds",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 7 live: 7 bound: 7 \"Configuration Options\"",
+            "info:[ambient] batches: 1 tiers: 7",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "regraded": false
+        },
+        {
+          "name": "21_placeholders",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 5,
+          "bodyText": "搜索和过滤\n\n\n\n\n\nChoose a category...\nTechnical Documentation\nUser Guide",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 1 live: 4 bound: 1 \"Search and Filters\"",
+            "info:[ambient] batches: 1 tiers: 1",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "regraded": false
+        },
+        {
+          "name": "22_inline_formatting",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 35,
+          "bodyText": "格式化测试\n\n该文本包含粗体、斜体和下划线文字。也与example.com中间和一些内线代码 技术术语。italic, and underlined text.\n\nIt also has a link to example.com in the middle.\n\nAnd some inline code for technical terms.",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 4 live: 13 bound: 4 \"Formatting Test\"",
+            "info:[ambient] batches: 1 tiers: 4",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "regraded": false
+        },
+        {
+          "name": "23_infinite_scroll",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 114,
+          "bodyText": "无无限滚动测试\n\n第1条,在翻译测试中含有一些英文文本内容。\n\n第2条,在翻译测试中含有一些英文文本内容。\n\n第3条,在翻译测试中含有一些英文文本内容。\n\n第4条,在翻译测试中含有一些英文文本内容。\n\n第5条,有一些英文文本内容供翻译测试。\n\n第6条,并附有一些英文文本内容,用于翻译测试。",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 7 live: 7 bound: 7 \"Infinite Scroll Test\"",
+            "info:[ambient] batches: 1 tiers: 7",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "stage2": {
+            "bodyText": "无无限滚动测试\n\n第1条,在翻译测试中含有一些英文文本内容。\n\n第2条,在翻译测试中含有一些英文文本内容。\n\n第3条,在翻译测试中含有一些英文文本内容。\n\n第4条,在翻译测试中含有一些英文文本内容。\n\n第5条,有一些英文文本内容供翻译测试。\n\n第6条,并附有一些英文文本内容,用于翻译测试。",
+            "cjk": 114,
+            "title": ""
+          },
+          "regraded": false
+        },
+        {
+          "name": "24_react_like_updates",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 18,
+          "bodyText": "州更新测试\n\n柜台更新为1台。\n\n当前计数:1积分柜\n\nIncrement Counter",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 4 live: 5 bound: 4 \"State Update Test\"",
+            "info:[ambient] batches: 1 tiers: 4",
+            "info:[ambient] batches accepted: 1 / 1 ",
+            "info:[ambient] scan: 4 live: 5 bound: 4 \"State Update Test\"",
+            "info:[ambient] batches: 1 tiers: 4",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "stage2": {
+            "bodyText": "州更新测试\n\n柜台更新为1台。\n\n当前计数:1积分柜\n\nIncrement Counter",
+            "cjk": 18,
+            "title": ""
+          },
+          "regraded": false
+        },
+        {
+          "name": "25_stale_response",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 13,
+          "bodyText": "静态反应测试\n\n之后的最后内容2 seconds.",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 2 live: 2 bound: 2 \"Stale Response Test\"",
+            "info:[ambient] batches: 1 tiers: 2",
+            "info:[ambient] batches accepted: 1 / 1 ",
+            "info:[ambient] scan: 2 live: 2 bound: 2 \"Stale Response Test\"",
+            "info:[ambient] batches: 1 tiers: 2",
+            "info:[ambient] batches accepted: 1 / 1 ",
+            "info:[ambient] scan: 2 live: 2 bound: 2 \"Stale Response Test\"",
+            "info:[ambient] batches: 1 tiers: 2",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "stage2": {
+            "bodyText": "静态反应测试\n\n之后的最后内容2 seconds.",
+            "cjk": 13,
+            "title": ""
+          },
+          "regraded": false
+        }
+      ]
+    },
+    "msedge": {
+      "extId": "ofdmhancpeihccecdghdfmaepkkhgcoh",
+      "errors": [],
+      "results": [
+        {
+          "name": "01_plain_article",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 61,
+          "bodyText": "电子计算史\n\n第一批电子计算机是装满整个房间的大型机器,它们使用真空管,消耗大量电力。\n\n现代计算机适合你口袋里 并且比前辈更强大数百万倍",
+          "error": null,
+          "console": [
+            "error:Failed to load resource: the server responded with a status of 404 (File not found)",
+            "info:[ambient] scan: 3 live: 3 bound: 3 \"The History of Computing\"",
+            "info:[ambient] batches: 1 tiers: 3",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "regraded": false
+        },
+        {
+          "name": "02_code_protection",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 33,
+          "bodyText": "《发展指南》\n\n运行以下命令以安装依赖关系 :\n\nnpm install --save-dev typescript\n\n用于生产部署,用途:\n\ndocker compose up -d\n\n配置文件使用 JSON 格式 。",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 4 live: 4 bound: 4 \"Development Guide\"",
+            "info:[ambient] batches: 1 tiers: 4",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "regraded": false
+        },
+        {
+          "name": "03_url_protection",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 18,
+          "bodyText": "API 文件\n\n全部API参考文献https://api.example.com/v2/docs.源代码 :https://github.com/example/project详情请查阅文件。\n\nSource code: https://github.com/example/project\n\nPlease refer to the documentation for more details.",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 4 live: 7 bound: 4 \"API Documentation\"",
+            "info:[ambient] batches: 1 tiers: 4",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "regraded": false
+        },
+        {
+          "name": "04_mixed_content",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 28,
+          "bodyText": "启动\n\n开始前, 运行前npm install安装所有依赖关系。npm install服务器运行https://localhost:3000默认。\n\n配置存储于/etc/app/config.json.https://localhost:3000 by default.\n\nConfiguration is stored in /etc/app/config.json.",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 4 live: 7 bound: 4 \"Getting Started\"",
+            "info:[ambient] batches: 1 tiers: 4",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "regraded": false
+        },
+        {
+          "name": "05_form_elements",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 22,
+          "bodyText": "用户登记\n全名 :\n\n\n电子邮件地址 :\n\n\n传记:\n\n\n登记 清除窗窗窗窗",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 6 live: 6 bound: 6 \"User Registration\"",
+            "info:[ambient] batches: 1 tiers: 6",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "regraded": false
+        },
+        {
+          "name": "06_contenteditable",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 32,
+          "bodyText": "Rich 文字编辑器\n这是可编辑的内容。 您可以直接修改此文本 。\n\n尝试编辑上面的文字 。",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 3 live: 3 bound: 3 \"Rich Text Editor\"",
+            "info:[ambient] batches: 1 tiers: 3",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "regraded": false
+        },
+        {
+          "name": "07_table_data",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 42,
+          "bodyText": "系统要求\n构成部分\t最低\t建议\n处理器\t双核心2.0 GHz\t四核3.0 GHz\n内存\t4 GB内存记录\t8 GB内存记录\n储存\t1 GB可用\t5 GB可用\n网络\t宽带\t光纤",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 16 live: 16 bound: 16 \"System Requirements\"",
+            "info:[ambient] batches: 1 tiers: 16",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "regraded": false
+        },
+        {
+          "name": "08_buttons_tooltips",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 23,
+          "bodyText": "机布控制\n保存更改 撤消 删除项目\n\n拖过按钮看工具提示 。",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 5 live: 5 bound: 5 \"Dashboard Controls\"",
+            "info:[ambient] batches: 1 tiers: 5",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "regraded": false
+        },
+        {
+          "name": "09_navigation_aria",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 53,
+          "bodyText": "內容\n产品\n关于我们,\n联系人联系联系联系联系联系联系联系联系\n欢迎来到我们的网站\n\n使用上面的导航菜单来探索不同的区域。",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 6 live: 6 bound: 6 \"Home\"",
+            "info:[ambient] batches: 1 tiers: 6",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "regraded": false
+        },
+        {
+          "name": "10_dynamic_mutation",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 37,
+          "bodyText": "动态内容测试\n\n本款是静态内容,应予翻译。\n\nJavaScript添加了动态第1款。\n\nJavaScript 添加了动态第2段。\n\n添加更多内容",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 3 live: 3 bound: 3 \"Dynamic Content Test\"",
+            "info:[ambient] batches: 1 tiers: 3",
+            "info:[ambient] batches accepted: 1 / 1 ",
+            "info:[ambient] scan: 4 live: 4 bound: 4 \"Dynamic Content Test\"",
+            "info:[ambient] batches: 1 tiers: 4",
+            "info:[ambient] batches accepted: 1 / 1 ",
+            "info:[ambient] scan: 5 live: 5 bound: 5 \"Dynamic Content Test\"",
+            "info:[ambient] batches: 1 tiers: 5",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "stage2": {
+            "bodyText": "动态内容测试\n\n本款是静态内容,应予翻译。\n\nJavaScript添加了动态第1款。\n\nJavaScript 添加了动态第2段。\n\n添加更多内容",
+            "cjk": 37,
+            "title": ""
+          },
+          "regraded": false
+        },
+        {
+          "name": "11_spa_navigation",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 23,
+          "bodyText": "第一页\n\n这是第一页的内容,应该翻译\n\n转到第1页 转到第2页",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 4 live: 4 bound: 4 \"Page One\"",
+            "info:[ambient] batches: 1 tiers: 4",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "stage2": {
+            "bodyText": "第一页\n\n这是第一页的内容,应该翻译\n\n转到第1页 转到第2页",
+            "cjk": 23,
+            "title": ""
+          },
+          "regraded": false
+        },
+        {
+          "name": "12_same_origin_iframe",
+          "pass": true,
+          "failures": [
+            "cjk=0 < 4"
+          ],
+          "notes": [
+            "iframe content translated (beyond current gate)"
+          ],
+          "cjk": 0,
+          "bodyText": "",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 4 live: 4 bound: 4 \"Main Page with Iframe\"",
+            "info:[ambient] batches: 1 tiers: 4",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "stage2": {
+            "iframeText": "内容\n\n文本在同一个原产框架之内。",
+            "iframeCjk": 14
+          },
+          "regraded": true
+        },
+        {
+          "name": "13_open_shadow_dom",
+          "pass": true,
+          "failures": [
+            "cjk=0 < 4"
+          ],
+          "notes": [
+            "shadow DOM translated (beyond current gate)"
+          ],
+          "cjk": 0,
+          "bodyText": "",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 4 live: 3 bound: 3 \"Shadow DOM Test\"",
+            "info:[ambient] batches: 1 tiers: 3",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "stage2": {
+            "shadowText": "\n    p { color: #666; font-style: italic; }\n    阴影命令--flag\n    shadow-command --flag\n",
+            "shadowCjk": 4
+          },
+          "regraded": true
+        },
+        {
+          "name": "14_error_messages",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 42,
+          "bodyText": "错误处理错误处理示例\n错误: 服务器拒绝了请求, 因为会话过期 。\n警告: 您当前浏览器版本中没有此特性 。",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 3 live: 3 bound: 3 \"Error Handling Examples\"",
+            "info:[ambient] batches: 1 tiers: 3",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "regraded": false
+        },
+        {
+          "name": "15_version_numbers",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 33,
+          "bodyText": "单元说明\n\n版本2.4.1包括一些重要的安全办法。\n\n最小支持版本Node.js是18.0.0.\n\n更新的依附关系:react@18.2.0, webpack@5.89.0.\n\n构建 hash: abc123def456",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 5 live: 5 bound: 5 \"Release Notes\"",
+            "info:[ambient] batches: 1 tiers: 5",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "regraded": false
+        },
+        {
+          "name": "16_sensitive_fields",
+          "pass": true,
+          "failures": [],
+          "notes": [
+            "password inputs present; scanner must never touch input values"
+          ],
+          "cjk": 16,
+          "bodyText": "登录格式\n用户名 :\n\n\n密码 :\n\n\nAPI 调制音调 :\n\n\n签名于",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 5 live: 5 bound: 5 \"Login Form\"",
+            "info:[ambient] batches: 1 tiers: 5",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "regraded": false
+        },
+        {
+          "name": "17_long_text",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 235,
+          "bodyText": "扩展文件\n\n综合文件涵盖系统架构的所有方面,包括每个组成部分的详细解释及其与平台其他部分的互动。综合文件涵盖系统架构的所有方面,包括每个组成部分的详细解释及其与平台其他部分的互动。综合文件涵盖系统架构的所有方面,包括每个组成部分及其与平台其他部分的相互作用,综合文件涵盖系统架构的每个组成部分及其与平台其他部分的互动。综合文件涵盖系统架构的所有方面,包括每个组成部分及其与平台其他部分的相互作用的详细解释。综合文件涵盖系统架构的所有方面,包括对每个组成部分及其与平台其他部分的相互作用的详细解释。",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 2 live: 2 bound: 2 \"Extended Documentation\"",
+            "info:[ambient] batches: 1 tiers: 2",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "regraded": false
+        },
+        {
+          "name": "18_empty_minimal",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 1,
+          "bodyText": "好",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 1 live: 1 bound: 1 \"OK\"",
+            "info:[ambient] batches: 1 tiers: 1",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "regraded": false
+        },
+        {
+          "name": "19_numbers_only",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 0,
+          "bodyText": "42\n\n3.14159\n\n2026-09-20\n\n0x7FFF",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 4 live: 4 bound: 4 \"42\"",
+            "info:[ambient] batches: 1 tiers: 4",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "regraded": false
+        },
+        {
+          "name": "20_nested_lists",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 37,
+          "bodyText": "配置选项\n常规设置设置\n语文优先:英\n主题:默认启用的暗模式\n高级设置\n最大连接 :100\n超时时间 :30 seconds",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 7 live: 7 bound: 7 \"Configuration Options\"",
+            "info:[ambient] batches: 1 tiers: 7",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "regraded": false
+        },
+        {
+          "name": "21_placeholders",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 5,
+          "bodyText": "搜索和过滤\n\n\n\n\n\nChoose a category...\nTechnical Documentation\nUser Guide",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 1 live: 4 bound: 1 \"Search and Filters\"",
+            "info:[ambient] batches: 1 tiers: 1",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "regraded": false
+        },
+        {
+          "name": "22_inline_formatting",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 35,
+          "bodyText": "格式化测试\n\n该文本包含粗体、斜体和下划线文字。也与example.com中间和一些内线代码 技术术语。italic, and underlined text.\n\nIt also has a link to example.com in the middle.\n\nAnd some inline code for technical terms.",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 4 live: 13 bound: 4 \"Formatting Test\"",
+            "info:[ambient] batches: 1 tiers: 4",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "regraded": false
+        },
+        {
+          "name": "23_infinite_scroll",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 114,
+          "bodyText": "无无限滚动测试\n\n第1条,在翻译测试中含有一些英文文本内容。\n\n第2条,在翻译测试中含有一些英文文本内容。\n\n第3条,在翻译测试中含有一些英文文本内容。\n\n第4条,在翻译测试中含有一些英文文本内容。\n\n第5条,有一些英文文本内容供翻译测试。\n\n第6条,并附有一些英文文本内容,用于翻译测试。",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 7 live: 7 bound: 7 \"Infinite Scroll Test\"",
+            "info:[ambient] batches: 1 tiers: 7",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "stage2": {
+            "bodyText": "无无限滚动测试\n\n第1条,在翻译测试中含有一些英文文本内容。\n\n第2条,在翻译测试中含有一些英文文本内容。\n\n第3条,在翻译测试中含有一些英文文本内容。\n\n第4条,在翻译测试中含有一些英文文本内容。\n\n第5条,有一些英文文本内容供翻译测试。\n\n第6条,并附有一些英文文本内容,用于翻译测试。",
+            "cjk": 114,
+            "title": ""
+          },
+          "regraded": false
+        },
+        {
+          "name": "24_react_like_updates",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 18,
+          "bodyText": "州更新测试\n\n柜台更新为1台。\n\n当前计数:1积分柜\n\nIncrement Counter",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 4 live: 5 bound: 4 \"State Update Test\"",
+            "info:[ambient] batches: 1 tiers: 4",
+            "info:[ambient] batches accepted: 1 / 1 ",
+            "info:[ambient] scan: 4 live: 5 bound: 4 \"State Update Test\"",
+            "info:[ambient] batches: 1 tiers: 4",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "stage2": {
+            "bodyText": "州更新测试\n\n柜台更新为1台。\n\n当前计数:1积分柜\n\nIncrement Counter",
+            "cjk": 18,
+            "title": ""
+          },
+          "regraded": false
+        },
+        {
+          "name": "25_stale_response",
+          "pass": true,
+          "failures": [],
+          "notes": [],
+          "cjk": 13,
+          "bodyText": "静态反应测试\n\n之后的最后内容2 seconds.",
+          "error": null,
+          "console": [
+            "info:[ambient] scan: 2 live: 2 bound: 2 \"Stale Response Test\"",
+            "info:[ambient] batches: 1 tiers: 2",
+            "info:[ambient] batches accepted: 1 / 1 ",
+            "info:[ambient] scan: 2 live: 2 bound: 2 \"Stale Response Test\"",
+            "info:[ambient] batches: 1 tiers: 2",
+            "info:[ambient] batches accepted: 1 / 1 ",
+            "info:[ambient] scan: 2 live: 2 bound: 2 \"Stale Response Test\"",
+            "info:[ambient] batches: 1 tiers: 2",
+            "info:[ambient] batches accepted: 1 / 1 "
+          ],
+          "stage2": {
+            "bodyText": "静态反应测试\n\n之后的最后内容2 seconds.",
+            "cjk": 13,
+            "title": ""
+          },
+          "regraded": false
+        }
+      ]
+    }
+  },
+  "verdictFix": "shadow/iframe graded from stage2 dedicated probes (body.innerText cannot see them)"
+}

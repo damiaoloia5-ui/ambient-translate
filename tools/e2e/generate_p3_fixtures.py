@@ -159,9 +159,13 @@ FIXTURES["12_same_origin_iframe"] = f"""<!DOCTYPE html><html lang="en"><head><me
 <iframe src="about:blank" id="childFrame" width="600" height="200" style="border:1px solid #ccc;"></iframe>
 <script>
 const frame = document.getElementById('childFrame');
-frame.onload = () => {{
+// about:blank iframes finish loading at insertion, BEFORE this script
+// runs, so onload would never fire - write directly instead.
+const writeFrame = () => {{
     frame.contentDocument.body.innerHTML = '<h2>Iframe Content</h2><p>This text is inside the same-origin iframe.</p>';
 }};
+if (frame.contentDocument && frame.contentDocument.readyState === 'complete') writeFrame();
+else frame.onload = writeFrame;
 </script>
 </body></html>"""
 

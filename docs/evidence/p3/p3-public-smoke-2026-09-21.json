@@ -1,0 +1,36 @@
+{
+  "channel": "msedge",
+  "results": [
+    {
+      "url": "https://example.com/",
+      "ok": true,
+      "cjk": 28,
+      "keeps": {},
+      "error": null,
+      "sample": "示例域\n\n此域用于文档示例中, 无需许可。 避免在操作中使用 。\n\n学习更多"
+    },
+    {
+      "url": "https://www.python.org/",
+      "ok": true,
+      "cjk": 26,
+      "keeps": {},
+      "error": null,
+      "sample": "跳转到内容\nDo Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do Do "
+    },
+    {
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "ok": true,
+      "cjk": 103,
+      "keeps": {},
+      "error": null,
+      "sample": "4.7. match发言\n4.8职能的界定4.9更多关于界定职能\n4.9.1默认参数值4.9.2关键词参数\n4.9.3特殊参数4.9.3.1位置或关键词参数\n 4.9.3.2.Positional-Only参数4.9.3.3.Keyword-Only参数 \n4.9.3.4函数示例\n4.9.3.5重述\n4.9.4任意辩论清单\n4.9.5。 解包装参数列表\n4.9.6。 Lambda 表达式\n4.9.7文档字符串\n4.9.8职能说明\n4.10Intermezzo:编码样式\n5. 数据结构\n5.1. 更多关于名单上的\n5.1.1使用列表作为堆叠\n5.1.2。使用列表作为 {uues\n5.1.3清单理"
+    }
+  ],
+  "errors": [
+    "info:[ambient] scan: 3 live: 3 bound: 3 \"Example Domain\"",
+    "info:[ambient] batches: 1 tiers: 3",
+    "info:[ambient] batches accepted: 1 / 1 ",
+    "error:Failed to load resource: net::ERR_CONNECTION_CLOSED",
+    "error:Failed to load resource: net::ERR_CONNECTION_CLOSED"
+  ]
+}

@@ -99,7 +99,63 @@ impl AmbientCore {
     pub fn contract_version(&self) -> String {
         translation_core::contract::CONTRACT_SCHEMA_VERSION.to_string()
     }
+
+    // ------------------------------------------------------------------
+    // SentencePiece tokenizer (P8 mobile NMT): ID-level parity with the
+    // desktop pipeline is a hard requirement (docs/12); the SAME pure
+    // Rust spm implementation runs on both sides.
+    // ------------------------------------------------------------------
+
+    /// Load a SentencePiece model from bytes (source.spm / target.spm).
+    pub fn spm_load(&self, model_bytes: Vec<u8>) -> Result<u64, String> {
+        let model = spm::SentencePiece::load(&model_bytes).map_err(|e| e.to_string())?;
+        let id = NEXT_SPM.fetch_add(1, Ordering::SeqCst);
+        SPM_STORE.lock().unwrap().insert(id, model);
+        Ok(id)
+    }
+
+    /// Encode text to SentencePiece ids. `with_eos` appends </s>
+    /// (Marian source convention).
+    pub fn spm_encode(&self, handle: u64, text: String, with_eos: bool) -> Vec<u32> {
+        let store = SPM_STORE.lock().unwrap();
+        match store.get(&handle) {
+            Some(m) => m.encode(&text, with_eos),
+            None => Vec::new(),
+        }
+    }
+
+    /// Decode ids back to text.
+    pub fn spm_decode(&self, handle: u64, ids: Vec<u32>) -> String {
+        let store = SPM_STORE.lock().unwrap();
+        match store.get(&handle) {
+            Some(m) => m.decode(&ids).unwrap_or_default(),
+            None => String::new(),
+        }
+    }
+
+    /// Vocab size + special ids for tokenizer parity probes.
+    pub fn spm_info(&self, handle: u64) -> String {
+        let store = SPM_STORE.lock().unwrap();
+        match store.get(&handle) {
+            Some(m) => serde_json::json!({
+                "vocabSize": m.vocab_size(),
+                "unkId": m.unk_id(),
+                "eosId": m.eos_id(),
+            })
+            .to_string(),
+            None => r#"{"error":"bad handle"}"#.to_string(),
+        }
+    }
+
+    /// Release a loaded tokenizer.
+    pub fn spm_free(&self, handle: u64) {
+        SPM_STORE.lock().unwrap().remove(&handle);
+    }
 }
+
+static NEXT_SPM: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+static SPM_STORE: std::sync::Mutex<std::collections::HashMap<u64, spm::SentencePiece>> =
+    std::sync::Mutex::new(std::collections::HashMap::new());
 
 fn envelope_ok(payload: &serde_json::Value) -> String {
     let mut obj = serde_json::Map::new();

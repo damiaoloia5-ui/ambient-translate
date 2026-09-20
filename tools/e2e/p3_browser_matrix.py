@@ -86,23 +86,30 @@ def verdict(fx: dict, obs: dict) -> tuple[bool, list[str], list[str]]:
     stage = obs.get("stage2") or obs.get("stage1") or {}
     text = stage.get("bodyText", "")
     cjk = stage.get("cjk", 0)
+    if fx["name"] == "13_open_shadow_dom":
+        # body.innerText excludes shadow content: grade from the
+        # dedicated shadow-root probe (stage2).
+        s2 = obs.get("stage2") or {}
+        shadow_cjk = s2.get("shadowCjk", 0)
+        if shadow_cjk >= fx["cjkMin"]:
+            notes.append(f"shadow DOM translated (probe cjk={shadow_cjk})")
+            cjk = max(cjk, shadow_cjk)
+        else:
+            fails.append(f"shadowCjk={shadow_cjk} < {fx['cjkMin']}")
+    if fx["name"] == "12_same_origin_iframe":
+        # Same for same-origin iframe content (stage2 iframe probe).
+        s2 = obs.get("stage2") or {}
+        iframe_cjk = s2.get("iframeCjk", 0)
+        if iframe_cjk >= fx["cjkMin"]:
+            notes.append(f"iframe content translated (probe cjk={iframe_cjk})")
+            cjk = max(cjk, iframe_cjk)
+        else:
+            fails.append(f"iframeCjk={iframe_cjk} < {fx['cjkMin']}")
     if cjk < fx["cjkMin"]:
         fails.append(f"cjk={cjk} < {fx['cjkMin']}")
     for k in fx["keep"]:
         if k not in text:
             fails.append(f"keep missing: {k!r}")
-    if fx["name"] == "13_open_shadow_dom":
-        s2 = obs.get("stage2") or {}
-        if s2.get("shadowCjk", 0) > 0:
-            notes.append("shadow DOM translated (beyond current gate)")
-        else:
-            notes.append("shadow DOM not translated (known remaining P3 item)")
-    if fx["name"] == "12_same_origin_iframe":
-        s2 = obs.get("stage2") or {}
-        if s2.get("iframeCjk", 0) > 0:
-            notes.append("iframe content translated (beyond current gate)")
-        else:
-            notes.append("iframe content not translated (known remaining P3 item)")
     if fx.get("sensitive"):
         notes.append("password inputs present; scanner must never touch input values")
     return (not fails), fails, notes

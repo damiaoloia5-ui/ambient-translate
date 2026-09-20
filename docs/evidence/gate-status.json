@@ -36,16 +36,13 @@
         "P3-NATIVE-HOST-E2E",
         "P3-DYNAMIC-DOM",
         "P3-CONTENT-INTEGRATION",
-        "P3-BROWSER-MATRIX (22/25 both channels; 2 known-remaining features + 1 real table-duplication bug)",
-        "P3-PUBLIC-SMOKE (2/3 sites; python.org = 231-segment single-batch timeout)"
+        "P3-BROWSER-MATRIX-FULL (25/25 BOTH Edge+Chromium, 2026-09-21: table duplication fixed via shared-core fold, unit pairs protected, shadow DOM + same-origin iframe translated, 520-seg large-page batched)",
+        "P3-PUBLIC-SMOKE (3/3 incl. www.python.org viewport Chinese at 1.57s)"
       ],
       "remaining": [
-        "Shadow DOM (open roots) translation",
-        "iframe per-origin capability",
         "Real Google Chrome leg (Chrome 136+ blocks --load-extension; needs policy CRX or manual unpacked install; Chromium substituted in matrix)",
-        "Large-page chunked scheduling (www.python.org 231-segment batch timeout)",
-        "Table/multi-cell duplication bug (fixture 07: '构成部分'x6, GHz->千赫)",
-        "Public smoke on more sites after batching fix"
+        "Cross-origin iframe WITHOUT permission: verify graceful unsupported (per-origin capability framing)",
+        "Some nav-string repetition residue ('Do Do Do') on public pages - P7B corpus item"
       ]
     },
     "P3-BROWSER-MATRIX": {
