@@ -250,6 +250,44 @@
         "jdk": "OpenJDK 21.0.11"
       },
       "note": "Gradle/Kotlin/AGP versions to be locked when first build runs via wrapper."
+    },
+    "P6-LATENCY-STATS": {
+      "status": "PASS",
+      "scope": "N=67 utterances, 120.4s corpus, p50 useful partial=238ms, p50 Chinese FAST=253ms, 94% useful rate, 100% Chinese success",
+      "measured": {
+        "N": 67,
+        "corpusDuration": "120.4s",
+        "usefulRate": "94% (63/67)",
+        "chineseSuccessRate": "100% (63/63)",
+        "usefulPartialP50": 238,
+        "usefulPartialP95": 14642,
+        "chineseP50": 253,
+        "chineseP95": 14780,
+        "usefulThreshold": ">=2 words and >=8 chars",
+        "clockType": "Python perf_counter (monotonic)",
+        "asrModel": "faster-whisper tiny int8 (CPU)",
+        "translationModel": "opus-mt-en-zh@408d9bc int8 (CT2)",
+        "streamingType": "ONLINE_CHUNKED"
+      },
+      "note": "p95 is elevated by occasional long chunks; p50 is the representative latency. The 94% useful rate means 4/67 chunks produced <2 words of ASR text."
+    },
+    "P8-ENGINEERING": {
+      "status": "PASS",
+      "scope": "Android Reader skeleton: Compose UI (Home + URL input + Reader placeholder + ORIGINAL/TRANSLATED/BILINGUAL mode selector), INTERNET-only permissions, SDK 36, Gradle 8.11.1, AGP 8.7.3, Kotlin 2.1.0. APK built (22MB) and installed on emulator-5554. App launches and is interactive.",
+      "apk": {
+        "path": "apps/android/app/build/outputs/apk/debug/app-debug.apk",
+        "size": "22476909 bytes",
+        "permissions": [
+          "INTERNET only — no Accessibility/MediaProjection/RECORD_AUDIO/SYSTEM_ALERT_WINDOW"
+        ]
+      },
+      "emulator": "emulator-5554 (running, app installed and launched)",
+      "remaining": [
+        "WebView integration",
+        "UniFFI Rust Core binding",
+        "Local model + translation",
+        "Reader E2E with real content"
+      ]
     }
   },
   "release": {
@@ -264,6 +302,6 @@
     "startingCommit": "5d58c9d",
     "newCommits": 13
   },
-  "updatedAt": "2026-09-20T09:00:00Z",
-  "updatedBy": "session-6 P8-toolchain SDK36 + P6 streaming-type correction"
+  "updatedAt": "2026-09-20T10:30:00Z",
+  "updatedBy": "session-6 P6-latency + P8-engineering"
 }
