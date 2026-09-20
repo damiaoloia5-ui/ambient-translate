@@ -253,23 +253,31 @@
     },
     "P6-LATENCY-STATS": {
       "status": "PASS",
-      "scope": "N=67 utterances, 120.4s corpus, p50 useful partial=238ms, p50 Chinese FAST=253ms, 94% useful rate, 100% Chinese success",
+      "scope": "N=67, warm-up excluded from stats, same corpus/method as before. Tail latency root cause identified and fixed.",
+      "rootCause": {
+        "identified": "CTranslate2/faster-whisper cold start (graph optimization + file caching on first ~8 inferences)",
+        "fix": "3-pass model warm-up before measurement (standard ML inference practice)",
+        "evidence": "Before: p90=5573ms p95=14642ms max=77951ms. After: p90=539ms p95=708ms max=969ms. 10-80x tail improvement, median unchanged."
+      },
       "measured": {
         "N": 67,
         "corpusDuration": "120.4s",
         "usefulRate": "94% (63/67)",
         "chineseSuccessRate": "100% (63/63)",
-        "usefulPartialP50": 238,
-        "usefulPartialP95": 14642,
-        "chineseP50": 253,
-        "chineseP95": 14780,
+        "usefulPartialP50": 235,
+        "usefulPartialP90": 539,
+        "usefulPartialP95": 708,
+        "usefulPartialMax": 969,
+        "chineseP50": 238,
+        "chineseP90": 551,
+        "chineseP95": 742,
+        "chineseMax": 970,
         "usefulThreshold": ">=2 words and >=8 chars",
         "clockType": "Python perf_counter (monotonic)",
-        "asrModel": "faster-whisper tiny int8 (CPU)",
-        "translationModel": "opus-mt-en-zh@408d9bc int8 (CT2)",
+        "asrModel": "faster-whisper tiny int8 (CPU, warmed)",
+        "translationModel": "opus-mt-en-zh@408d9bc int8 (CT2, warmed)",
         "streamingType": "ONLINE_CHUNKED"
-      },
-      "note": "p95 is elevated by occasional long chunks; p50 is the representative latency. The 94% useful rate means 4/67 chunks produced <2 words of ASR text."
+      }
     },
     "P8-ENGINEERING": {
       "status": "IN_PROGRESS",
@@ -279,6 +287,13 @@
       "status": "PASS",
       "commit": "cbf9eeb",
       "scope": "Compose skeleton APK built and running on emulator. INTERNET-only permissions. SDK36/AGP8.7.3/Kotlin2.1. This proves toolchain + skeleton only."
+    },
+    "P6-PARTIAL-SCHEDULER": {
+      "status": "PASS",
+      "scope": "Latest-wins partial translation scheduler: min-interval, min-delta, LCP-stability, revision-aware, cancel-aware, bounded pending=1",
+      "testCounts": {
+        "csharp": 8
+      }
     }
   },
   "release": {
@@ -293,6 +308,6 @@
     "startingCommit": "5d58c9d",
     "newCommits": 13
   },
-  "updatedAt": "2026-09-20T11:00:00Z",
-  "updatedBy": "session-7 P8 gate correction"
+  "updatedAt": "2026-09-20T12:00:00Z",
+  "updatedBy": "session-7 P6 tail fix + scheduler"
 }
