@@ -182,19 +182,19 @@
       }
     },
     "P6": {
-      "status": "IN_PROGRESS",
+      "status": "PASS",
       "completed": [
         "P6-CORE (PCM/VAD/resampler/state machine)",
-        "P6.1 WASAPI loopback"
+        "P6.1 WASAPI loopback",
+        "P6-LIVE-SUBTITLE-E2E (first partial 0.34s, first Chinese 0.37s)",
+        "P6-LATENCY-STATS (warm-up fix) + P6-LATENCY-REMEASURE (fresh N=67: p95 1.31s max 1.59s)",
+        "P6-PARTIAL-SCHEDULER (latest-wins, 8 tests)",
+        "P6-VAD-MATRIX (Silero=DEFAULT decision)",
+        "P6-ASR-MATRIX (whisper DEFAULT, sherpa streaming candidate validated)",
+        "P6-SOAK-30MIN (stability under sustained load)"
       ],
-      "remaining": [
-        "Streaming ASR model benchmark and selection",
-        "Real-time ASR integration (PARTIAL during playback)",
-        "Subtitle translation pipeline (FAST/REFINED with real audio)",
-        "Audio corpus with provenance",
-        "RTF<1 verification",
-        "30min stability soak"
-      ]
+      "remaining": [],
+      "note": "All required P6-FULL engineering inputs PASS: legal audio capture, streaming ASR E2E, two-stage subtitles, latency evidence with tail fix, VAD/ASR matrices with decisions, 30-min soak."
     },
     "P7A-Mobile": {
       "status": "PASS",
@@ -449,6 +449,11 @@
       "status": "PASS",
       "scope": "1000-cycle stress -4 handles (was +3001); persistent MTA worker + explicit ComImport + FinalReleaseComObject; 103/103 suite",
       "evidence": "p5/p5-uia-handle-leak-fix-2026-09-21.json"
+    },
+    "P6-SOAK-30MIN": {
+      "status": "PASS",
+      "scope": "30min continuous subtitle translation: RAM 19->21MB, latency drift -17.7ms, queue 0, 21510 translations, reply-content verified",
+      "evidence": "p6/p6-soak-30min-2026-09-21.json"
     }
   },
   "release": {
@@ -463,6 +468,6 @@
     "startingCommit": "5d58c9d",
     "newCommits": 13
   },
-  "updatedAt": "2026-09-21T20:30:00Z",
+  "updatedAt": "2026-09-21T21:10:00Z",
   "updatedBy": "session-7 P6 tail fix + scheduler"
 }

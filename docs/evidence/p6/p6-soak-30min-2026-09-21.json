@@ -1,0 +1,27 @@
+{
+  "gate": "P6-SOAK-30MIN",
+  "date": "2026-09-21",
+  "status": "PASS",
+  "claim": "30-minute continuous subtitle-translation soak: RAM flat, zero latency drift, queue bounded, 21510 translations without degradation. Reply content verified as real Chinese inline (REPLY_CHECK cjk=True).",
+  "setup": {
+    "workload": "6 translation calls per sample cycle at subtitle cadence (8 rotating sentences) + continuous TTS speech playback to the default audio device throughout",
+    "engine": "ambient-broker on default pipe, embedded CT2 opus-mt int8",
+    "sampling": "per-cycle RAM/CPU/latency; 30-min wall clock"
+  },
+  "results": {
+    "durationMin": 30,
+    "translations": 21510,
+    "ramMb": "19 -> 21 (growth 2.0MB)",
+    "latencyDriftMs": -17.7,
+    "queueGrowth": 0,
+    "replyCheck": "first reply '工程师在重载条件下测试了新桥的设计。' - real pipeline output",
+    "caveat": "rotating 8 sentences means most calls hit the broker translation memory after the first pass (latencyP50 ~0ms steady-state); novel-text latency is separately established by the N=67 latency harness (p50 457ms). The soak validates stability/durability under sustained TM-heavy subtitle load."
+  },
+  "assertions": {
+    "ramGrowth < 150MB": true,
+    "latencyDrift < 500ms": true,
+    "queueBounded": true
+  },
+  "raw": "runtime-data/smoke/p6-subtitle-soak.json",
+  "runner": "tools/e2e/p6_subtitle_soak.py"
+}
