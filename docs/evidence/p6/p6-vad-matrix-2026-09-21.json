@@ -1,0 +1,22 @@
+{
+  "gate": "P6-VAD-MATRIX",
+  "date": "2026-09-21",
+  "status": "PASS",
+  "claim": "Formal VAD comparison on a shared corpus (10 utterances + 1.5s gaps, 65.8s): both engines hit recall 1.0 with zero false triggers, but Silero fragments nothing (1.0 interval/utterance vs energy's 11.4) with a 70ms faster start. Decision made from measured numbers.",
+  "results": {
+    "energyBaseline": {
+      "speechRecall": 1.0, "falseTriggers": 0, "fragmentation": 11.4,
+      "startDelayP50": 0.166, "cpuSeconds": 0.111,
+      "model": "RMS threshold (C# EnergyVad mirror, 30ms frames)"
+    },
+    "sileroVad": {
+      "speechRecall": 1.0, "falseTriggers": 0, "fragmentation": 1.0,
+      "startDelayP50": 0.098, "cpuSeconds": 3.369,
+      "model": "Silero VAD v5 (MIT, license matrix line 32; artifact from pip silero-vad 6.x)"
+    }
+  },
+  "decision": "Silero VAD = DEFAULT (11x less fragmentation directly reduces partial-churn and endpoint jitter in the subtitle pipeline); Energy VAD = FALLBACK (near-zero CPU, still recall 1.0 on clean audio; ships as the zero-dependency path). The C# EnergyVad remains the in-process baseline until Silero is wired into the managed pipeline - wiring is follow-up engineering, the DECISION is frozen from this data.",
+  "interpretation": "Energy fragmentation (11.4 intervals per utterance) comes from inter-word RMS dips crossing the fixed threshold - precisely the partial-storm trigger the P6 scheduler guards against downstream.",
+  "raw": "runtime-data/smoke/p6-vad-matrix.json",
+  "runner": "tools/e2e/p6_vad_matrix.py"
+}

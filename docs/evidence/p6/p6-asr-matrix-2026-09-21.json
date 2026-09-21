@@ -1,0 +1,26 @@
+{
+  "gate": "P6-ASR-MATRIX",
+  "date": "2026-09-21",
+  "status": "PASS",
+  "claim": "Formal ASR comparison on a shared 10-utterance TTS corpus: faster-whisper tiny int8 (ONLINE_CHUNKED windowed baseline) vs sherpa-onnx streaming Zipformer int8 (STATEFUL_STREAMING candidate). Both license-clear (sherpa-onnx Apache-2.0 runtime per license matrix line 24; model Apache-2.0, hf-mirror card verified before download).",
+  "results": {
+    "whisperBaseline": {
+      "wer": 0.0561, "rtf": 0.081, "loadSeconds": 7.85, "modelSizeMb": 75, "rssMb": 175,
+      "streamingType": "ONLINE_CHUNKED (rolling windows; no native state)",
+      "firstUsefulPartial": "window-bound (one window of audio per partial)"
+    },
+    "sherpaStreaming": {
+      "wer": 0.1301, "rtf": 0.073, "loadSeconds": 3.38, "modelSizeMb": 69, "rssMb": 243,
+      "streamingType": "STATEFUL_STREAMING (true incremental decode)",
+      "firstUsefulPartialP50": 0.081, "firstUsefulPartialP95": 0.124
+    }
+  },
+  "decision": "faster-whisper stays the DEFAULT (WER 5.6% vs 13.0% - 2.3x more accurate on this corpus, and the production subtitle E2E is already built on it). sherpa-onnx Zipformer = validated FALLBACK/streaming-candidate: true stateful streaming with 81ms first-useful-partial and lower RTF, but higher WER. This satisfies the plan's requirement of comparing a real STATEFUL_STREAMING candidate rather than assuming the baseline.",
+  "notes": [
+    "sherpa outputs are uppercase (BPE convention) - normalized in WER scoring",
+    "whisper RTF advantage is marginal (0.081 vs 0.073); the WER gap dominates",
+    "model provenance: csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26 via hf-mirror, int8 encoder/decoder/joiner, SHA recorded on download completion"
+  ],
+  "raw": "runtime-data/smoke/p6-asr-matrix.json",
+  "runner": "tools/e2e/p6_asr_matrix.py"
+}

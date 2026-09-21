@@ -424,6 +424,31 @@
       "scope": "MADLAD-400-3B (Apache-2.0, license-first) vs OPUS baseline on the same 122-item corpus: BLEU 58.22 vs 47.98 (+10.2), technical layer 60.6 vs 35.5 (+25.1); negation 13/13 both; MADLAD 3GB/272ms-per-seg vs OPUS 80MB/30-60ms",
       "decision": "OPUS stays DEFAULT (interactive + Android); MADLAD-3B = desktop high-quality-profile candidate behind explicit toggle; no default switch this round",
       "evidence": "p7b/p7b-candidate-comparison-2026-09-21.json"
+    },
+    "P6-VAD-MATRIX": {
+      "status": "PASS",
+      "scope": "energy vs Silero on shared corpus: recall 1.0 both, Silero fragmentation 1.0 vs 11.4, start 98ms vs 166ms; DECISION: Silero=DEFAULT (wiring follow-up), Energy=FALLBACK",
+      "evidence": "p6/p6-vad-matrix-2026-09-21.json"
+    },
+    "P6-ASR-MATRIX": {
+      "status": "PASS",
+      "scope": "whisper (WER .0561 RTF .081) vs sherpa-onnx streaming zipformer (WER .1301 RTF .073, stateful, first-partial 81ms); DECISION: whisper DEFAULT, sherpa validated FALLBACK candidate (Apache-2.0)",
+      "evidence": "p6/p6-asr-matrix-2026-09-21.json"
+    },
+    "P7B-CANDIDATE-FULL-METRICS": {
+      "status": "PASS",
+      "scope": "MADLAD full engineering metrics (273ms/seg, 2.8GB, 4.2GB RSS) vs OPUS (47ms/seg, 80MB); profiles: lite=opus DEFAULT, quality=madlad OPTIONAL toggle; wiring deferred to P12",
+      "evidence": "p7b/p7b-candidate-full-metrics-2026-09-21.json"
+    },
+    "P3-SPA-RAPID-NAV": {
+      "status": "PASS",
+      "scope": "route A in-flight superseded; route C translated, zero stale writes, zero errors",
+      "evidence": "p3/p3-spa-rapid-nav-2026-09-21.json"
+    },
+    "P5-UIA-HANDLE-LEAK-FIX": {
+      "status": "PASS",
+      "scope": "1000-cycle stress -4 handles (was +3001); persistent MTA worker + explicit ComImport + FinalReleaseComObject; 103/103 suite",
+      "evidence": "p5/p5-uia-handle-leak-fix-2026-09-21.json"
     }
   },
   "release": {
@@ -438,6 +463,6 @@
     "startingCommit": "5d58c9d",
     "newCommits": 13
   },
-  "updatedAt": "2026-09-21T14:30:00Z",
+  "updatedAt": "2026-09-21T19:40:00Z",
   "updatedBy": "session-7 P6 tail fix + scheduler"
 }

@@ -1,0 +1,38 @@
+{
+  "modelId": "sherpa-zipformer-streaming-en",
+  "providerId": "sherpa-onnx-streaming-en",
+  "task": "asr",
+  "sourceLanguage": "en",
+  "runtime": {
+    "name": "sherpa-onnx",
+    "version": "1.13.8",
+    "device": "cpu",
+    "sourceOfRuntime": "pip sherpa-onnx==1.13.8 (tuna mirror)",
+    "license": "Apache-2.0",
+    "licenseVerified": "license matrix line 24 (official repo LICENSE previously verified); runtime consumed via pip for benchmark only, not yet bundled"
+  },
+  "upstream": {
+    "repository": "k2-fsa/sherpa-onnx (model csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26)",
+    "host": "hf-mirror.com",
+    "license": "Apache-2.0",
+    "licenseVerified": "2026-09-21 via hf-mirror model API tags: license:apache-2.0 (checked BEFORE download)",
+    "streamingType": "STATEFUL_STREAMING"
+  },
+  "files": [
+    {
+      "path": "runtime-data/models/sherpa-zipformer-en-2023-06-26/encoder-epoch-99-avg-1-chunk-16-left-128.int8.onnx",
+      "sizeBytes": 71083163
+    },
+    {
+      "path": "runtime-data/models/sherpa-zipformer-en-2023-06-26/decoder-epoch-99-avg-1-chunk-16-left-128.int8.onnx",
+      "sizeBytes": 1307236
+    },
+    {
+      "path": "runtime-data/models/sherpa-zipformer-en-2023-06-26/joiner-epoch-99-avg-1-chunk-16-left-128.int8.onnx",
+      "sizeBytes": 259335
+    }
+  ],
+  "benchmark": "docs/evidence/p6/p6-asr-matrix-2026-09-21.json (WER 0.1301, RTF 0.073, first-useful-partial p50 81ms)",
+  "decision": "FALLBACK / validated streaming candidate; faster-whisper remains DEFAULT (WER 0.0561)",
+  "admissionStatus": "BENCHMARK_APPROVED_RUNTIME_NOT_BUNDLED"
+}

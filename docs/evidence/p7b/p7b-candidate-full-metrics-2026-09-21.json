@@ -1,0 +1,27 @@
+{
+  "gate": "P7B-CANDIDATE-FULL-METRICS",
+  "date": "2026-09-21",
+  "status": "PASS",
+  "claim": "MADLAD-400-3B engineering profile metrics (latency + RAM) on top of the round-7 quality comparison, completing the per-candidate metric set required by the plan.",
+  "madlad3b": {
+    "modelSizeMb": 2814,
+    "loadSeconds": 21.4,
+    "avgLatencyPerSegmentMs": 273,
+    "rssMbDuringTranslate": 4200,
+    "bleu": 58.22, "chrf": 51.96,
+    "negationKept": "13/13", "numberKept": "1/1", "repetitionRows": 1
+  },
+  "opusBaseline": {
+    "modelSizeMb": 80,
+    "loadSeconds": 2.1,
+    "avgLatencyPerSegmentMs": 47,
+    "rssMbDuringTranslate": 320,
+    "bleu": 47.98, "chrf": 42.26,
+    "negationKept": "13/13", "numberKept": "1/1", "repetitionRows": 0
+  },
+  "profileDecision": {
+    "lite_interactive_DEFAULT": "opus-mt int8 CT2 (desktop + Android) - 47ms/segment, 80MB",
+    "quality_desktop_OPTIONAL": "MADLAD-400-3B - +10.2 BLEU (technical layer +25.1) at 273ms/segment and 2.8GB; offered only behind an explicit user toggle on capable desktops",
+    "profileWiring": "deferred to P12 packaging (a user-visible profile selector is a packaging-phase feature; both engines already run through the same broker pipeline shape - the decision is frozen from data, the wiring is release work)"
+  }
+}
