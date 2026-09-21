@@ -37,13 +37,18 @@
         "P3-DYNAMIC-DOM",
         "P3-CONTENT-INTEGRATION",
         "P3-BROWSER-MATRIX-FULL (25/25 BOTH Edge+Chromium, 2026-09-21: table duplication fixed via shared-core fold, unit pairs protected, shadow DOM + same-origin iframe translated, 520-seg large-page batched)",
-        "P3-PUBLIC-SMOKE (3/3 incl. www.python.org viewport Chinese at 1.57s)"
+        "P3-PUBLIC-SMOKE (3/3 incl. www.python.org viewport Chinese at 1.57s)",
+        "P3-CROSS-ORIGIN-NAV (cross-origin-no-permission graceful unsupported; post-nav fresh content translated; Chrome leg BLOCKED_EXTERNAL)"
       ],
       "remaining": [
-        "Real Google Chrome leg (Chrome 136+ blocks --load-extension; needs policy CRX or manual unpacked install; Chromium substituted in matrix)",
-        "Cross-origin iframe WITHOUT permission: verify graceful unsupported (per-origin capability framing)",
+        "Real Google Chrome automated leg: BLOCKED_EXTERNAL (v136+ removed --load-extension; manual developer-mode install path documented in evidence)",
         "Some nav-string repetition residue ('Do Do Do') on public pages - P7B corpus item"
       ]
+    },
+    "P3-CROSS-ORIGIN-NAV": {
+      "status": "PASS",
+      "scope": "cross-origin-no-permission graceful unsupported (contentDocument null, page unbroken, zero errors); post-navigation fresh content translated (cjk 11)",
+      "evidence": "p3/p3-cross-origin-and-navigation-2026-09-21.json"
     },
     "P3-BROWSER-MATRIX": {
       "status": "PASS_WITH_DOCUMENTED_EXCEPTIONS",

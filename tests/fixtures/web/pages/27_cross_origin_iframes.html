@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<style>body{font:14px system-ui;max-width:900px;margin:20px auto;}iframe{border:1px solid #999;margin:8px 0;}</style>
+</head><body>
+<h1>Cross Origin Iframe Matrix</h1>
+<p>This parent page text should be translated.</p>
+<h2>Same origin (localhost)</h2>
+<iframe src="http://localhost:8124/01_plain_article.html" width="700" height="120"></iframe>
+<h2>Cross origin WITHOUT permission (example.com)</h2>
+<iframe src="https://example.com/" width="700" height="120" id="crossDenied"></iframe>
+<p id="status">Status line after frames.</p>
+</body></html>

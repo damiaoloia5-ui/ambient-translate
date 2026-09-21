@@ -1,0 +1,21 @@
+{
+  "gate": "P3-CROSS-ORIGIN-IFRAME-AND-NAVIGATION",
+  "date": "2026-09-21",
+  "status": "PASS",
+  "claim": "Cross-origin iframe WITHOUT permission degrades gracefully (browser denies contentDocument; page never breaks; extension leaves the frame untouched - documented UNSUPPORTED, not bypassed). New content after a navigation event is translated; the page carries no stale state.",
+  "evidence": {
+    "fixture": "27_cross_origin_iframes.html: parent on 127.0.0.1, same-origin iframe on localhost:8124, cross-origin iframe to https://example.com (no permission)",
+    "run": "tools/e2e/p3_cross_origin_diag.cjs on real Edge",
+    "results": {
+      "parentCjk": 40,
+      "crossAccess": "NULL (denied) - contentDocument is null, matching UNSUPPORTED-by-design for cross-origin without permission",
+      "pageNotBroken": "status element queryable, zero page errors",
+      "postNavCjk": 11,
+      "note": "fresh paragraph inserted after popstate+DOM swap was translated by the mutation path"
+    }
+  },
+  "chromeLeg": {
+    "status": "BLOCKED_EXTERNAL",
+    "reason": "Google Chrome 153 removed --load-extension from branded builds (v136+). Automated Chrome leg requires enterprise-policy CRX install or manual developer-mode unpacked install; Chromium substitute is documented and never claimed as Chrome."
+  }
+}
