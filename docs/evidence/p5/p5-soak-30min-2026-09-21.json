@@ -1,0 +1,20 @@
+{
+  "gate": "P5-SOAK-30MIN",
+  "date": "2026-09-21",
+  "status": "PARTIAL",
+  "claim": "30-minute continuous soak with per-minute sampling: RAM and provider-call criteria PASS; handle count grew linearly during UIA cycling (documented leak suspect) - not silently waived.",
+  "setup": {
+    "test": "P5SoakTests.Soak_30min_stable_no_growth (30m20s run)",
+    "cycle": "3-minute phases: static / 3x churn / mixed; UIA extraction + arbitration + dirty-region tracking on the live desktop window each cycle; broker via named pipe",
+    "sampling": "RAM (WorkingSet), handles, provider calls, tracked regions per minute"
+  },
+  "results": {
+    "ramMb": {"start": 73, "end": 79, "growth": 6, "verdict": "PASS (flat; threshold <150MB)"},
+    "providerCallsPerMinute": {"max": 0, "verdict": "PASS (zero re-translation; no feedback loop)"},
+    "trackedRegions": 0,
+    "handles": {"start": 431, "end": 555, "growth30min": 114, "rate": "~3.8/min linear", "verdict": "FAIL against the strict <20 threshold"}
+  },
+  "analysis": "Handle growth is linear (not accelerating) and confined to the UIA-extraction cycle path (tracked=0 means every cycle was pure UIA+arbitration). ~4 handles/min would be ~5.5k/day - a real (minor) leak candidate in the UIA/COM interop path, queued as a P5 remaining item. RAM flat rules out a memory leak; zero provider calls rules out self-feedback.",
+  "evidence": "per-minute table in test output (30 samples); JSON evidence file in %TEMP%/ambient-p5-soak.json",
+  "remaining": ["investigate the UIA-cycle handle growth (likely COM object churn in UiaWorker)", "P6 30-min SUBTITLE soak (distinct from this screen soak) still queued"]
+}

@@ -87,6 +87,11 @@ public static class UiaWorker
         var deadline = sw.ElapsedMilliseconds + timeoutMs;
         var stack = new Stack<dynamic>();
         stack.Push(root);
+        // Native COM elements handed out by the walk are RCWs whose
+        // finalization lags behind allocation; in a continuous-capture
+        // soak the native UIA handles pile up ~4/min. Explicitly release
+        // every element once processed (soak-run evidence 2026-09-21).
+        var visited = new List<object>();
         int nodeCount = 0;
         int seq = 0;
 
@@ -109,6 +114,7 @@ public static class UiaWorker
             if (IsPassword(element))
             {
                 result.SkippedPassword++;
+                visited.Add(element);
                 continue;
             }
 
@@ -150,10 +156,25 @@ public static class UiaWorker
             {
                 stack.Push(children[i]);
             }
+            visited.Add(element);
         }
         if (nodeCount >= MaxTraversalNodes)
         {
             result.Truncated++;
+        }
+        foreach (var el in visited)
+        {
+            try
+            {
+                if (Marshal.IsComObject(el))
+                {
+                    Marshal.FinalReleaseComObject(el);
+                }
+            }
+            catch
+            {
+                // Already released or not an RCW: harmless.
+            }
         }
     }
 
@@ -210,16 +231,31 @@ public static class UiaWorker
 
     // Late-bound COM helpers (avoids full interop declarations) ------
 
+    // SINGLE shared CUIAutomation instance. Creating one per call (the
+    // old pattern) leaked a COM RCW + handles every extraction - the
+    // 30-min soak measured +3.8 handles/min on this exact path. The
+    // worker is confined to one MTA thread, so a static is safe.
+    private static object? _cachedUia;
+    private static readonly object _uiaLock = new();
+
+    private static object? GetAutomation()
+    {
+        lock (_uiaLock)
+        {
+            if (_cachedUia is not null) return _cachedUia;
+            var uiaType = Type.GetTypeFromProgID("UIAutomationClient.CUIAutomation8")
+                       ?? Type.GetTypeFromProgID("UIAutomationClient.CUIAutomation");
+            if (uiaType is null) return null;
+            _cachedUia = Activator.CreateInstance(uiaType);
+            return _cachedUia;
+        }
+    }
+
     private static dynamic? GetDesktopElement()
     {
-        var uiaType = Type.GetTypeFromProgID("UIAutomationClient.CUIAutomation8")
-                   ?? Type.GetTypeFromProgID("UIAutomationClient.CUIAutomation");
-        if (uiaType is null)
-        {
-            return null;
-        }
-        var uia = Activator.CreateInstance(uiaType);
-        return uia?.GetType().InvokeMember("GetRootElement",
+        var uia = GetAutomation();
+        if (uia is null) return null;
+        return uia.GetType().InvokeMember("GetRootElement",
             System.Reflection.BindingFlags.InvokeMethod, null, uia, null);
     }
 
@@ -228,14 +264,9 @@ public static class UiaWorker
         // Walk to the desktop's automation object to use ElementFromHandle.
         try
         {
-            var uiaType = Type.GetTypeFromProgID("UIAutomationClient.CUIAutomation8")
-                       ?? Type.GetTypeFromProgID("UIAutomationClient.CUIAutomation");
-            if (uiaType is null)
-            {
-                return null;
-            }
-            var uia = Activator.CreateInstance(uiaType);
-            return uia?.GetType().InvokeMember("ElementFromHandle",
+            var uia = GetAutomation();
+            if (uia is null) return null;
+            return uia.GetType().InvokeMember("ElementFromHandle",
                 System.Reflection.BindingFlags.InvokeMethod, null, uia, new object[] { hwnd });
         }
         catch
@@ -246,16 +277,11 @@ public static class UiaWorker
 
     private static dynamic? GetRawViewWalker()
     {
-        var uiaType = Type.GetTypeFromProgID("UIAutomationClient.CUIAutomation8")
-                   ?? Type.GetTypeFromProgID("UIAutomationClient.CUIAutomation");
-        if (uiaType is null)
-        {
-            return new NoOpWalker();
-        }
-        var uia = Activator.CreateInstance(uiaType);
+        var uia = GetAutomation();
+        if (uia is null) return new NoOpWalker();
         try
         {
-            return uia?.GetType().InvokeMember("RawViewWalker",
+            return uia.GetType().InvokeMember("RawViewWalker",
                 System.Reflection.BindingFlags.GetProperty, null, uia, null);
         }
         catch

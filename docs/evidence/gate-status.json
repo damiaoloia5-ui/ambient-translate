@@ -77,7 +77,16 @@
       "evidence": "p7b/p7b-quality-bench-2026-09-20.json"
     },
     "P7B": {
-      "status": "NOT_RUN"
+      "status": "NOT_RUN",
+      "completed": [
+        "P7B-QUALITY-BENCH",
+        "P7B-CORPUS-EXPANSION (146 segments)",
+        "P7B-CANDIDATE-COMPARISON (MADLAD vs OPUS)"
+      ],
+      "remaining": [
+        "P7D human blind review (BLOCKED_EXTERNAL, separate gate)",
+        "high-quality-profile wiring (release phase)"
+      ]
     },
     "P4-AUTOMATED": {
       "status": "PASS",
@@ -390,6 +399,32 @@
       "status": "PASS",
       "scope": "svc wifi+data disabled, ping unreachable, inline page, 14/14 translated + mode switches offline",
       "evidence": "p8/p8-engineering-full-2026-09-21.json + p8-offline-translated.png"
+    },
+    "P5-TRACKING-MATRIX": {
+      "status": "PASS",
+      "scope": "move/resize same text => 0 provider calls (geometry updated in place); text change => re-translate; minimize/restore => 0; engine dedup on live desktop (4/4 tests)",
+      "evidence": "apps/windows.tests/TrackingMatrixTests.cs"
+    },
+    "P5-SOAK-30MIN": {
+      "status": "IN_PROGRESS",
+      "scope": "run 1: RAM flat 73->79MB, providers 0/min PASS; handles +114/30min FAIL -> root cause found (UiaWorker created a new CUIAutomation COM instance per call, never released); fix committed; verification soak rerun in flight",
+      "evidence": "p5/p5-soak-30min-2026-09-21.json"
+    },
+    "P6-LATENCY-REMEASURE": {
+      "status": "PASS",
+      "scope": "fresh N=67 through current engine: Chinese p50=457.5 p90=1234 p95=1308 max=1593ms (measured WHILE P5 soak ran; unloaded prior run max 969ms); catastrophic tail (p95 ~15s) stays eliminated; scheduler 8/8",
+      "evidence": "p6/p6-latency-remeasure-2026-09-21.json"
+    },
+    "P7B-CORPUS-EXPANSION": {
+      "status": "PASS",
+      "scope": "146 measured segments (122 new: technical 25/web 20/UI 25/subtitle 52 + 24 existing); BLEU 50.01 chrF 43.9; negation 13/13, numbers 1/1, repetition 0; technical layer lowest (35.5) = candidate target",
+      "evidence": "p7b/p7b-corpus-expansion-2026-09-21.json"
+    },
+    "P7B-CANDIDATE-COMPARISON": {
+      "status": "PASS",
+      "scope": "MADLAD-400-3B (Apache-2.0, license-first) vs OPUS baseline on the same 122-item corpus: BLEU 58.22 vs 47.98 (+10.2), technical layer 60.6 vs 35.5 (+25.1); negation 13/13 both; MADLAD 3GB/272ms-per-seg vs OPUS 80MB/30-60ms",
+      "decision": "OPUS stays DEFAULT (interactive + Android); MADLAD-3B = desktop high-quality-profile candidate behind explicit toggle; no default switch this round",
+      "evidence": "p7b/p7b-candidate-comparison-2026-09-21.json"
     }
   },
   "release": {
@@ -404,6 +439,6 @@
     "startingCommit": "5d58c9d",
     "newCommits": 13
   },
-  "updatedAt": "2026-09-21T03:20:00Z",
+  "updatedAt": "2026-09-21T13:30:00Z",
   "updatedBy": "session-7 P6 tail fix + scheduler"
 }

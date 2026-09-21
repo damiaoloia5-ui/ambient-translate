@@ -1,0 +1,38 @@
+{
+  "gate": "P7B-CANDIDATE-COMPARISON",
+  "date": "2026-09-21",
+  "status": "PASS",
+  "claim": "License-clear higher-quality candidate (MADLAD-400-3B-MT, Apache-2.0) benchmarked against the OPUS-MT baseline on the SAME 122-item expanded corpus through real inference, with integrity metrics. Two earlier harness runs scored ~0 BLEU from a tag-convention bug (target-language tag goes on the SOURCE side, no target prefix) - documented as harness history, final numbers below are the corrected measurement.",
+  "candidate": {
+    "model": "madlad400-3b-mt",
+    "upstream": "google-research/madlad400 (Apache-2.0 weights)",
+    "artifact": "hf-mirror santhosh/madlad400-3b-ct2 (Apache-2.0 listed; license-first verified via repo tag before download)",
+    "runtime": "ctranslate2 4.8.2 int8 cpu (same engine family as baseline)",
+    "sizeBytes": 2950208251
+  },
+  "results": {
+    "madlad3b": {
+      "corpusBLEU": 58.22,
+      "chrF2": 51.96,
+      "byGroup": {"technical": 60.63, "web_article": 68.02, "ui": 54.37, "subtitle": 49.96},
+      "integrity": {"negationKept": "13/13", "numberKept": "1/1", "repetitionRows": 1},
+      "empty": 0,
+      "translateSeconds122": 33.3
+    },
+    "opusBaselineSame122": {
+      "corpusBLEU": 47.98,
+      "chrF2": 42.26,
+      "byGroup": {"technical": 35.51, "web_article": 53.6, "ui": 46.73, "subtitle": "approx 55 (subtitle:final mixed)"},
+      "integrity": {"negationKept": "13/13", "numberKept": "1/1", "repetitionRows": 0}
+    },
+    "headline": "MADLAD-3B +10.2 BLEU overall; the weakest OPUS layer (technical 35.5) jumps to 60.6 (+25.1)"
+  },
+  "tradeoffs": {
+    "modelSize": "3.0GB vs 80MB (37x) - desktop-viable, NOT mobile-viable",
+    "speed": "~272ms/segment int8 CPU vs ~30-60ms for OPUS",
+    "decision": "OPUS-MT stays the DEFAULT for interactive/low-latency paths and Android; MADLAD-400-3B is the QUALITY candidate for a desktop 'high-quality profile' behind an explicit user toggle (matches the docs/12 profile framing). No default switch made this round - profile wiring is release-phase work."
+  },
+  "raw": "runtime-data/smoke/p7b-candidate-comparison.json",
+  "runner": "tools/e2e/p7b_candidate_comparison.py",
+  "note": "P7D human blind review remains BLOCKED_EXTERNAL; single-reference BLEU is a proxy, not the final quality gate."
+}
