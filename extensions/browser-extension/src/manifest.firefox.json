@@ -1,0 +1,44 @@
+// Firefox (P7C) manifest overlay: Firefox MV3 uses non-persistent
+// event pages, requires browser_specific_settings, and issues
+// temporary add-on IDs for unsigned loads (native-messaging
+// allowed_origins use the temporary ID convention; the loader
+// registers the generated ID at runtime).
+{
+  "manifest_version": 3,
+  "name": "Ambient Translate",
+  "version": "0.1.0",
+  "description": "Context-aware web translation with byte-exact protection for code, commands, URLs and identifiers. Local-first.",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "nativeMessaging"
+  ],
+  "optional_host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Ambient Translate"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "ambient-translate@local",
+      "strict_min_version": "128.0"
+    }
+  }
+}
