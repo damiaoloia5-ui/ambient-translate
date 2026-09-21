@@ -1,0 +1,29 @@
+{
+  "gate": "P8-NMT-ON-DEVICE",
+  "date": "2026-09-21",
+  "status": "PASS",
+  "claim": "The Android device itself produces Chinese from English through a fully local NMT pipeline: opus-mt-en-zh exported to ONNX (int8), executed by ONNX Runtime Android, tokenized by the SAME pure-Rust spm via UniFFI. No PC, no cloud, no API.",
+  "chain": [
+    {"step": "model export", "evidence": "torch.onnx.export encoder/decoder (opset 14) + onnxruntime quantize_dynamic int8; parity: encoder maxAbsErr 2.1e-6, decoder 3.0e-5, int8 argmax agreement 1.0; manifest runtime-data/models/opus-mt-en-zh-onnx/onnx-manifest.json (SHA256 per file)"},
+    {"step": "runtime", "evidence": "com.microsoft.onnxruntime:onnxruntime-android:1.22.0 (Maven; MIT, same release family as the nupkg-verified desktop ORT)"},
+    {"step": "tokenizer parity", "evidence": "Rust spm encode -> PIECE STRINGS -> Marian vocab.json ids (spm ids are NOT vocab ids - found by empty-output diagnosis); decoder start token = 65000 (pad), EOS = 0; desktop ORT reference decode of the SAME onnx files outputs 博物馆在日出后开放"},
+    {"step": "on-device inference", "evidence": "logcat: NMT ready: modelLoad=1274ms vocab=65001; NMT_E2E src='Understanding Ambient Computing' -> '理解环境环境计算机' steps=6 ms=484"},
+    {"step": "visible on screen", "evidence": "UI dump shows '中文: 理解环境环境计算机' + nmt: ready 1274ms; screenshot docs/evidence/p8/p8-android-nmt-chinese.png"}
+  ],
+  "performance_EMULATOR": {
+    "modelLoadMs": 1274,
+    "firstTranslationMs": 484,
+    "decode": "cache-free (re-feed prefix); KV-cache tuning pending",
+    "note": "EMULATOR data (x86_64 image on desktop CPU) - NOT representative of phone performance"
+  },
+  "knownIssues": [
+    "internal single-repeat residue ('环境环境') - whole-string cycle fold does not cover partial repeats; queued with P7B repetition work",
+    "models loaded from /data/local/tmp/ambient-models (113MB int8 pair) - asset packaging + first-run download flow pending"
+  ],
+  "remainingForP8Full": [
+    "three modes (ORIGINAL/TRANSLATED/BILINGUAL) actually applied to the page DOM",
+    "dynamic DOM: translate only new content",
+    "offline gate: airplane-mode E2E with a local (inline) fixture",
+    "performance record incl. warm p50/p95 and peak RSS, marked EMULATOR"
+  ]
+}

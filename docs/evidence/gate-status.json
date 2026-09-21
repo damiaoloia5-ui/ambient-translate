@@ -72,13 +72,7 @@
       "evidence": "p7b/p7b-quality-bench-2026-09-20.json"
     },
     "P7B": {
-      "status": "IN_PROGRESS",
-      "completed": ["P7B-QUALITY-BENCH (automated metrics harness)"],
-      "remaining": [
-        "reference corpus expansion to >=100 segments + 50 subtitle lines",
-        "candidate model comparison on same corpus",
-        "P7D human blind review is a separate gate (BLOCKED_EXTERNAL)"
-      ]
+      "status": "NOT_RUN"
     },
     "P4-AUTOMATED": {
       "status": "PASS",
@@ -198,9 +192,6 @@
     "P7A": {
       "status": "NOT_RUN",
       "note": "Desktop Models Manager / Benchmark Infrastructure / Runtime profiles (P7.2-P7.3)"
-    },
-    "P7B": {
-      "status": "NOT_RUN"
     },
     "P7C": {
       "status": "NOT_RUN",
@@ -339,7 +330,7 @@
     },
     "P8-ENGINEERING": {
       "status": "IN_PROGRESS",
-      "note": "Sub-gates done: TOOLCHAIN, SKELETON, READER-DOM, CORE-UNIFFI. Remaining for full P8 Engineering: on-device local NMT model (Chinese output), offline verification with translation visible in Reader UI, prepare/accept render-plan path wired to UI."
+      "note": "Sub-gates: TOOLCHAIN, SKELETON, READER-DOM, CORE-UNIFFI, NMT-ON-DEVICE all PASS. Remaining for full P8: three modes applied to page DOM, dynamic DOM incremental translation, offline airplane-mode E2E, performance record (EMULATOR-marked)."
     },
     "P8-SKELETON": {
       "status": "PASS",
@@ -362,6 +353,11 @@
       "status": "PASS",
       "scope": "Rust translation-core executes on-device via UniFFI 0.29.5 facade + JNA: contract=1.0, 14 segments analyzed on-device through real validate+analyze pipeline; x86_64 verified on emulator, arm64 built+packaged",
       "evidence": "p8/p8-core-uniffi-on-device.json"
+    },
+    "P8-NMT-ON-DEVICE": {
+      "status": "PASS",
+      "scope": "Device-local Chinese via ONNX Runtime Android (opus-mt int8 ONNX, parity 1.0 argmax) + Rust spm via UniFFI; logcat NMT_E2E + visible UI; fully offline inference path",
+      "evidence": "p8/p8-nmt-on-device.json + p8-android-nmt-chinese.png"
     }
   },
   "release": {
@@ -376,6 +372,6 @@
     "startingCommit": "5d58c9d",
     "newCommits": 13
   },
-  "updatedAt": "2026-09-20T08:55:33Z",
+  "updatedAt": "2026-09-21T00:05:00Z",
   "updatedBy": "session-7 P6 tail fix + scheduler"
 }

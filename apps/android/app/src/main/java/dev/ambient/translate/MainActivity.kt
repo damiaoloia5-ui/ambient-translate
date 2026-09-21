@@ -145,16 +145,51 @@ fun ReaderScreen(
         }
 
         // Real WebView with DOM extraction bridge; extracted segments run
-        // through the on-device Rust core (UniFFI).
+        // through the on-device Rust core (UniFFI) and the on-device
+        // ONNX NMT (P8: local Chinese output, no PC, no cloud).
         var extractedCount by remember { mutableStateOf(0) }
         var translateCount by remember { mutableStateOf(0) }
         var coreStatus by remember { mutableStateOf("loading…") }
+        var nmtStatus by remember { mutableStateOf("nmt: init…") }
+        var firstChinese by remember { mutableStateOf<String?>(null) }
+        var pendingProse by remember { mutableStateOf<String?>(null) }
         LaunchedEffect(Unit) {
             coreStatus = try {
                 val v = TranslateEngine.core().contractVersion()
                 "rust-core v$v"
             } catch (e: Exception) {
                 "rust-core FAILED: ${e.message}"
+            }
+            nmtStatus = try {
+                val dir = java.io.File("/data/local/tmp/ambient-models")
+                if (dir.isDirectory) {
+                    TranslateEngine.initializeNmt(dir)
+                    "nmt: ready ${OnnxNmtEngine.modelLoadMs}ms"
+                } else {
+                    "nmt: no models at ${dir.path}"
+                }
+            } catch (e: Exception) {
+                "nmt FAILED: ${e.message}"
+            }
+        }
+        // NMT probe: runs when BOTH the segments and the engine are
+        // ready (whichever arrives last), off the UI thread.
+        LaunchedEffect(pendingProse, nmtStatus) {
+            val prose = pendingProse ?: return@LaunchedEffect
+            if (!TranslateEngine.nmtReady) return@LaunchedEffect
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                val r = TranslateEngine.nmtTranslate(prose)
+                // Shared-core repetition fold (same as desktop broker).
+                val folded = r?.let { TranslateEngine.core().foldRepetition(it.text) }
+                if (folded != null && folded.any { it >= '\u4e00' && it <= '\u9fff' }) {
+                    firstChinese = folded
+                    android.util.Log.i(
+                        "AmbientReader",
+                        "NMT_E2E src='${prose.take(60)}' -> '$folded' steps=${r.decodeSteps} ms=${r.elapsedMs}",
+                    )
+                } else if (r != null) {
+                    android.util.Log.w("AmbientReader", "NMT_E2E no CJK: '$folded' (${r.elapsedMs}ms)")
+                }
             }
         }
         Box(
@@ -177,15 +212,27 @@ fun ReaderScreen(
                                     "${it.id}:${it.action}"
                                 },
                         )
+                        if (pendingProse == null) {
+                            analyzed.firstOrNull { it.action == "TRANSLATE" }?.let {
+                                pendingProse = it.rawText
+                            }
+                        }
                     }
                 },
             )
         }
         Text(
-            "$coreStatus | segments: $extractedCount | to-translate: $translateCount | mode: $mode",
+            "$coreStatus | $nmtStatus | seg: $extractedCount to-x: $translateCount",
             fontSize = 11.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        if (firstChinese != null) {
+            Text(
+                "中文: $firstChinese",
+                fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
     }
 }
 

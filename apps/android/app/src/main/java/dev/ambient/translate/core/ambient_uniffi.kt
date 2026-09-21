@@ -724,6 +724,20 @@ internal interface UniffiForeignFutureCompleteVoid : com.sun.jna.Callback {
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // For large crates we prevent `MethodTooLargeException` (see #2340)
 // N.B. the name of the extension is very misleading, since it is 
 // rather `InterfaceTooLargeException`, caused by too many methods 
@@ -745,7 +759,21 @@ fun uniffi_ambient_uniffi_checksum_method_ambientcore_analyze_json(
 ): Short
 fun uniffi_ambient_uniffi_checksum_method_ambientcore_contract_version(
 ): Short
+fun uniffi_ambient_uniffi_checksum_method_ambientcore_fold_repetition(
+): Short
 fun uniffi_ambient_uniffi_checksum_method_ambientcore_prepare_json(
+): Short
+fun uniffi_ambient_uniffi_checksum_method_ambientcore_spm_decode(
+): Short
+fun uniffi_ambient_uniffi_checksum_method_ambientcore_spm_encode(
+): Short
+fun uniffi_ambient_uniffi_checksum_method_ambientcore_spm_encode_pieces(
+): Short
+fun uniffi_ambient_uniffi_checksum_method_ambientcore_spm_free(
+): Short
+fun uniffi_ambient_uniffi_checksum_method_ambientcore_spm_info(
+): Short
+fun uniffi_ambient_uniffi_checksum_method_ambientcore_spm_load(
 ): Short
 fun uniffi_ambient_uniffi_checksum_constructor_ambientcore_new(
 ): Short
@@ -810,8 +838,22 @@ fun uniffi_ambient_uniffi_fn_method_ambientcore_analyze_json(`ptr`: Pointer,`seg
 ): RustBuffer.ByValue
 fun uniffi_ambient_uniffi_fn_method_ambientcore_contract_version(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
+fun uniffi_ambient_uniffi_fn_method_ambientcore_fold_repetition(`ptr`: Pointer,`text`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
 fun uniffi_ambient_uniffi_fn_method_ambientcore_prepare_json(`ptr`: Pointer,`inputJson`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
+fun uniffi_ambient_uniffi_fn_method_ambientcore_spm_decode(`ptr`: Pointer,`handle`: Long,`ids`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+fun uniffi_ambient_uniffi_fn_method_ambientcore_spm_encode(`ptr`: Pointer,`handle`: Long,`text`: RustBuffer.ByValue,`withEos`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+fun uniffi_ambient_uniffi_fn_method_ambientcore_spm_encode_pieces(`ptr`: Pointer,`handle`: Long,`text`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+fun uniffi_ambient_uniffi_fn_method_ambientcore_spm_free(`ptr`: Pointer,`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+): Unit
+fun uniffi_ambient_uniffi_fn_method_ambientcore_spm_info(`ptr`: Pointer,`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+fun uniffi_ambient_uniffi_fn_method_ambientcore_spm_load(`ptr`: Pointer,`modelBytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): Long
 fun ffi_ambient_uniffi_rustbuffer_alloc(`size`: Long,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
 fun ffi_ambient_uniffi_rustbuffer_from_bytes(`bytes`: ForeignBytes.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -947,7 +989,28 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if (lib.uniffi_ambient_uniffi_checksum_method_ambientcore_contract_version() != 21089.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_ambient_uniffi_checksum_method_ambientcore_fold_repetition() != 25250.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_ambient_uniffi_checksum_method_ambientcore_prepare_json() != 15549.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ambient_uniffi_checksum_method_ambientcore_spm_decode() != 31628.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ambient_uniffi_checksum_method_ambientcore_spm_encode() != 22938.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ambient_uniffi_checksum_method_ambientcore_spm_encode_pieces() != 58622.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ambient_uniffi_checksum_method_ambientcore_spm_free() != 7461.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ambient_uniffi_checksum_method_ambientcore_spm_info() != 34357.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ambient_uniffi_checksum_method_ambientcore_spm_load() != 32778.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_ambient_uniffi_checksum_constructor_ambientcore_new() != 63542.toShort()) {
@@ -1099,6 +1162,75 @@ private class JavaLangRefCleanable(
 /**
  * @suppress
  */
+public object FfiConverterUInt: FfiConverter<UInt, Int> {
+    override fun lift(value: Int): UInt {
+        return value.toUInt()
+    }
+
+    override fun read(buf: ByteBuffer): UInt {
+        return lift(buf.getInt())
+    }
+
+    override fun lower(value: UInt): Int {
+        return value.toInt()
+    }
+
+    override fun allocationSize(value: UInt) = 4UL
+
+    override fun write(value: UInt, buf: ByteBuffer) {
+        buf.putInt(value.toInt())
+    }
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterULong: FfiConverter<ULong, Long> {
+    override fun lift(value: Long): ULong {
+        return value.toULong()
+    }
+
+    override fun read(buf: ByteBuffer): ULong {
+        return lift(buf.getLong())
+    }
+
+    override fun lower(value: ULong): Long {
+        return value.toLong()
+    }
+
+    override fun allocationSize(value: ULong) = 8UL
+
+    override fun write(value: ULong, buf: ByteBuffer) {
+        buf.putLong(value.toLong())
+    }
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterBoolean: FfiConverter<Boolean, Byte> {
+    override fun lift(value: Byte): Boolean {
+        return value.toInt() != 0
+    }
+
+    override fun read(buf: ByteBuffer): Boolean {
+        return lift(buf.get())
+    }
+
+    override fun lower(value: Boolean): Byte {
+        return if (value) 1.toByte() else 0.toByte()
+    }
+
+    override fun allocationSize(value: Boolean) = 1UL
+
+    override fun write(value: Boolean, buf: ByteBuffer) {
+        buf.put(lower(value))
+    }
+}
+
+/**
+ * @suppress
+ */
 public object FfiConverterString: FfiConverter<String, RustBuffer.ByValue> {
     // Note: we don't inherit from FfiConverterRustBuffer, because we use a
     // special encoding when lowering/lifting.  We can use `RustBuffer.len` to
@@ -1150,6 +1282,25 @@ public object FfiConverterString: FfiConverter<String, RustBuffer.ByValue> {
         val byteBuf = toUtf8(value)
         buf.putInt(byteBuf.limit())
         buf.put(byteBuf)
+    }
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterByteArray: FfiConverterRustBuffer<ByteArray> {
+    override fun read(buf: ByteBuffer): ByteArray {
+        val len = buf.getInt()
+        val byteArr = ByteArray(len)
+        buf.get(byteArr)
+        return byteArr
+    }
+    override fun allocationSize(value: ByteArray): ULong {
+        return 4UL + value.size.toULong()
+    }
+    override fun write(value: ByteArray, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        buf.put(value)
     }
 }
 
@@ -1270,9 +1421,50 @@ public interface AmbientCoreInterface {
     fun `contractVersion`(): kotlin.String
     
     /**
+     * Fold opus-mt greedy repetition loops on translated text
+     * (shared-core fold_repetition; same behavior as the desktop
+     * broker).
+     */
+    fun `foldRepetition`(`text`: kotlin.String): kotlin.String
+    
+    /**
      * Prepare a request from segments + capabilities.
      */
     fun `prepareJson`(`inputJson`: kotlin.String): kotlin.String
+    
+    /**
+     * Decode ids back to text.
+     */
+    fun `spmDecode`(`handle`: kotlin.ULong, `ids`: List<kotlin.UInt>): kotlin.String
+    
+    /**
+     * Encode text to SentencePiece ids. `with_eos` appends </s>
+     * (Marian source convention).
+     */
+    fun `spmEncode`(`handle`: kotlin.ULong, `text`: kotlin.String, `withEos`: kotlin.Boolean): List<kotlin.UInt>
+    
+    /**
+     * Encode text to SentencePiece PIECE STRINGS (no EOS). Mobile NMT
+     * maps pieces through the model's vocab.json — spm ids are NOT
+     * Marian vocab ids.
+     */
+    fun `spmEncodePieces`(`handle`: kotlin.ULong, `text`: kotlin.String): List<kotlin.String>
+    
+    /**
+     * Release a loaded tokenizer.
+     */
+    fun `spmFree`(`handle`: kotlin.ULong)
+    
+    /**
+     * Vocab size + special ids for tokenizer parity probes.
+     */
+    fun `spmInfo`(`handle`: kotlin.ULong): kotlin.String
+    
+    /**
+     * Load a SentencePiece model from bytes (source.spm / target.spm).
+     * Returns a handle, or 0 on failure (UniFFI has no String error).
+     */
+    fun `spmLoad`(`modelBytes`: kotlin.ByteArray): kotlin.ULong
     
     companion object
 }
@@ -1413,6 +1605,23 @@ open class AmbientCore: Disposable, AutoCloseable, AmbientCoreInterface
 
     
     /**
+     * Fold opus-mt greedy repetition loops on translated text
+     * (shared-core fold_repetition; same behavior as the desktop
+     * broker).
+     */override fun `foldRepetition`(`text`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithPointer {
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_ambient_uniffi_fn_method_ambientcore_fold_repetition(
+        it, FfiConverterString.lower(`text`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Prepare a request from segments + capabilities.
      */override fun `prepareJson`(`inputJson`: kotlin.String): kotlin.String {
             return FfiConverterString.lift(
@@ -1420,6 +1629,99 @@ open class AmbientCore: Disposable, AutoCloseable, AmbientCoreInterface
     uniffiRustCall() { _status ->
     UniffiLib.INSTANCE.uniffi_ambient_uniffi_fn_method_ambientcore_prepare_json(
         it, FfiConverterString.lower(`inputJson`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Decode ids back to text.
+     */override fun `spmDecode`(`handle`: kotlin.ULong, `ids`: List<kotlin.UInt>): kotlin.String {
+            return FfiConverterString.lift(
+    callWithPointer {
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_ambient_uniffi_fn_method_ambientcore_spm_decode(
+        it, FfiConverterULong.lower(`handle`),FfiConverterSequenceUInt.lower(`ids`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Encode text to SentencePiece ids. `with_eos` appends </s>
+     * (Marian source convention).
+     */override fun `spmEncode`(`handle`: kotlin.ULong, `text`: kotlin.String, `withEos`: kotlin.Boolean): List<kotlin.UInt> {
+            return FfiConverterSequenceUInt.lift(
+    callWithPointer {
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_ambient_uniffi_fn_method_ambientcore_spm_encode(
+        it, FfiConverterULong.lower(`handle`),FfiConverterString.lower(`text`),FfiConverterBoolean.lower(`withEos`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Encode text to SentencePiece PIECE STRINGS (no EOS). Mobile NMT
+     * maps pieces through the model's vocab.json — spm ids are NOT
+     * Marian vocab ids.
+     */override fun `spmEncodePieces`(`handle`: kotlin.ULong, `text`: kotlin.String): List<kotlin.String> {
+            return FfiConverterSequenceString.lift(
+    callWithPointer {
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_ambient_uniffi_fn_method_ambientcore_spm_encode_pieces(
+        it, FfiConverterULong.lower(`handle`),FfiConverterString.lower(`text`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Release a loaded tokenizer.
+     */override fun `spmFree`(`handle`: kotlin.ULong)
+        = 
+    callWithPointer {
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_ambient_uniffi_fn_method_ambientcore_spm_free(
+        it, FfiConverterULong.lower(`handle`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Vocab size + special ids for tokenizer parity probes.
+     */override fun `spmInfo`(`handle`: kotlin.ULong): kotlin.String {
+            return FfiConverterString.lift(
+    callWithPointer {
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_ambient_uniffi_fn_method_ambientcore_spm_info(
+        it, FfiConverterULong.lower(`handle`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Load a SentencePiece model from bytes (source.spm / target.spm).
+     * Returns a handle, or 0 on failure (UniFFI has no String error).
+     */override fun `spmLoad`(`modelBytes`: kotlin.ByteArray): kotlin.ULong {
+            return FfiConverterULong.lift(
+    callWithPointer {
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_ambient_uniffi_fn_method_ambientcore_spm_load(
+        it, FfiConverterByteArray.lower(`modelBytes`),_status)
 }
     }
     )
@@ -1459,6 +1761,62 @@ public object FfiConverterTypeAmbientCore: FfiConverter<AmbientCore, Pointer> {
         // The Rust code always expects pointers written as 8 bytes,
         // and will fail to compile if they don't fit.
         buf.putLong(Pointer.nativeValue(lower(value)))
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceUInt: FfiConverterRustBuffer<List<kotlin.UInt>> {
+    override fun read(buf: ByteBuffer): List<kotlin.UInt> {
+        val len = buf.getInt()
+        return List<kotlin.UInt>(len) {
+            FfiConverterUInt.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<kotlin.UInt>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterUInt.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<kotlin.UInt>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterUInt.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.String>> {
+    override fun read(buf: ByteBuffer): List<kotlin.String> {
+        val len = buf.getInt()
+        return List<kotlin.String>(len) {
+            FfiConverterString.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<kotlin.String>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterString.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<kotlin.String>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterString.write(it, buf)
+        }
     }
 }
 

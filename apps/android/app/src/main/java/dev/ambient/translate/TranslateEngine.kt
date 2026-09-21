@@ -74,6 +74,28 @@ object TranslateEngine {
         return segments.map { analyze(it) }
     }
 
+    /**
+     * Initialize the on-device ONNX NMT (models under modelDir). Safe
+     * to call repeatedly. Throws on missing/corrupt models.
+     */
+    fun initializeNmt(modelDir: java.io.File) {
+        OnnxNmtEngine.initialize(modelDir, core())
+    }
+
+    val nmtReady: Boolean get() = OnnxNmtEngine.isReady
+
+    /** Translate one segment through the on-device NMT; null when the
+     * engine is not ready or translation fails. */
+    fun nmtTranslate(text: String): OnnxNmtEngine.NmtResult? {
+        if (!OnnxNmtEngine.isReady) return null
+        return try {
+            OnnxNmtEngine.translate(text, core())
+        } catch (e: Exception) {
+            Log.w(TAG, "nmt translate failed", e)
+            null
+        }
+    }
+
     private fun buildSegmentJson(dom: ReaderWebViewBridge.DomSegment, text: String, sessionId: String): String {
         val role = when (dom.role) {
             "HEADING" -> "HEADING"

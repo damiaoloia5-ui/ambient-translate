@@ -54,4 +54,7 @@ dependencies {
     // JNA is the FFI transport used by the UniFFI-generated Rust bindings
     // (dev.ambient.translate.core.AmbientCore).
     implementation("net.java.dev.jna:jna:5.14.0@aar")
+    // On-device NMT runtime (MIT, same 1.22.0 family verified from the
+    // Windows nupkg LICENSE.txt; see models/manifests P8 mobile).
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.22.0")
 }

@@ -108,11 +108,14 @@ impl AmbientCore {
     // ------------------------------------------------------------------
 
     /// Load a SentencePiece model from bytes (source.spm / target.spm).
-    pub fn spm_load(&self, model_bytes: Vec<u8>) -> Result<u64, String> {
-        let model = spm::UnigramModel::load(&model_bytes).map_err(|e| e.to_string())?;
+    /// Returns a handle, or 0 on failure (UniFFI has no String error).
+    pub fn spm_load(&self, model_bytes: Vec<u8>) -> u64 {
+    let Ok(model) = spm::UnigramModel::load(&model_bytes) else {
+            return 0;
+        };
         let id = NEXT_SPM.fetch_add(1, Ordering::SeqCst);
         SPM_STORE.lock().unwrap().insert(id, model);
-        Ok(id)
+        id
     }
 
     /// Encode text to SentencePiece ids. `with_eos` appends </s>
@@ -146,6 +149,28 @@ impl AmbientCore {
             .to_string(),
             None => r#"{"error":"bad handle"}"#.to_string(),
         }
+    }
+
+    /// Encode text to SentencePiece PIECE STRINGS (no EOS). Mobile NMT
+    /// maps pieces through the model's vocab.json — spm ids are NOT
+    /// Marian vocab ids.
+    pub fn spm_encode_pieces(&self, handle: u64, text: String) -> Vec<String> {
+        let store = SPM_STORE.lock().unwrap();
+        match store.get(&handle) {
+            Some(m) => m
+                .encode(&text, false)
+                .into_iter()
+                .filter_map(|id| m.piece(id).ok().map(|s| s.to_string()))
+                .collect(),
+            None => Vec::new(),
+        }
+    }
+
+    /// Fold opus-mt greedy repetition loops on translated text
+    /// (shared-core fold_repetition; same behavior as the desktop
+    /// broker).
+    pub fn fold_repetition(&self, text: String) -> String {
+        translation_core::pipeline::tokens::fold_repetition(&text)
     }
 
     /// Release a loaded tokenizer.
