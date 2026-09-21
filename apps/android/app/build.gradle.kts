@@ -57,4 +57,5 @@ dependencies {
     // On-device NMT runtime (MIT, same 1.22.0 family verified from the
     // Windows nupkg LICENSE.txt; see models/manifests P8 mobile).
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.22.0")
+    testImplementation("junit:junit:4.13.2")
 }
