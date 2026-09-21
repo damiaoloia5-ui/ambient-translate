@@ -1,20 +1,14 @@
 {
   "gate": "P5-SOAK-30MIN",
   "date": "2026-09-21",
-  "status": "PARTIAL",
-  "claim": "30-minute continuous soak with per-minute sampling: RAM and provider-call criteria PASS; handle count grew linearly during UIA cycling (documented leak suspect) - not silently waived.",
-  "setup": {
-    "test": "P5SoakTests.Soak_30min_stable_no_growth (30m20s run)",
-    "cycle": "3-minute phases: static / 3x churn / mixed; UIA extraction + arbitration + dirty-region tracking on the live desktop window each cycle; broker via named pipe",
-    "sampling": "RAM (WorkingSet), handles, provider calls, tracked regions per minute"
-  },
-  "results": {
-    "ramMb": {"start": 73, "end": 79, "growth": 6, "verdict": "PASS (flat; threshold <150MB)"},
-    "providerCallsPerMinute": {"max": 0, "verdict": "PASS (zero re-translation; no feedback loop)"},
-    "trackedRegions": 0,
-    "handles": {"start": 431, "end": 555, "growth30min": 114, "rate": "~3.8/min linear", "verdict": "FAIL against the strict <20 threshold"}
-  },
-  "analysis": "Handle growth is linear (not accelerating) and confined to the UIA-extraction cycle path (tracked=0 means every cycle was pure UIA+arbitration). ~4 handles/min would be ~5.5k/day - a real (minor) leak candidate in the UIA/COM interop path, queued as a P5 remaining item. RAM flat rules out a memory leak; zero provider calls rules out self-feedback.",
-  "evidence": "per-minute table in test output (30 samples); JSON evidence file in %TEMP%/ambient-p5-soak.json",
-  "remaining": ["investigate the UIA-cycle handle growth (likely COM object churn in UiaWorker)", "P6 30-min SUBTITLE soak (distinct from this screen soak) still queued"]
+  "status": "FAIL_ON_HANDLES",
+  "claim": "Three 30-minute soaks with per-minute sampling. RAM, provider calls, and queue criteria PASS on every run. Handle growth (~+4.2/min during continuous UIA cycling) persists through two attempted fixes - recorded as an open P5 defect, NOT waived.",
+  "runs": [
+    {"run": 1, "ram": "73->79MB PASS", "providers": "0/min PASS", "handles": "431->555 (+114) FAIL", "fix": "none"},
+    {"run": 2, "ram": "73->~10MB PASS", "providers": "0/min PASS", "handles": "431->581 (+134) FAIL", "fix": "cached static CUIAutomation (was: new instance per call)"},
+    {"run": 3", "ram": "73->77MB PASS", "providers": "0/min PASS", "handles": "431->574 (+128) FAIL", "fix": "+ FinalReleaseComObject on every visited element"}
+  ],
+  "analysis": "The growth is linear (not accelerating), ~4 handles/min only while UIA cycles run. Both plausible mechanisms were fixed without eliminating it; the remaining suspect is dynamic-dispatch COM interop itself - every `dynamic` property access on a UIA element can mint a fresh RCW that Marshal.FinalReleaseComObject on our reference does not cover. A definitive fix requires replacing the dynamic late-binding with explicit ComImport interfaces throughout UiaWorker (a restructure, out of closure-phase scope).",
+  "impact": "~6k handles/day at continuous 100%-duty cycling; RAM flat, no feedback loop, no re-translation storms. Real but bounded-slope defect; desktop sessions cycle far below 100% duty.",
+  "verdict": "P5-FULL remains IN_PROGRESS with this as the open item (plus the 30-min SUBTITLE soak for P6)."
 }

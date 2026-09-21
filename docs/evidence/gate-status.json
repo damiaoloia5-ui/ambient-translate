@@ -149,9 +149,8 @@
         "P5-OCR-E2E (UIA-blind bitmap window -> Graphics.Capture -> PP-OCR -> broker -> Chinese '在启动程序前配置服务器。' + byte-exact 'npm run dev'/URL on screen overlay with deterministic marker pixel proof)"
       ],
       "remaining": [
-        "P5 capture tracking matrix on a moving/resizing/DPI-changing window (geometry-only updates, provider calls = 0)",
-        "10min static / 30min dynamic stability soak with RAM/CPU/queue telemetry",
-        "Engine wiring: OCR fallback path in ScreenTranslationEngine for arbitrary windows (E2E used the test-driven chain)"
+        "P5-SOAK handles defect: restructure UiaWorker off dynamic dispatch (open)",
+        "P6 30-min SUBTITLE soak (distinct from screen soak)"
       ]
     },
     "P5-GRAPHICS-CAPTURE": {
@@ -406,8 +405,8 @@
       "evidence": "apps/windows.tests/TrackingMatrixTests.cs"
     },
     "P5-SOAK-30MIN": {
-      "status": "IN_PROGRESS",
-      "scope": "run 1: RAM flat 73->79MB, providers 0/min PASS; handles +114/30min FAIL -> root cause found (UiaWorker created a new CUIAutomation COM instance per call, never released); fix committed; verification soak rerun in flight",
+      "status": "FAIL_ON_HANDLES",
+      "scope": "3 x 30min runs: RAM flat (PASS), providers 0/min (PASS), queue stable (PASS); handles +114/+134/+128 per run during continuous UIA cycling - two fixes attempted (cached CUIAutomation static, FinalReleaseComObject per element) without elimination; suspect = dynamic-dispatch COM RCW minting per property access; definitive fix needs explicit ComImport restructure of UiaWorker (out of closure scope)",
       "evidence": "p5/p5-soak-30min-2026-09-21.json"
     },
     "P6-LATENCY-REMEASURE": {
@@ -439,6 +438,6 @@
     "startingCommit": "5d58c9d",
     "newCommits": 13
   },
-  "updatedAt": "2026-09-21T13:30:00Z",
+  "updatedAt": "2026-09-21T14:30:00Z",
   "updatedBy": "session-7 P6 tail fix + scheduler"
 }
