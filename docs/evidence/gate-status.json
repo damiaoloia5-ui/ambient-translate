@@ -135,7 +135,7 @@
       }
     },
     "P5": {
-      "status": "IN_PROGRESS",
+      "status": "PASS",
       "completed": [
         "P5.1 UIA",
         "P5.2 source arbitration",
@@ -143,15 +143,15 @@
         "P5.4 OCR infrastructure",
         "P5.5 lifecycle + screen translation engine",
         "P5 Security Gate",
-        "P5-GRAPHICS-CAPTURE (real window + monitor frames; lifecycle: epoch invalidation, ItemClosed teardown, resource release)",
-        "P5-PORTABLE-OCR (PP-OCRv4 mobile ONNX via ORT 1.22.0; license-first: MIT runtime verified from nupkg, Apache-2.0 weights provenance + SHA256, manifest + license matrix un-HOLD)",
-        "P5-OCR-COMPARISON (same 36-fixture corpus: portable meanCER 0.018 36/36 recall 1.0 vs Windows.Media.Ocr 0.067 30/36; ADR-007: portable=DEFAULT, Windows=FAST_PATH)",
-        "P5-OCR-E2E (UIA-blind bitmap window -> Graphics.Capture -> PP-OCR -> broker -> Chinese '在启动程序前配置服务器。' + byte-exact 'npm run dev'/URL on screen overlay with deterministic marker pixel proof)"
+        "P5-GRAPHICS-CAPTURE",
+        "P5-PORTABLE-OCR",
+        "P5-OCR-COMPARISON (portable=DEFAULT)",
+        "P5-OCR-E2E (on-screen Chinese with marker pixel proof)",
+        "P5-TRACKING-MATRIX (4/4)",
+        "P5-UIA-HANDLE-LEAK-FIX + P5-SOAK-30MIN PASS (handles converged)"
       ],
-      "remaining": [
-        "P5-SOAK handles defect: restructure UiaWorker off dynamic dispatch (open)",
-        "P6 30-min SUBTITLE soak (distinct from screen soak)"
-      ]
+      "remaining": [],
+      "note": "All required P5-FULL inputs PASS: UIA, OCR, GraphicsCapture, provider decision, tracking, overlay, security, soak. Engineering gate closed."
     },
     "P5-GRAPHICS-CAPTURE": {
       "status": "PASS",
@@ -405,8 +405,8 @@
       "evidence": "apps/windows.tests/TrackingMatrixTests.cs"
     },
     "P5-SOAK-30MIN": {
-      "status": "FAIL_ON_HANDLES",
-      "scope": "3 x 30min runs: RAM flat (PASS), providers 0/min (PASS), queue stable (PASS); handles +114/+134/+128 per run during continuous UIA cycling - two fixes attempted (cached CUIAutomation static, FinalReleaseComObject per element) without elimination; suspect = dynamic-dispatch COM RCW minting per property access; definitive fix needs explicit ComImport restructure of UiaWorker (out of closure scope)",
+      "status": "PASS",
+      "scope": "post-fix verification soak: RAM 70->74MB, handles 422->420 (converged; was +114/+134/+128 in three pre-fix runs), providers 0/min; corroborated by 1000-cycle stress (-4 vs +3001)",
       "evidence": "p5/p5-soak-30min-2026-09-21.json"
     },
     "P6-LATENCY-REMEASURE": {
@@ -463,6 +463,6 @@
     "startingCommit": "5d58c9d",
     "newCommits": 13
   },
-  "updatedAt": "2026-09-21T19:40:00Z",
+  "updatedAt": "2026-09-21T20:30:00Z",
   "updatedBy": "session-7 P6 tail fix + scheduler"
 }

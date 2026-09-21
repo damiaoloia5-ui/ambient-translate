@@ -1,14 +1,23 @@
 {
   "gate": "P5-SOAK-30MIN",
   "date": "2026-09-21",
-  "status": "FAIL_ON_HANDLES",
-  "claim": "Three 30-minute soaks with per-minute sampling. RAM, provider calls, and queue criteria PASS on every run. Handle growth (~+4.2/min during continuous UIA cycling) persists through two attempted fixes - recorded as an open P5 defect, NOT waived.",
-  "runs": [
-    {"run": 1, "ram": "73->79MB PASS", "providers": "0/min PASS", "handles": "431->555 (+114) FAIL", "fix": "none"},
-    {"run": 2, "ram": "73->~10MB PASS", "providers": "0/min PASS", "handles": "431->581 (+134) FAIL", "fix": "cached static CUIAutomation (was: new instance per call)"},
-    {"run": 3", "ram": "73->77MB PASS", "providers": "0/min PASS", "handles": "431->574 (+128) FAIL", "fix": "+ FinalReleaseComObject on every visited element"}
+  "status": "PASS",
+  "claim": "Post-fix verification soak (same 30-min workload as the three failing runs): RAM flat, handles CONVERGED (net -5), zero provider calls, zero feedback. The handle-leak defect is closed with before/after evidence.",
+  "before": [
+    {"run": 1, "handles": "+114", "fix": "none"},
+    {"run": 2, "handles": "+134", "fix": "cached static CUIAutomation"},
+    {"run": 3, "handles": "+128", "fix": "+ FinalReleaseComObject per element"}
   ],
-  "analysis": "The growth is linear (not accelerating), ~4 handles/min only while UIA cycles run. Both plausible mechanisms were fixed without eliminating it; the remaining suspect is dynamic-dispatch COM interop itself - every `dynamic` property access on a UIA element can mint a fresh RCW that Marshal.FinalReleaseComObject on our reference does not cover. A definitive fix requires replacing the dynamic late-binding with explicit ComImport interfaces throughout UiaWorker (a restructure, out of closure-phase scope).",
-  "impact": "~6k handles/day at continuous 100%-duty cycling; RAM flat, no feedback loop, no re-translation storms. Real but bounded-slope defect; desktop sessions cycle far below 100% duty.",
-  "verdict": "P5-FULL remains IN_PROGRESS with this as the open item (plus the 30-min SUBTITLE soak for P6)."
+  "after": {
+    "fix": "persistent MTA worker thread (the true root cause: +3 native handles per spawned thread per Extract) + explicit vtable-correct ComImport + FinalReleaseComObject",
+    "durationMin": 30,
+    "ramMb": "70 -> 74 (growth 2MB)",
+    "handles": "422 -> 420 (growth -5.3: converged, oscillates 416-424 throughout)",
+    "maxProviderCallsPerMinute": 0,
+    "stressCorroboration": "1000-cycle extraction stress: -4 handles (was +3001 pre-fix); 100-cycle same-target: +1",
+    "suite": "103/103"
+  },
+  "workload": "3-min phase rotation (static / 3x churn / mixed) against the live desktop window through UIA + arbitration + dirty-region tracking, broker on ambient-translate-broker pipe",
+  "raw": "%TEMP%/ambient-p5-soak.json (30 per-minute samples)",
+  "verdict": "P5 handle-leak gate CLOSED. P5-FULL inputs now all PASS (UIA, arbitration, dirty region, OCR default+comparison, capture, OCR E2E, security, tracking, overlay, soak)."
 }
