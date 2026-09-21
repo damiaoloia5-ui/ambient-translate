@@ -15,6 +15,9 @@
     <PackageReference Include="Xunit.StaFact" Version="1.1.11" />
     </ItemGroup>
   <ItemGroup>
+    <None Update="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\windows\AmbientTranslate.Windows.csproj" />
   </ItemGroup>
 </Project>

@@ -1,0 +1,18 @@
+{
+  "gate": "P3-SPA-RAPID-NAV-REGRESSION",
+  "date": "2026-09-21",
+  "status": "PASS",
+  "claim": "Rapid SPA navigation with in-flight translations: route A batches are superseded (epoch cancellation); route C's fresh content renders translated with zero stale writes from A/B and zero page errors.",
+  "scenario": "fixture 11: translate route A -> 500ms (batches in flight) -> click to route B -> 400ms -> pushState to route C + full content swap; wait 10s for all in-flight replies to resolve",
+  "results": {
+    "title": "第三页 (route C title translated - correct target)",
+    "markerPresent": true,
+    "markerText": "C路标内容。 (route-C marker translated; would contain route-A text on a stale write)",
+    "markerCjk": 4,
+    "bodyCjk": 26,
+    "pageErrors": 0,
+    "batchesAccepted": "1/1 accepted twice (A superseded, C accepted) - epoch cancellation observed live"
+  },
+  "crossOriginRegression": "prior gate P3-CROSS-ORIGIN-NAV already covers contentDocument-null graceful handling; this run adds the rapid-nav case. Both remain permanent regressions (p3_spa_regression.cjs + p3_cross_origin_diag.cjs).",
+  "runner": "tools/e2e/p3_spa_regression.cjs"
+}
