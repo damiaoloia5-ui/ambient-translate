@@ -74,6 +74,11 @@ object TranslateEngine {
         return segments.map { analyze(it) }
     }
 
+    /** Expose the contract-faithful segment JSON builder (shared with
+     * ContractPipeline). */
+    fun buildSegmentJsonFor(dom: ReaderWebViewBridge.DomSegment, sessionId: String): String =
+        buildSegmentJson(dom, dom.text, sessionId)
+
     /**
      * Initialize the on-device ONNX NMT (models under modelDir). Safe
      * to call repeatedly. Throws on missing/corrupt models.

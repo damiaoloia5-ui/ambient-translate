@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>P8 Dynamic Fixture</title>
+<style>body{font:16px system-ui;max-width:800px;margin:20px auto;padding:0 20px;}</style>
+</head>
+<body>
+<h1>Static heading stays</h1>
+<p id="initial">This first paragraph is present at load time and must be translated exactly once.</p>
+<p>Second static paragraph for the dedup check across the mutation.</p>
+<div id="dyn"></div>
+<button onclick="addPara()" id="btn">Add content</button>
+<script>
+function addPara() {
+    var p = document.createElement('p');
+    p.textContent = 'A newly inserted English paragraph appears after dynamic content.';
+    document.getElementById('dyn').appendChild(p);
+}
+// Auto-insert late enough for the initial translation pass to finish.
+setTimeout(addPara, 25000);
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "gate": "P8-ENGINEERING-FULL",
+  "date": "2026-09-21",
+  "status": "PASS",
+  "claim": "Android Reader closed loop: WebView DOM extraction -> shared Rust core (analyze/prepare/accept via UniFFI) -> device-local ONNX NMT -> RenderPlan -> WebView DOM rendering with three real modes, dynamic DOM incremental translation, and fully-offline operation. All on emulator (P8-DEVICE stays BLOCKED_EXTERNAL for real hardware).",
+  "subGateEvidence": {
+    "threeModes": "mode chips drive window.__ambientReader.render(mode, translations) which rewrites the tagged text nodes' data. Verified by pairwise screenshot diffs with network off: ORIGINAL vs TRANSLATED 12.5% pixels differ, TRANSLATED vs BILINGUAL 13.5% - the DOM genuinely changes per mode (not just Compose state)",
+    "domRender": "ContractPipeline (analyze -> prepareJson -> NMT -> acceptJson) produces RenderPlan runs; injection script tags nodes data-ambient=id and __ambientStore keeps originals for restore",
+    "dynamicDom": "p8_dynamic_fixture: initial segments=4 translated=4 nmtCalls=4; JS inserts 1 paragraph after 25s -> MutationObserver reports ONLY the new subtree -> DYNAMIC segments=1 translated=1 nmtCalls=5. Old-paragraph provider calls = 0; no whole-page retranslate",
+    "offline": "svc wifi disable + svc data disable; ping 8.8.8.8 = Network is unreachable for the whole run; page loaded from inline: URL-safe-base64 (loadDataWithBaseURL, zero network); logcat: Rust core loaded + NMT ready (modelLoad=1719ms) + segments=14 translated=14 nmtCalls=14; mode switches worked offline. network=disabled, cloudCalls=0 (no network path exists), pcDependency=0 (models on device)",
+    "localNmt": "prior evidence p8-nmt-on-device.json (ONNX int8 + Rust spm via UniFFI)"
+  },
+  "performance_EMULATOR": {
+    "apkSizeMb": 101.6,
+    "modelFilesMb": 107.9,
+    "coldModelLoadMs": [1274, 1719],
+    "firstTranslationMs": 484,
+    "avgPerSegmentMs": 970,
+    "peakRssMb": 702,
+    "decode": "cache-free greedy decoder (KV-cache tuning is future optimization)",
+    "caveat": "ALL NUMBERS ARE EMULATOR (x86_64 image on desktop CPU); NOT representative of phone performance; P8-DEVICE requires real hardware"
+  },
+  "bugsFixedThisRound": [
+    "input text command cannot carry 1.8KB base64 (chunked input + share-intent injection instead)",
+    "isValidUrl/share-intent filter rejected inline: scheme",
+    "standard base64 +/= break adb input; URL-safe variant"
+  ],
+  "note": "P8-DEVICE remains BLOCKED_EXTERNAL (no physical phone). Release readiness is NOT claimed."
+}

@@ -203,7 +203,7 @@
     },
     "P8": {
       "status": "IN_PROGRESS",
-      "note": "Engineering in progress: DOM extraction + on-device Rust core PASS; local NMT + offline Chinese output remaining."
+      "note": "P8-ENGINEERING PASS on emulator. P8-DEVICE blocked on real hardware."
     },
     "P9": {
       "status": "NOT_RUN"
@@ -329,8 +329,10 @@
       }
     },
     "P8-ENGINEERING": {
-      "status": "IN_PROGRESS",
-      "note": "Sub-gates: TOOLCHAIN, SKELETON, READER-DOM, CORE-UNIFFI, NMT-ON-DEVICE all PASS. Remaining for full P8: three modes applied to page DOM, dynamic DOM incremental translation, offline airplane-mode E2E, performance record (EMULATOR-marked)."
+      "status": "PASS",
+      "scope": "DOM + UniFFI + local NMT + Chinese output + Original/Translated/Bilingual + Dynamic DOM + Offline + Security (INTERNET-only perms, bridge hardening) + Performance evidence (EMULATOR-marked)",
+      "evidence": "p8/p8-engineering-full-2026-09-21.json",
+      "note": "Emulator-based PASS; P8-DEVICE (real hardware) remains BLOCKED_EXTERNAL; release-ready NOT claimed"
     },
     "P8-SKELETON": {
       "status": "PASS",
@@ -358,6 +360,31 @@
       "status": "PASS",
       "scope": "Device-local Chinese via ONNX Runtime Android (opus-mt int8 ONNX, parity 1.0 argmax) + Rust spm via UniFFI; logcat NMT_E2E + visible UI; fully offline inference path",
       "evidence": "p8/p8-nmt-on-device.json + p8-android-nmt-chinese.png"
+    },
+    "P8-LOCAL-NMT": {
+      "status": "PASS",
+      "note": "alias of P8-NMT-ON-DEVICE (device-local Chinese via ONNX int8 + Rust spm)",
+      "evidence": "p8/p8-nmt-on-device.json"
+    },
+    "P5-OCR-DEFAULT": {
+      "status": "PASS",
+      "note": "alias of P5-OCR-COMPARISON decision: portable PP-OCRv4 = DEFAULT, Windows = FAST_PATH",
+      "evidence": "p5/p5-ocr-provider-comparison-2026-09-20.json"
+    },
+    "P8-THREE-MODES": {
+      "status": "PASS",
+      "scope": "ORIGINAL/TRANSLATED/BILINGUAL genuinely applied to WebView DOM; pixel-diff verified 12.5%/13.5%",
+      "evidence": "p8/p8-engineering-full-2026-09-21.json"
+    },
+    "P8-DYNAMIC-DOM": {
+      "status": "PASS",
+      "scope": "MutationObserver reports only new subtree; old provider calls = 0 (nmtCalls 4->5 for 1 new paragraph)",
+      "evidence": "p8/p8-engineering-full-2026-09-21.json"
+    },
+    "P8-OFFLINE": {
+      "status": "PASS",
+      "scope": "svc wifi+data disabled, ping unreachable, inline page, 14/14 translated + mode switches offline",
+      "evidence": "p8/p8-engineering-full-2026-09-21.json + p8-offline-translated.png"
     }
   },
   "release": {
@@ -372,6 +399,6 @@
     "startingCommit": "5d58c9d",
     "newCommits": 13
   },
-  "updatedAt": "2026-09-21T00:05:00Z",
+  "updatedAt": "2026-09-21T03:20:00Z",
   "updatedBy": "session-7 P6 tail fix + scheduler"
 }
