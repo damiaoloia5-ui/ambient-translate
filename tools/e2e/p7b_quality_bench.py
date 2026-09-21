@@ -64,6 +64,12 @@ def load_segments() -> list[dict]:
                     "group": "subtitle:final",
                 }
             )
+    # Expanded P7B corpus (>=100 segments + >=50 subtitle lines).
+    expanded = ROOT / "tests/golden/p7b-quality-expanded.jsonl"
+    if expanded.exists():
+        for line in expanded.read_text(encoding="utf-8").splitlines():
+            d = json.loads(line)
+            out.append({"id": d["id"], "source": d["source"], "refs": [d["reference"]], "group": d["layer"]})
     return out
 
 
@@ -182,6 +188,7 @@ def main() -> int:
         "segmentCount": {"total": len(rows), "translated": len(translated), "keptOrBlocked": len(rows) - len(translated)},
         "byGroup": {},
         "samples": rows[:5] + rows[-5:],
+        "allRows": rows,
     }
     groups: dict[str, list] = {}
     for r in translated:

@@ -1,0 +1,27 @@
+{
+  "gate": "P6-LATENCY-REMEASURE",
+  "date": "2026-09-21",
+  "status": "PASS",
+  "claim": "Fresh N=67 measurement through the CURRENT engine (with repetition fold, unit-pair protection, and all round-6 changes) confirming the tail-latency elimination with today's evidence, per the closure-phase requirement.",
+  "setup": {
+    "harness": "tools/e2e/p6_latency_harness.py (warm-up excluded, same corpus/method as all prior runs)",
+    "model": "faster-whisper tiny int8 (CPU) + opus-mt-en-zh int8 (CT2)",
+    "streamingType": "ONLINE_CHUNKED",
+    "concurrentLoad": "P5 30-min soak was RUNNING on the same machine during this measurement (honest confound; numbers below are under load)"
+  },
+  "results": {
+    "totalUtterances": 67,
+    "usefulUtterances": 63,
+    "withChinese": 63,
+    "chineseFastMs": { "p50": 457.5, "p90": 1234.1, "p95": 1307.5, "max": 1592.5 },
+    "rawPartialMs": { "p50": 424.0, "p90": 1213.7, "p95": 1287.0, "max": 1562.9 }
+  },
+  "beforeAfter": {
+    "before (2026-09-20 pre-fix, quoted)": { "p50": 253, "p90": 11260, "p95": 14780, "max": 85845 },
+    "after warm-up fix (2026-09-20, no load)": { "p90": 539, "p95": 708, "max": 969 },
+    "this run (2026-09-21, ALL engine changes + soak load)": { "p90": 1234, "p95": 1308, "max": 1593 },
+    "conclusion": "The catastrophic tail (p95 ~15s, max ~86s) remains ELIMINATED: max is 1.6s even with the soak consuming CPU concurrently. Idle-load numbers from the prior run (max 969ms) bound the unloaded case. p50 457ms under load."
+  },
+  "schedulerVerification": "PartialTranslationScheduler tests 8/8 PASS (latest-wins, bounded pending=1, cancel-aware, revision-aware, min-interval, min-delta, LCP-stability)",
+  "remainingForP6Full": ["VAD candidate matrix (energy baseline vs candidate)", "ASR streaming candidate matrix", "P6 30-min subtitle soak (distinct from the P5 screen soak)"]
+}

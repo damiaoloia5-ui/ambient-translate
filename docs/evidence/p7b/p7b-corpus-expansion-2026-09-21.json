@@ -1,0 +1,32 @@
+{
+  "gate": "P7B-CORPUS-EXPANSION",
+  "date": "2026-09-21",
+  "status": "PASS",
+  "claim": "Reference corpus expanded to the planned scale: 122 self-authored bilingual pairs across 4 layers (technical 25 / web article 20 / UI 25 / subtitle 52) PLUS the existing 24 seed+subtitle entries = 146 measured segments. Automated quality + integrity metrics recorded on the full set through the real pipeline.",
+  "corpus": {
+    "file": "tests/golden/p7b-quality-expanded.jsonl",
+    "layers": {"technical": 25, "web_article": 20, "ui": 25, "subtitle": 52},
+    "perItem": "source, reference, layer, negation/number flags, provenance (self-authored originals)",
+    "generator": "tools/e2e/expand_p7b_corpus.py"
+  },
+  "metrics": {
+    "corpusBLEU": 50.01,
+    "chrF2": 43.9,
+    "segments": {"total": 146, "translated": 146},
+    "byGroup": {
+      "seed": {"n": 23, "bleu": 56.5},
+      "subtitle": {"n": 53, "bleu": 55.37},
+      "web_article": {"n": 20, "bleu": 53.6},
+      "ui": {"n": 25, "bleu": 46.73},
+      "technical": {"n": 25, "bleu": 35.51}
+    },
+    "integrity": {
+      "negationKept": "13/13 = 100% (hyp contains a Chinese negation marker on every negated source)",
+      "numberIntegrity": "1/1 = 100% (source digits preserved verbatim)",
+      "repetitionRows": "0 of 122 (no consecutive-duplicate fragments)",
+      "zhHansConsistency": "0 rows with characters outside the common Simplified BMP range"
+    }
+  },
+  "interpretation": "technical layer scores lowest (BLEU 35.5) - commands and CLI phrasing diverge most from a single reference phrasing; this is the primary target for the P7B candidate-model comparison (higher-quality candidate should lift this layer first).",
+  "remaining": ["candidate model comparison (>=1 license-clear higher-quality candidate vs OPUS baseline on this corpus)", "P7D human blind review stays BLOCKED_EXTERNAL"]
+}
