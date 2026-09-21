@@ -1,0 +1,40 @@
+{
+  "gate": "P12-RELEASE-PREP",
+  "date": "2026-09-21",
+  "status": "PER_PLATFORM_IN_PROGRESS",
+  "perPlatform": {
+    "P12-Windows": {
+      "engineering": "READY_TO_REVIEW inputs: P4 PASS, P5-FULL PASS, P6-FULL PASS, P7B engineering complete (OPUS default + MADLAD quality candidate), P7A manifests/benchmarks",
+      "qualityHold": "P7D-Windows BLOCKED_EXTERNAL (human bilingual blind review) blocks release-quality signoff, not engineering packaging",
+      "packagingArtifacts": {
+        "installer": "user-level installer packaging NOT yet generated (MSIX/WiX authoring is the remaining P12-Windows build task)",
+        "models": "opus-mt-en-zh-ct2 int8 (80MB) with manifest + SHA256; MADLAD-3B optional profile artifact documented",
+        "runtime": "self-contained .NET 10 publish pending"
+      },
+      "status": "IN_PROGRESS (engineering gates green; installer authoring + P7D external)"
+    },
+    "P12-ChromeEdge": {
+      "engineering": "READY_TO_REVIEW inputs: P3 25/25 Edge+Chromium, cross-origin, SPA, large-page, public smoke 3/3",
+      "packagingArtifacts": {
+        "extension": "extensions/browser-extension/dist (MV3, load-unpacked ready; store zip packaging pending)",
+        "nativeHost": "com.ambient_translate manifests for Chromium/Edge/Firefox hives; installer script register_chrome_host.py exists"
+      },
+      "blockers": ["Chrome automated = BLOCKED_EXTERNAL (manual package prepared)", "P7D-ChromeEdge human review"]
+    },
+    "P12-Firefox": {
+      "engineering": "P7C E2E driver ready; REAL Firefox install in progress (MSI download retried)",
+      "status": "IN_PROGRESS awaiting P7C run"
+    },
+    "P12-Android": {
+      "engineering": "P8-ENGINEERING PASS (emulator); P9 policy engine 8/8; P10 not started",
+      "packagingArtifacts": {
+        "apk": "apps/android app-debug.apk (101.6MB, EMULATOR-verified)",
+        "aab": "NOT_RUN (store packaging needs signing keys = external)"
+      },
+      "blockers": ["P9/P10 remaining engineering", "real OEM device gates", "store account"]
+    },
+    "P12-iOSSafari": {
+      "status": "BLOCKED_EXTERNAL (Apple toolchain) - Windows-completable portion documented in p11 evidence"
+    }
+  }
+}
