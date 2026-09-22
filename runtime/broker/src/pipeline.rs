@@ -95,7 +95,58 @@ pub struct Broker {
     pub consecutive_failures: u32,
     /// Model dirs so a Restarting cycle can rebuild the embedded host.
     pub model_dirs: Option<(String, String)>,
+    /// Provider profile: determines the tokenization convention.
+    /// Marian (OPUS): pieces + </s>. MADLAD: <2zh> prefix + pieces,
+    /// no eos (tag carries the direction).
+    pub profile: ProviderProfile,
     deadline: Duration,
+}
+
+/// Tokenization + provider identity for the active model.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ProviderProfile {
+    /// OPUS-MT (Marian): DEFAULT interactive profile.
+    Marian { model_revision: String },
+    /// MADLAD-400: desktop QUALITY profile. The target-language tag
+    /// rides the source side ("<2zh> text"), no eos suffix.
+    Madlad { model_revision: String },
+}
+
+impl ProviderProfile {
+    /// Wrap prepared-run text into the tokens the model expects.
+    pub fn to_tokens(&self, spm: &UnigramModel, text: &str) -> Vec<String> {
+        let pieces: Vec<String> = spm
+            .encode(text, false)
+            .into_iter()
+            .filter_map(|id| spm.piece(id).ok().map(str::to_string))
+            .collect();
+        match self {
+            ProviderProfile::Marian { .. } => {
+                let mut out = pieces;
+                out.push("</s>".to_string());
+                out
+            }
+            ProviderProfile::Madlad { .. } => {
+                let mut out = vec!["<2zh>".to_string()];
+                out.extend(pieces);
+                out
+            }
+        }
+    }
+
+    pub fn provider_id(&self) -> &str {
+        match self {
+            ProviderProfile::Marian { .. } => "ct2-opus-en-zh",
+            ProviderProfile::Madlad { .. } => "ct2-madlad400-3b",
+        }
+    }
+
+    pub fn model_revision(&self) -> &str {
+        match self {
+            ProviderProfile::Marian { model_revision } => model_revision,
+            ProviderProfile::Madlad { model_revision } => model_revision,
+        }
+    }
 }
 
 pub struct TranslationOutcome {
@@ -126,12 +177,21 @@ impl Broker {
             state: WorkerState::Ready,
             consecutive_failures: 0,
             model_dirs: None,
+            profile: ProviderProfile::Marian {
+                model_revision: "opus-mt-en-zh@408d9bc-int8".to_string(),
+            },
             deadline: Duration::from_secs(120),
         }
     }
 
     pub fn with_model_dirs(mut self, hf: String, ct2: String) -> Self {
         self.model_dirs = Some((hf, ct2));
+        self
+    }
+
+    /// Activate the QUALITY profile (MADLAD-400-3B CT2 model).
+    pub fn with_madlad(mut self, model_revision: String) -> Self {
+        self.profile = ProviderProfile::Madlad { model_revision };
         self
     }
 
@@ -165,7 +225,7 @@ impl Broker {
 
     pub fn capabilities(&self) -> ProviderCapabilities {
         ProviderCapabilities {
-            provider_id: self.worker.provider_id().to_string(),
+            provider_id: self.profile.provider_id().to_string(),
             languages: vec!["en".into(), "zh-Hans".into()],
             offline: true,
             supports_context: false,
@@ -173,7 +233,7 @@ impl Broker {
             supports_partial: false,
             max_input_tokens: self.worker.max_input_tokens(),
             max_batch_bytes: 65536,
-            model_revision: self.worker.model_revision().to_string(),
+            model_revision: self.profile.model_revision().to_string(),
             license_status: LicenseStatus::Approved,
         }
     }
@@ -267,19 +327,13 @@ impl Broker {
             "pv1",
         )?;
 
-        // 3) Tokenize prepared runs (piece strings; Marian needs </s>).
-        let eos_piece = "</s>";
+        // 3) Tokenize prepared runs per the active profile (Marian:
+        // pieces + </s>; MADLAD: <2zh> + pieces, no eos).
         let runs_json: Vec<Value> = request
             .prepared_runs
             .iter()
             .map(|r| {
-                let mut pieces: Vec<String> = self
-                    .source_spm
-                    .encode(&r.text, false)
-                    .into_iter()
-                    .filter_map(|id| self.source_spm.piece(id).ok().map(str::to_string))
-                    .collect();
-                pieces.push(eos_piece.to_string());
+                let pieces = self.profile.to_tokens(&self.source_spm, &r.text);
                 json!({"id": r.segment_id, "tokens": pieces})
             })
             .collect();

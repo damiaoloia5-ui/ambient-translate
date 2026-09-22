@@ -8,6 +8,13 @@ android {
     namespace = "dev.ambient.translate"
     compileSdk = 36
 
+    // ONNX models must not be compressed: ORT mmaps them from the
+    // APK asset path; AAB default compression breaks this.
+    androidResources {
+        noCompress.add("onnx")
+        noCompress.add("spm")
+    }
+
     defaultConfig {
         applicationId = "dev.ambient.translate"
         minSdk = 29

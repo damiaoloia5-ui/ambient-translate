@@ -45,6 +45,9 @@ struct Args {
     out: String,
     native_host: bool,
     serve_pipe: Option<String>,
+    /// QUALITY profile (MADLAD-400-3B): when set, the broker embeds
+    /// this CT2 model instead and uses the MADLAD tag convention.
+    quality_model_dir: Option<String>,
 }
 
 fn parse_args() -> Result<Args, String> {
@@ -69,6 +72,7 @@ fn parse_args() -> Result<Args, String> {
         out: String::new(),
         native_host: false,
         serve_pipe: None,
+        quality_model_dir: None,
     };
     let mut pipe_name: Option<String> = None;
     let mut it = std::env::args().skip(1);
@@ -92,6 +96,10 @@ fn parse_args() -> Result<Args, String> {
                 pipe_name = Some(it.next().ok_or("missing pipe name")?);
             }
             "--ct2-model-dir" => args.ct2_model_dir = it.next().ok_or("missing value")?,
+            "--quality-model-dir" => {
+                let dir = it.next().ok_or("missing value")?;
+                args.quality_model_dir = Some(dir);
+            }
             // Chrome/Edge append a parent-window handle argument to
             // native hosts on Windows; it is UI-only and ignored here.
             s if s.starts_with("--parent-window") => {}
@@ -156,6 +164,7 @@ fn main() {
             pipe,
             &args.hf_model_dir,
             &args.ct2_model_dir,
+            args.quality_model_dir.as_deref(),
         ));
     }
     #[cfg(not(windows))]
@@ -278,17 +287,23 @@ fn main() {
 }
 
 #[cfg(windows)]
-fn pipe_server_main(pipe: &str, hf: &str, ct2: &str) -> i32 {
+fn pipe_server_main(pipe: &str, hf: &str, ct2: &str, quality_dir: Option<&str>) -> i32 {
     use std::sync::atomic::AtomicBool;
     use std::sync::{Arc, Mutex};
-    let source_bytes = match std::fs::read(format!("{hf}/source.spm")) {
+    // QUALITY profile: MADLAD tokenizer replaces both spm sides and
+    // the CT2 model swaps. The DEFAULT profile is untouched.
+    let (spm_source_path, spm_target_path, ct2_dir) = match quality_dir {
+        Some(q) => (format!("{q}/sentencepiece.model"), format!("{q}/sentencepiece.model"), q.to_string()),
+        None => (format!("{hf}/source.spm"), format!("{hf}/target.spm"), ct2.to_string()),
+    };
+    let source_bytes = match std::fs::read(&spm_source_path) {
         Ok(b) => b,
         Err(e) => {
-            eprintln!("ambient-broker: source.spm: {e}");
+            eprintln!("ambient-broker: {spm_source_path}: {e}");
             return 3;
         }
     };
-    let target_bytes = match std::fs::read(format!("{hf}/target.spm")) {
+    let target_bytes = match std::fs::read(&spm_target_path) {
         Ok(b) => b,
         Err(e) => {
             eprintln!("ambient-broker: target.spm: {e}");
@@ -309,7 +324,7 @@ fn pipe_server_main(pipe: &str, hf: &str, ct2: &str) -> i32 {
             return 3;
         }
     };
-    let host = match ct2_bindings::Ct2Host::open(ct2) {
+    let host = match ct2_bindings::Ct2Host::open(&ct2_dir) {
         Ok(h) => h,
         Err(e) => {
             eprintln!("ambient-broker: ct2: {e}");
@@ -319,13 +334,17 @@ fn pipe_server_main(pipe: &str, hf: &str, ct2: &str) -> i32 {
     let engine = translation_core::decision::engine::DecisionEngine::new(
         translation_core::decision::engine::EngineConfig::default(),
     );
-    let broker = ambient_broker_lib::pipeline::Broker::new(
+    let mut broker = ambient_broker_lib::pipeline::Broker::new(
         engine,
         source_spm,
         target_spm,
         ambient_broker_lib::pipeline::Provider::Embedded(host),
     )
-    .with_model_dirs(hf.to_string(), ct2.to_string());
+    .with_model_dirs(hf.to_string(), ct2_dir.clone());
+    if quality_dir.is_some() {
+        broker = broker.with_madlad("madlad400-3b-mt@ct2-int8".to_string());
+        eprintln!("ambient-broker: QUALITY profile (MADLAD-400-3B)");
+    }
     let registry = Arc::new(Mutex::new(translation_core::session::SessionRegistry::new()));
     let shutdown = Arc::new(AtomicBool::new(false));
     // Ctrl+C => graceful stop.

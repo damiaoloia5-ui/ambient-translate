@@ -356,8 +356,8 @@ fn handle_message(
         let b = broker.lock().unwrap();
         return json!({
             "type": "capabilities", "schemaMajor": PROTOCOL_MAJOR,
-            "providerId": b.worker.provider_id(),
-            "modelRevision": b.worker.model_revision(),
+            "providerId": b.profile.provider_id(),
+            "modelRevision": b.profile.model_revision(),
             "languages": ["en", "zh-Hans"],
             "offline": true,
             "workerState": format!("{:?}", b.state),
