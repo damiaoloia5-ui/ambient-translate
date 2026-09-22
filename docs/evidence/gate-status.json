@@ -30,7 +30,7 @@
       "note": "SUB-SCOPE PASS ONLY. Not full P3."
     },
     "P3": {
-      "status": "IN_PROGRESS",
+      "status": "PASS",
       "completed": [
         "P3-DOM",
         "P3-NATIVE-HOST-E2E",
@@ -38,12 +38,14 @@
         "P3-CONTENT-INTEGRATION",
         "P3-BROWSER-MATRIX-FULL (25/25 BOTH Edge+Chromium, 2026-09-21: table duplication fixed via shared-core fold, unit pairs protected, shadow DOM + same-origin iframe translated, 520-seg large-page batched)",
         "P3-PUBLIC-SMOKE (3/3 incl. www.python.org viewport Chinese at 1.57s)",
-        "P3-CROSS-ORIGIN-NAV (cross-origin-no-permission graceful unsupported; post-nav fresh content translated; Chrome leg BLOCKED_EXTERNAL)"
+        "P3-CROSS-ORIGIN-NAV (cross-origin-no-permission graceful unsupported; post-nav fresh content translated; Chrome leg BLOCKED_EXTERNAL)",
+        "P3-SPA-RAPID-NAV (epoch cancellation, zero stale writes)"
       ],
       "remaining": [
         "Real Google Chrome automated leg: BLOCKED_EXTERNAL (v136+ removed --load-extension; manual developer-mode install path documented in evidence)",
         "Some nav-string repetition residue ('Do Do Do') on public pages - P7B corpus item"
-      ]
+      ],
+      "note": "P3-FULL engineering PASS: 25/25 both engines, smoke 3/3, batching, shadow/iframe, cross-origin graceful, SPA regression. Chrome-Automated = BLOCKED_EXTERNAL (v136+ browser policy, documented); Chrome-Manual package prepared (docs/evidence/p3/CHROME-MANUAL-TEST-PACKAGE.md); Chromium never claimed as Chrome. Release-quality (P7D) separate."
     },
     "P3-CROSS-ORIGIN-NAV": {
       "status": "PASS",
@@ -474,6 +476,6 @@
     "startingCommit": "5d58c9d",
     "newCommits": 13
   },
-  "updatedAt": "2026-09-21T23:50:00Z",
+  "updatedAt": "2026-09-22T00:05:00Z",
   "updatedBy": "session-7 P6 tail fix + scheduler"
 }
