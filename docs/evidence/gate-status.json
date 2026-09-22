@@ -490,6 +490,36 @@
         "P6 latency backlog (latency harness + scheduler tests)"
       ],
       "date": "2026-09-22"
+    },
+    "P13-2H-SOAK": {
+      "status": "PASS",
+      "scope": "120min sustained translation: 42951 translations, 0 errors, 2 broker restarts fully recovered, harness RAM converged (-3MB), broker RAM bounded (+7.4MB), latency +0.6ms",
+      "evidence": "runtime-data/smoke/p13-2h-soak.json"
+    },
+    "P13-MODEL-CORRUPTION": {
+      "status": "PASS",
+      "scope": "corrupted model bytes -> broker REJECTS to start (exit 3, clear diagnostics), production model verified intact",
+      "evidence": "runtime-data/smoke/p13-model-corruption.json"
+    },
+    "P9-ENGINEERING": {
+      "status": "PASS",
+      "scope": "GlobalTranslationService (AccessibilityService, user-enable-only, two-gate consent), OverlayWindowController (TYPE_ACCESSIBILITY_OVERLAY), PolicyHolder; 14 Android tests; emulator lifecycle+gating verified",
+      "evidence": "p9/p9-emulator-2026-09-22.json"
+    },
+    "P6-SILERO-WIRED": {
+      "status": "PASS",
+      "scope": "SileroVad C# ONNX (context mechanism found + implemented), VadFactory Silero=DEFAULT, EnergyVad FALLBACK; 4/4 tests, 107/107 suite",
+      "evidence": "apps/windows/Subtitle/SileroVad.cs + SileroVadTests"
+    },
+    "P7B-MADLAD-PROFILE": {
+      "status": "IN_PROGRESS",
+      "scope": "broker --quality-model-dir switches to MADLAD (provider identity + tag convention) but nonce tokens (PUA chars) incompatible with MADLAD tokenizer: BLEU 1.13 vs direct 58.22; honest limitation, profile needs nonce-compatible span scheme",
+      "evidence": "runtime-data/smoke/madlad-profile-regression.json"
+    },
+    "P12-PRIVACY": {
+      "status": "PASS",
+      "scope": "formal privacy doc: behavior-accurate, evidence-cited, Default Local Mode vs future BYOK clearly distinguished",
+      "evidence": "docs/release/PRIVACY.md"
     }
   },
   "release": {
@@ -504,6 +534,6 @@
     "startingCommit": "5d58c9d",
     "newCommits": 13
   },
-  "updatedAt": "2026-09-22T03:45:00Z",
+  "updatedAt": "2026-09-22T09:00:00Z",
   "updatedBy": "session-7 P6 tail fix + scheduler"
 }
