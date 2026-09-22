@@ -123,13 +123,19 @@ public sealed class PcmRingBuffer
 /// streaming ASR candidates (Zipformer/Whisper) do their own VAD in
 /// P6.3; this pre-gate avoids feeding silence to the model.
 /// </summary>
-public sealed class EnergyVad
+public sealed class EnergyVad : IVad
 {
     public double ThresholdRms { get; set; } = 0.01; // ~ -40dBFS
     public int HangoverMs { get; set; } = 300;
 
     private long _lastVoiceMs;
     private bool _wasVoice;
+
+    public void Reset()
+    {
+        _lastVoiceMs = 0;
+        _wasVoice = false;
+    }
 
     public bool Process(ReadOnlySpan<short> samples, uint sampleRate, long nowMs)
     {
