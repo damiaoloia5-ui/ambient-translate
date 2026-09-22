@@ -207,8 +207,9 @@
       "note": "Desktop Models Manager / Benchmark Infrastructure / Runtime profiles (P7.2-P7.3)"
     },
     "P7C": {
-      "status": "NOT_RUN",
-      "note": "requires P3-FULL PASS per DAG"
+      "status": "PASS",
+      "scope": "real Firefox E2E through shared extension + native host + broker",
+      "evidence": "p7c/p7c-firefox-2026-09-21.json"
     },
     "P7D": {
       "status": "BLOCKED_EXTERNAL",
@@ -454,6 +455,11 @@
       "status": "PASS",
       "scope": "30min continuous subtitle translation: RAM 19->21MB, latency drift -17.7ms, queue 0, 21510 translations, reply-content verified",
       "evidence": "p6/p6-soak-30min-2026-09-21.json"
+    },
+    "P7C-FIREFOX": {
+      "status": "PASS",
+      "scope": "REAL Gecko 155: translation (cjk 33), protected spans byte-exact, BILINGUAL mode, restore, dynamic DOM (37), local smoke (61) - shared code, adapter-only diff",
+      "evidence": "p7c/p7c-firefox-2026-09-21.json"
     }
   },
   "release": {
@@ -468,6 +474,6 @@
     "startingCommit": "5d58c9d",
     "newCommits": 13
   },
-  "updatedAt": "2026-09-21T21:10:00Z",
+  "updatedAt": "2026-09-21T23:50:00Z",
   "updatedBy": "session-7 P6 tail fix + scheduler"
 }
