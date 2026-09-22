@@ -29,5 +29,16 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
+        <!-- P9 Global Translation: accessibility service DECLARED but
+             never requested - the user enables it in system settings
+             only. Reader-only installs never activate it. -->
+        <service
+            android:name=".GlobalTranslationService"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>
