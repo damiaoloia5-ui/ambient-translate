@@ -462,6 +462,17 @@
       "status": "PASS",
       "scope": "REAL Gecko 155: translation (cjk 33), protected spans byte-exact, BILINGUAL mode, restore, dynamic DOM (37), local smoke (61) - shared code, adapter-only diff",
       "evidence": "p7c/p7c-firefox-2026-09-21.json"
+    },
+    "P12-PACKAGING": {
+      "status": "READY_TO_REVIEW",
+      "scope": "Windows self-contained 364MB (app+broker+CT2+ORT+models), Chromium+Firefox extension zips, Android release APK (unsigned - no keystore); SBOM UNKNOWN=0 NC=0",
+      "notRun": [
+        "MSI installer authoring",
+        "clean-machine install/uninstall/rollback",
+        "store signing/AAB",
+        "iOS (external)"
+      ],
+      "evidence": "p12/p12-packaging-2026-09-22.json"
     }
   },
   "release": {
@@ -476,6 +487,6 @@
     "startingCommit": "5d58c9d",
     "newCommits": 13
   },
-  "updatedAt": "2026-09-22T00:05:00Z",
+  "updatedAt": "2026-09-22T03:25:00Z",
   "updatedBy": "session-7 P6 tail fix + scheduler"
 }

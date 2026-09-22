@@ -1,0 +1,32 @@
+{
+  "gate": "P12-PACKAGING",
+  "date": "2026-09-22",
+  "status": "READY_TO_REVIEW (Windows/ChromeEdge/Firefox/Android engineering packages); iOS BLOCKED_EXTERNAL",
+  "packages": {
+    "windows": {
+      "path": "runtime-data/release/windows/",
+      "contents": "self-contained .NET10 win-x64 publish (211MB base) + ambient-broker.exe + ct2-host/ctranslate2 DLLs + onnxruntime + models (opus-mt CT2 80MB + PP-OCRv4 mobile 12MB) = 364MB total",
+      "installer": "directory package (portable); MSI/WiX authoring NOT_RUN - user-level installer packaging remains",
+      "verification": "assembled from the exact binaries used in the passing gates; clean-machine install/uninstall/rollback tests NOT_RUN (require a clean environment)"
+    },
+    "chromiumExtension": {
+      "path": "runtime-data/release/browser-extension-chromium.zip",
+      "contents": "MV3 dist (9KB) - load-unpacked / store review ready",
+      "nativeHost": "com.ambient_translate manifests + register scripts in tools/e2e/register_chrome_host.py; store CRX signing NOT_RUN (no store account)"
+    },
+    "firefoxExtension": {
+      "path": "runtime-data/release/browser-extension-firefox.zip",
+      "contents": "Firefox MV3 event-page variant (9KB) - verified on real Gecko 155 (P7C PASS)",
+      "nativeHost": "Mozilla-format manifest + firefox-host.bat wrapper (P7C-verified)"
+    },
+    "android": {
+      "path": "runtime-data/release/android-reader-unsigned.apk",
+      "contents": "release build 97.7MB (includes arm64+x86 .so + ORT + JNA); UNSIGNED",
+      "signing": "NOT_RUN (no keystore - external); AAB NOT_RUN (store packaging)",
+      "note": "models are loaded from device storage in the verified flow; asset-bundled model packaging is a release-polish item"
+    },
+    "ios": "BLOCKED_EXTERNAL (Apple toolchain)"
+  },
+  "sbom": "docs/release/SBOM.json + THIRD_PARTY_NOTICES.md (89 runtime crates, UNKNOWN=0, NC=0)",
+  "privacy": "behavior documented in evidence across gates: local-first, no cloud calls by default, no telemetry; formal privacy document is a release-doc item"
+}
