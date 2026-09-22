@@ -1,0 +1,9 @@
+{
+  "name": "com.ambient_translate",
+  "description": "Ambient Translate dev host (Firefox)",
+  "path": "D:\\AIProjects\\ambient-translate\\extensions\\browser-extension\\native-host\\firefox-host.bat",
+  "type": "stdio",
+  "allowed_extensions": [
+    "ambient-translate@local"
+  ]
+}
