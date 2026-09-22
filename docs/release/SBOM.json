@@ -1,0 +1,615 @@
+{
+  "generated": "2026-09-22",
+  "scope": "Rust workspace RUNTIME closure (cargo tree --edges normal) + native runtimes + models",
+  "rustCrates": [
+    {
+      "name": "ambient-broker",
+      "version": "0.1.0",
+      "license": "MIT OR Apache-2.0 (workspace crate)",
+      "inRuntime": true
+    },
+    {
+      "name": "ambient-cabi",
+      "version": "0.1.0",
+      "license": "MIT OR Apache-2.0 (workspace crate)",
+      "inRuntime": true
+    },
+    {
+      "name": "ambient-uniffi",
+      "version": "0.1.0",
+      "license": "MIT OR Apache-2.0 (workspace crate)",
+      "inRuntime": true
+    },
+    {
+      "name": "ambient-wasm",
+      "version": "0.1.0",
+      "license": "MIT OR Apache-2.0 (workspace crate)",
+      "inRuntime": true
+    },
+    {
+      "name": "anstyle",
+      "version": "1.0.14",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "anyhow",
+      "version": "1.0.104",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "askama",
+      "version": "0.13.1",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "askama_derive",
+      "version": "0.13.1",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "askama_parser",
+      "version": "0.13.0",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "basic-toml",
+      "version": "0.1.10",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "bytes",
+      "version": "1.12.1",
+      "license": "MIT",
+      "inRuntime": true
+    },
+    {
+      "name": "camino",
+      "version": "1.2.5",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "cargo-platform",
+      "version": "0.1.9",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "cargo_metadata",
+      "version": "0.19.2",
+      "license": "MIT",
+      "inRuntime": true
+    },
+    {
+      "name": "cfg-if",
+      "version": "1.0.4",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "clap",
+      "version": "4.6.6",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "clap_builder",
+      "version": "4.6.6",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "clap_derive",
+      "version": "4.6.4",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "clap_lex",
+      "version": "1.1.0",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "ct2-bindings",
+      "version": "0.1.0",
+      "license": "MIT OR Apache-2.0 (workspace crate)",
+      "inRuntime": true
+    },
+    {
+      "name": "either",
+      "version": "1.18.0",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "equivalent",
+      "version": "1.0.2",
+      "license": "Apache-2.0 OR MIT",
+      "inRuntime": true
+    },
+    {
+      "name": "fastrand",
+      "version": "2.5.0",
+      "license": "Apache-2.0 OR MIT",
+      "inRuntime": true
+    },
+    {
+      "name": "fs-err",
+      "version": "2.11.0",
+      "license": "MIT/Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "getrandom",
+      "version": "0.2.17",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "getrandom",
+      "version": "0.4.3",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "glob",
+      "version": "0.3.4",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "goblin",
+      "version": "0.8.2",
+      "license": "MIT",
+      "inRuntime": true
+    },
+    {
+      "name": "hashbrown",
+      "version": "0.14.5",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "hashbrown",
+      "version": "0.15.5",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "hashbrown",
+      "version": "0.17.1",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "heck",
+      "version": "0.5.0",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "indexmap",
+      "version": "2.14.2",
+      "license": "Apache-2.0 OR MIT",
+      "inRuntime": true
+    },
+    {
+      "name": "itertools",
+      "version": "0.12.1",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "itoa",
+      "version": "1.0.18",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "log",
+      "version": "0.4.34",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "memchr",
+      "version": "2.8.3",
+      "license": "Unlicense OR MIT",
+      "inRuntime": true
+    },
+    {
+      "name": "minimal-lexical",
+      "version": "0.2.1",
+      "license": "MIT/Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "nom",
+      "version": "7.1.3",
+      "license": "MIT",
+      "inRuntime": true
+    },
+    {
+      "name": "once_cell",
+      "version": "1.21.4",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "plain",
+      "version": "0.2.3",
+      "license": "MIT/Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "proc-macro2",
+      "version": "1.0.107",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "prost",
+      "version": "0.14.4",
+      "license": "Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "prost-derive",
+      "version": "0.14.4",
+      "license": "Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "quote",
+      "version": "1.0.47",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "rustc-hash",
+      "version": "2.1.3",
+      "license": "Apache-2.0 OR MIT",
+      "inRuntime": true
+    },
+    {
+      "name": "scroll",
+      "version": "0.12.0",
+      "license": "MIT",
+      "inRuntime": true
+    },
+    {
+      "name": "scroll_derive",
+      "version": "0.12.1",
+      "license": "MIT",
+      "inRuntime": true
+    },
+    {
+      "name": "semver",
+      "version": "1.0.28",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "serde",
+      "version": "1.0.229",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "serde_core",
+      "version": "1.0.229",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "serde_derive",
+      "version": "1.0.229",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "serde_json",
+      "version": "1.0.151",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "siphasher",
+      "version": "0.3.11",
+      "license": "MIT/Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "smawk",
+      "version": "0.3.3",
+      "license": "MIT",
+      "inRuntime": true
+    },
+    {
+      "name": "spm",
+      "version": "0.1.0",
+      "license": "MIT OR Apache-2.0 (workspace crate)",
+      "inRuntime": true
+    },
+    {
+      "name": "static_assertions",
+      "version": "1.1.0",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "strsim",
+      "version": "0.11.1",
+      "license": "MIT",
+      "inRuntime": true
+    },
+    {
+      "name": "syn",
+      "version": "2.0.119",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "syn",
+      "version": "3.0.5",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "tempfile",
+      "version": "3.27.0",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "textwrap",
+      "version": "0.16.3",
+      "license": "MIT",
+      "inRuntime": true
+    },
+    {
+      "name": "thiserror",
+      "version": "1.0.69",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "thiserror",
+      "version": "2.0.20",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "thiserror-impl",
+      "version": "1.0.69",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "thiserror-impl",
+      "version": "2.0.20",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "toml",
+      "version": "0.5.11",
+      "license": "MIT/Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "toml",
+      "version": "0.8.23",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "translation-core",
+      "version": "0.1.0",
+      "license": "MIT OR Apache-2.0 (workspace crate)",
+      "inRuntime": true
+    },
+    {
+      "name": "unicode-ident",
+      "version": "1.0.24",
+      "license": "(MIT OR Apache-2.0) AND Unicode-3.0",
+      "inRuntime": true
+    },
+    {
+      "name": "uniffi",
+      "version": "0.29.5",
+      "license": "MPL-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "uniffi_bindgen",
+      "version": "0.29.5",
+      "license": "MPL-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "uniffi_core",
+      "version": "0.29.5",
+      "license": "MPL-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "uniffi_internal_macros",
+      "version": "0.29.5",
+      "license": "MPL-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "uniffi_macros",
+      "version": "0.29.5",
+      "license": "MPL-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "uniffi_meta",
+      "version": "0.29.5",
+      "license": "MPL-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "uniffi_pipeline",
+      "version": "0.29.5",
+      "license": "MPL-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "uniffi_udl",
+      "version": "0.29.5",
+      "license": "MPL-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "weedle2",
+      "version": "5.0.0",
+      "license": "MIT",
+      "inRuntime": true
+    },
+    {
+      "name": "windows-link",
+      "version": "0.2.1",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "windows-sys",
+      "version": "0.59.0",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "windows-sys",
+      "version": "0.60.2",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "windows-sys",
+      "version": "0.61.2",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "windows-targets",
+      "version": "0.52.6",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "windows-targets",
+      "version": "0.53.5",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "windows_x86_64_msvc",
+      "version": "0.52.6",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "windows_x86_64_msvc",
+      "version": "0.53.1",
+      "license": "MIT OR Apache-2.0",
+      "inRuntime": true
+    },
+    {
+      "name": "winnow",
+      "version": "0.7.15",
+      "license": "MIT",
+      "inRuntime": true
+    },
+    {
+      "name": "zmij",
+      "version": "1.0.23",
+      "license": "MIT",
+      "inRuntime": true
+    }
+  ],
+  "excludedBuildOnly": 157,
+  "nativeRuntimes": [
+    {
+      "name": "ctranslate2",
+      "version": "4.8.2",
+      "license": "MIT",
+      "provenance": "pip wheel import-lib (runtime-data/ct2-sdk)"
+    },
+    {
+      "name": "onnxruntime",
+      "version": "1.22.0",
+      "license": "MIT",
+      "provenance": "nupkg LICENSE.txt verified 2026-09-20 (Windows + Android Maven)"
+    },
+    {
+      "name": "faster-whisper",
+      "version": "1.2.1",
+      "license": "MIT",
+      "provenance": "pip (ASR DEFAULT)"
+    },
+    {
+      "name": "sherpa-onnx",
+      "version": "1.13.8",
+      "license": "Apache-2.0",
+      "provenance": "pip (streaming FALLBACK candidate; NOT bundled in release)"
+    },
+    {
+      "name": ".NET",
+      "version": "10.0.401",
+      "license": "MIT (source) / Microsoft SDK binary terms",
+      "provenance": "self-contained publish pending P12-Windows"
+    },
+    {
+      "name": "silero-vad",
+      "version": "6.x",
+      "license": "MIT",
+      "provenance": "pip (VAD DEFAULT decision; managed-pipeline wiring pending)"
+    }
+  ],
+  "models": [
+    {
+      "id": "opus-mt-en-zh-ct2-int8",
+      "license": "Apache-2.0",
+      "manifest": "models/manifests/opus-mt-en-zh-ct2-int8.v2.json"
+    },
+    {
+      "id": "ppocr-en-mobile-ocr",
+      "license": "Apache-2.0 (weights); MIT (ORT)",
+      "manifest": "models/manifests/ppocr-en-mobile-ocr.json"
+    },
+    {
+      "id": "opus-mt-en-zh-onnx-mobile",
+      "license": "Apache-2.0",
+      "manifest": "runtime-data/models/opus-mt-en-zh-onnx/onnx-manifest.json"
+    },
+    {
+      "id": "sherpa-zipformer-streaming-en",
+      "license": "Apache-2.0",
+      "manifest": "models/manifests/sherpa-zipformer-en-2023-06-26.json",
+      "bundled": false
+    },
+    {
+      "id": "madlad400-3b-ct2",
+      "license": "Apache-2.0",
+      "manifest": "hf-mirror santhosh/madlad400-3b-ct2",
+      "bundled": false,
+      "note": "quality-profile candidate"
+    }
+  ],
+  "assertions": {
+    "unknownLicenseInRuntime": 0,
+    "ncIncompatible": 0,
+    "licenseRefProprietary": "workspace crates only (ours)"
+  },
+  "unknownDetail": []
+}
