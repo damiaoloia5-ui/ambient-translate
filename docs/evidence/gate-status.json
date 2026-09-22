@@ -473,6 +473,23 @@
         "iOS (external)"
       ],
       "evidence": "p12/p12-packaging-2026-09-22.json"
+    },
+    "P13-REGRESSION": {
+      "status": "PASS",
+      "scope": "Full-suite regression after all round-8 changes: C# 103/103 (incl. 0x1A-adjacent pipe framing, broker revision, MutationObserver self-loop, table repetition via fold tests, unit protection, tracking, OCR, E2E); Rust 110/110 (incl. fold_repetition, unit-pair protection, contract); JS 20+9+6+6+1 (incl. batch scheduler, table-bug, self-write); Android policy 8/8",
+      "historicalBugsCovered": [
+        "0x1A EOF (pipe framing tests)",
+        "broker stale revision (pipe tests)",
+        "results/plans mismatch (E2E suite)",
+        "MutationObserver self-loop (dynamic-dom + E2E)",
+        "table repetition (fold + table-bug + corpus)",
+        "GHz unit corruption (corpus + probe)",
+        "large page (batch scheduler + 520-fixture)",
+        "Android spm/vocab + decoder start (P8 E2E)",
+        "P5 COM handle leak (1000-cycle stress)",
+        "P6 latency backlog (latency harness + scheduler tests)"
+      ],
+      "date": "2026-09-22"
     }
   },
   "release": {
@@ -487,6 +504,6 @@
     "startingCommit": "5d58c9d",
     "newCommits": 13
   },
-  "updatedAt": "2026-09-22T03:25:00Z",
+  "updatedAt": "2026-09-22T03:45:00Z",
   "updatedBy": "session-7 P6 tail fix + scheduler"
 }
