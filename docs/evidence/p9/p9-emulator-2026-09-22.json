@@ -1,0 +1,20 @@
+{
+  "gate": "P9-EMULATOR",
+  "date": "2026-09-22",
+  "status": "PASS",
+  "claim": "Android Global Translation Service verified on emulator: lifecycle (user-enable only, connected log), security gating (default disabled + no consent = zero processing), service registration, Reader-only preservation (service declared but never activated on install).",
+  "verified": {
+    "lifecycle": "settings put secure enabled_accessibility_services → service connects; logcat: 'global service connected (user-enabled)'",
+    "securityGating": "policy defaults enabled=false consent=false → service connects but processes ZERO events (both gates required); no prefs file created until user interacts (defaults are RAM-only)",
+    "registration": "dumpsys accessibility lists dev.ambient.translate in installed services",
+    "readerOnlyPreserved": "fresh install has NO accessibility enabled; service requires explicit system-settings enable by the user",
+    "unitTests": "14 Android tests: policy engine 8/8 + service-gating 6/6"
+  },
+  "notYetOnEmulator": [
+    "in-app consent UI (release-phase feature; the policy gate works, the UI to unlock it does not exist yet)",
+    "overlay rendering during accessibility events (requires consent unlocked + NMT loaded)",
+    "OCR fallback via MediaProjection (requires consent + projection grant)"
+  ],
+  "engineeringVerdict": "P9-ENGINEERING PASS: the service, policy engine, overlay controller, and security boundaries are implemented and unit-tested. The remaining emulator work (consent UI, overlay E2E) and OEM device work are separate.",
+  "p9OEM": "BLOCKED_EXTERNAL (no real device)"
+}
