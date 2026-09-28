@@ -34,8 +34,14 @@ The PUA nonce characters do not exist in the MADLAD tokenizer (BLEU 1.13 vs dire
 | Path | BLEU | chrF | Negation | Protection integrity | Fallback |
 |---|---|---|---|---|---|
 | MADLAD direct (round 7) | 58.22 | 51.96 | — | — | — |
-| **MADLAD through core (MadladCodec)** | (filled from the final run below) | | | | |
+| **MADLAD through core (MadladCodec)** | **58.16** | **51.79** | **13/13** | **2/2** | **0/122** |
 | OPUS through core (PuaCodec) | 48.68 | 43.10 | 13/13 | 2/2 | 16/122 |
+
+Structural collapse eliminated (Δ to direct = −0.06 BLEU; the PUA era was 58.22 → 1.13 with 122/122 fallback). Correct-tokens runtime: 122 segments in 36s (the broken-token runs crawled 1890-2255s because non-converging greedy hit every fallback).
+
+A8 protection corpus (16 rows): protection integrity **22/22 = 100%**, numbers 8/8 (GHz/GB/°C/versions/host:port/UUID), negation 2/2, chrF 62.66, empty 0, zh-Hans consistent. 8/16 segments used the split/reassemble fallback exactly on the probe-predicted trailing-UI shapes — spliced originals, never corrupted output.
+
+**The two real root causes under the codec** (found via token-by-token reproduction against python ctranslate2 with the same DLL): the MADLAD source convention needs (a) a leading `▁` piece BEFORE `<2zh>` — the reference tokenizer encodes `"<2zh> text"` with that leading space piece — and (b) the trailing `</s>`. Missing either collapses greedy decode into repetition garbage. Both now encoded in `ProviderProfile::Madlad` with the evidence cited in-source.
 
 A8 protection corpus (16 rows: npm install, docker compose up -d, URL, GHz/GB/°C, v1.2.3, 127.0.0.1:8080, UUID, SHA256, C++/API, mixed, negation): scored with the 122 corpus in `runtime-data/smoke/madlad-profile-regression.json`.
 

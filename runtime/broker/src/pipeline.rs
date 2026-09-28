@@ -127,8 +127,15 @@ impl ProviderProfile {
                 out
             }
             ProviderProfile::Madlad { .. } => {
-                let mut out = vec!["<2zh>".to_string()];
+                // MADLAD source convention, EXACTLY as the reference
+                // tokenizer encodes "<2zh> text": a leading ▁ piece
+                // BEFORE the tag, then pieces, then </s>. Dropping the
+                // leading ▁ (or the eos) collapses the decode into
+                // repetition garbage — verified token-by-token against
+                // desktop python ctranslate2 2026-09-28.
+                let mut out = vec!["\u{2581}".to_string(), "<2zh>".to_string()];
                 out.extend(pieces);
+                out.push("</s>".to_string());
                 out
             }
         }
