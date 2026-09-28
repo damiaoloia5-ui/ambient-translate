@@ -29,12 +29,20 @@ public static class VadFactory
     public static string SileroModelPath(string repoRoot) =>
         System.IO.Path.Combine(repoRoot, "runtime-data", "models", "silero-vad", "silero_vad.onnx");
 
+    /// Installed-layout model location (MSI / staged release): the
+    /// model ships next to the exe under models\silero-vad\.
+    public static string InstalledSileroModelPath() =>
+        System.IO.Path.Combine(AppContext.BaseDirectory, "models", "silero-vad", "silero_vad.onnx");
+
     public sealed record VadSelection(IVad Vad, string EngineName, bool IsDefault);
 
     public static VadSelection Create(string? repoRoot = null)
     {
-        repoRoot ??= DefaultRepoRoot();
-        var model = SileroModelPath(repoRoot);
+        // Installed layout first (exe-relative), then the repo layout.
+        var installed = InstalledSileroModelPath();
+        var model = System.IO.File.Exists(installed)
+            ? installed
+            : SileroModelPath(repoRoot ?? DefaultRepoRoot());
         if (System.IO.File.Exists(model))
         {
             try
