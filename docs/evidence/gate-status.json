@@ -537,7 +537,7 @@
       "status": "PASS",
       "scope": "ProtectedSpanCodec refactor: core owns span selection + verification ladder, codec owns placeholder encoding. MadladCodec = ATX{nonce}X{seq:04d}XTA ASCII sentinels (probe round-2: 112 instances, 0 mutations, 0 duplications; trailing-UI deletion is format-independent -> guard reject + split/reassemble fallback). QualityGuard adds REORDERED_TOKEN. Broker fallback is codec-aware and uses profile tokenization. Desktop profile switch is real via the settings-file contract (provider/model/tokenizer/codec swap on broker restart)",
       "evidence": "core/translation-core/src/pipeline/codec.rs; runtime-data/smoke/madlad-placeholder-probe2.json; runtime/broker/src/settings.rs; apps/windows/Settings/AppSettings.cs; final three-way corpus comparison in madlad-profile-regression.json",
-      "note": "final corpus comparison scored after the batched rerun completes (madlad-rows sidecars are durable)"
+      "note": "final three-way scored 2026-09-28: direct 58.22 | through-core 58.16 (fallback 0/122) | OPUS-core 48.68; A8 corpus protection integrity 22/22"
     },
     "P12-PRIVACY": {
       "status": "PASS",
