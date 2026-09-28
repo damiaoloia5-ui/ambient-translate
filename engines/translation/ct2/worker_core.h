@@ -15,7 +15,7 @@ inline nlohmann::json worker_translate_json(
   using json = nlohmann::json;
   ctranslate2::TranslationOptions options;
   options.beam_size = 1;
-  options.max_decoding_length = 512;
+  options.max_decoding_length = 256;  // aligns the round-7 direct baseline + probes; 512 lets MADLAD greedy run long on a few inputs
   options.return_scores = false;
   // NOTE: greedy opus-mt short-input repetition loops ('Component' ->
   // '构成部分'x6) are folded POST-decode in translation-core
