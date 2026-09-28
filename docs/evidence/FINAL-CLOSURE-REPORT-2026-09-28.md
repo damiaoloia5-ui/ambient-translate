@@ -89,3 +89,6 @@ Full evidence: docs/evidence/P10-ENGINEERING-2026-09-28.md. Highlights:
 5. P11 Apple (Mac/Xcode/signing)
 6. Store signing (keystore/account) + AAB signing
 7. Clean VM / Windows Sandbox (needs elevation)
+
+## Security audit (post-closure)
+Mimosa static scan 2026-09-28 (normal depth, 22,987 files, seal sha256:0a6b42..): **zero findings in project source**; all 1,336 findings are inside `runtime-data/p2-tools-venv` third-party packages (tooling environment, not shipped code); 1 offline advisory matched a venv package. Verdict effect: none on the shipped product.
