@@ -1,0 +1,41 @@
+{
+  "modelId": "sherpa-zipformer-streaming-en-p10-android",
+  "providerId": "ort-zipformer-streaming-en",
+  "task": "asr",
+  "sourceLanguage": "en",
+  "variant": {
+    "targets": ["android-arm64", "android-x86_64"],
+    "quantization": "int8",
+    "estimatedSizeBytes": 72645534
+  },
+  "runtime": {
+    "name": "ONNX Runtime Android",
+    "version": "1.22.0",
+    "quantization": "int8",
+    "device": "cpu"
+  },
+  "upstream": {
+    "repository": "csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26 (k2-fsa)",
+    "host": "hf-mirror.com",
+    "license": "Apache-2.0",
+    "licenseVerifiedAt": "2026-09-21",
+    "streamingType": "STATEFUL_STREAMING"
+  },
+  "p10Protocol": {
+    "reference": "sherpa-onnx 1.13.8 desktop (pip, tuna mirror)",
+    "recovered": "45-frame windows with 13-frame overlap (shift 32), processed_lens=32k fed back via new_processed_lens, decoder y=[prev,cur] seeded [-1,0], one emission per frame, unk(2) treated as blank",
+    "validated": "2026-09-28 transcript-exact on runtime-data/asr/p10_test_en.wav (python prototype + Kotlin JVM test)"
+  },
+  "files": [
+    {"asset": "models/asr/encoder.int8.onnx", "sha256": "563fde436d16cf76", "sizeBytes": 71083163},
+    {"asset": "models/asr/decoder.int8.onnx", "sha256": "98da299f471e38bb", "sizeBytes": 1307236},
+    {"asset": "models/asr/joiner.int8.onnx", "sha256": "d944208d660d67c8", "sizeBytes": 259335},
+    {"asset": "models/asr/tokens.txt", "sha256": "49e3c2646595fd90", "sizeBytes": 5048},
+    {"asset": "models/vad/silero_vad.onnx", "sha256": "1a153a22f4509e29", "sizeBytes": 2327524, "license": "MIT"}
+  ],
+  "admissionStatus": "P10-ENGINEERING",
+  "admissionNotes": [
+    "On-device RTF measured on JVM leg only (0.172); emulator/device numbers pending",
+    "Same upstream artifact family as the desktop P6 fallback; license verified before download"
+  ]
+}
