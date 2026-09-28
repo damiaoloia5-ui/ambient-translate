@@ -21,6 +21,7 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
@@ -65,4 +66,11 @@ dependencies {
     // Windows nupkg LICENSE.txt; see models/manifests P8 mobile).
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.22.0")
     testImplementation("junit:junit:4.13.2")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test:rules:1.6.1")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    // Desktop JVM ORT for the P10 zipformer/silero E2E unit tests (the
+    // ai.onnxruntime API is runtime-agnostic; the app itself bundles
+    // onnxruntime-android above).
+    testImplementation("com.microsoft.onnxruntime:onnxruntime:1.22.0")
 }

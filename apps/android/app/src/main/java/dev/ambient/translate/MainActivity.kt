@@ -64,9 +64,13 @@ fun AmbientReaderApp(sharedUrl: String?) {
                             readerState = ReaderState.Reading(url)
                         }
                     },
+                    onSubtitle = { readerState = ReaderState.Subtitle },
                 )
                 is ReaderState.Reading -> ReaderScreen(
                     url = state.url,
+                    onBack = { readerState = ReaderState.Home },
+                )
+                is ReaderState.Subtitle -> SubtitleStartScreen(
                     onBack = { readerState = ReaderState.Home },
                 )
             }
@@ -77,6 +81,7 @@ fun AmbientReaderApp(sharedUrl: String?) {
 sealed class ReaderState {
     data object Home : ReaderState()
     data class Reading(val url: String) : ReaderState()
+    data object Subtitle : ReaderState()
 }
 
 @Composable
@@ -84,6 +89,7 @@ fun HomeScreen(
     url: String,
     onUrlChange: (String) -> Unit,
     onOpen: (String) -> Unit,
+    onSubtitle: () -> Unit = {},
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -107,6 +113,9 @@ fun HomeScreen(
             enabled = url.isNotBlank(),
         ) {
             Text("Open Reader")
+        }
+        OutlinedButton(onClick = onSubtitle) {
+            Text("实时字幕 (Live Subtitle)")
         }
     }
 }
@@ -265,5 +274,67 @@ fun isValidUrl(url: String): Boolean {
         scheme == "http" || scheme == "https"
     } catch (_: Exception) {
         false
+    }
+}
+
+/**
+ * P10 B3/B4/B14 start screen: BOTH sources are strictly user-initiated
+ * and independently authorized. Playback capture walks the system
+ * MediaProjection consent (activity result) and then starts the
+ * foreground service; the microphone requires RECORD_AUDIO granted
+ * here — a playback denial NEVER auto-switches to the microphone.
+ */
+@Composable
+fun SubtitleStartScreen(onBack: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val activity = context as? android.app.Activity
+    var status by remember { mutableStateOf("选择音频来源开始实时字幕。") }
+    val permissionState = remember { dev.ambient.translate.subtitle.CapturePermissionState() }
+
+    val projectionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        if (result.resultCode == android.app.Activity.RESULT_OK && result.data != null) {
+            if (permissionState.granted()) {
+                val svc = android.content.Intent(
+                    context, dev.ambient.translate.subtitle.SubtitleCaptureService::class.java)
+                    .putExtra(dev.ambient.translate.subtitle.SubtitleCaptureService.EXTRA_MODE, "playback")
+                    .putExtra(
+                        dev.ambient.translate.subtitle.SubtitleCaptureService.EXTRA_RESULT_CODE,
+                        result.resultCode)
+                    .putExtra(
+                        dev.ambient.translate.subtitle.SubtitleCaptureService.EXTRA_RESULT_DATA,
+                        result.data)
+                context.startForegroundService(svc)
+                status = "采集服务已启动（通知栏可停止）。"
+            }
+        } else {
+            permissionState.denied()
+            status = "系统授权被拒绝。不会自动重试，也不会自动切换到麦克风。"
+        }
+    }
+
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text("实时字幕 (P10)", fontSize = 22.sp)
+        Text(status, fontSize = 14.sp)
+        Button(onClick = onBack) { Text("返回") }
+        Button(onClick = {
+            if (permissionState.beginRequest()) {
+                val manager = context.getSystemService(
+                    android.content.Context.MEDIA_PROJECTION_SERVICE,
+                ) as android.media.projection.MediaProjectionManager
+                projectionLauncher.launch(manager.createScreenCaptureIntent())
+            } else if (permissionState.phase ==
+                dev.ambient.translate.subtitle.CapturePermissionState.Phase.DENIED
+            ) {
+                permissionState.userInitiatedRetry()
+                status = "已重置授权状态，请再次点击开始。"
+            }
+        }) {
+            Text("播放内录（需系统授权）")
+        }
     }
 }

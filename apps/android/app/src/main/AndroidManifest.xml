@@ -1,10 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- P8 Reader: INTERNET only. NO Accessibility, NO MediaProjection,
-         NO RECORD_AUDIO, NO SYSTEM_ALERT_WINDOW, NO camera, NO contacts.
-         Sensitive permissions are explicitly deferred to P9/P10. -->
+    <!-- P8 Reader: INTERNET only as a baseline. P9 adds the
+         accessibility service (user-enabled only). P10 adds the
+         live-subtitle capture service: FGS + mediaProjection type
+         (targetSdk 36 requirements) and RECORD_AUDIO for the
+         microphone mode, which the user must select explicitly —
+         playback-capture denial NEVER auto-switches to it. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:allowBackup="false"
@@ -40,5 +48,20 @@
                 <action android:name="android.accessibilityservice.AccessibilityService" />
             </intent-filter>
         </service>
+        <!-- P10 live subtitle capture: foreground service with the
+             mediaProjection type (targetSdk 36). Only ever started
+             from the user-initiated consent flow in MainActivity; the
+             STOP notification action is mandatory UI. -->
+        <service
+            android:name=".subtitle.SubtitleCaptureService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
+        <!-- P10 B14 microphone mode: separate service + microphone FGS
+             type so the platform enforces exactly the mic
+             prerequisites; independently user-authorized. -->
+        <service
+            android:name=".subtitle.MicrophoneSubtitleService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
     </application>
 </manifest>

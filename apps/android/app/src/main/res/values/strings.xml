@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Ambient Translate</string>
+    <!-- P10 live subtitle capture service -->
+    <string name="subtitle_capture_channel">实时字幕采集</string>
+    <string name="subtitle_capture_title">Ambient Translate 实时字幕运行中</string>
+    <string name="subtitle_capture_text">正在本地翻译播放的音频（不上传音频）</string>
+    <string name="subtitle_capture_stop">停止</string>
+    <!-- P10 source picker -->
+    <string name="subtitle_mode_playback">播放内录（需系统授权）</string>
+    <string name="subtitle_mode_microphone">麦克风（需录音权限，独立授权）</string>
 </resources>
