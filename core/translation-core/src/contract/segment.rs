@@ -413,6 +413,11 @@ pub struct PreparedRun {
     /// Placeholder id -> protected span id (for restore verification).
     pub token_map: BTreeMap<String, String>,
     pub nonce: String,
+    /// ProtectedSpanCodec id that encoded this run ("pua" | "madlad");
+    /// accept() rescans with the same codec. Defaults for artifacts
+    /// serialized before the field existed.
+    #[serde(default = "crate::pipeline::codec::default_codec_id")]
+    pub codec: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

@@ -1,0 +1,55 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <!-- Ambient Translate MSI (closure C): per-user install under
+       %LOCALAPPDATA%\Programs\AmbientTranslate. Payload = staged
+       release dir (WPF app self-contained + broker + CT2 + models).
+       HKCU native-messaging registrations for Edge/Chrome/Chromium
+       point at the shipped manifest; uninstall removes everything.
+
+       UpgradeCode is FIXED for the lifetime of the product; versions
+       follow Major.Minor.Build. -->
+  <Package Name="Ambient Translate"
+           Manufacturer="Ambient Translate (local build)"
+           Version="$(var.MsiVersion)"
+           UpgradeCode="7C1E9F5A-33D4-4B7E-9A20-5FE1B2C3D401"
+           Scope="perUser"
+           Compressed="yes"
+           Language="1033"
+           InstallerVersion="200">
+
+    <MajorUpgrade DowngradeErrorMessage="A newer Ambient Translate is already installed." />
+
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="AppIcon.exe" SourceFile="$(var.StageDir)/AmbientTranslate.Windows.exe" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.exe" />
+
+    <!-- INSTALLDIR under the per-user LocalAppData\Programs -->
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsSubdir" Name="Programs">
+        <Directory Id="INSTALLDIR" Name="AmbientTranslate" />
+      </Directory>
+    </StandardDirectory>
+
+    <Feature Id="Main" Title="Ambient Translate" Level="1">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentRef Id="NativeHostRegistrations" />
+    </Feature>
+
+    <!-- Native-messaging host registrations (per-user HKCU, matching
+         the hives the browser hosts documented in P3/P7 evidence).
+         The manifest path expands to the installed file at msiexec
+         time via the [#fileId] formatter. -->
+    <Component Id="NativeHostRegistrations" Directory="INSTALLDIR" Guid="8B2D0E4C-55A1-4C93-B7E6-1F0A2B3C4D55">
+      <RegistryValue Root="HKCU"
+                     Key="Software\Microsoft\Edge\NativeMessagingHosts\com.ambient_translate"
+                     Type="string" Value="[INSTALLDIR]com.ambient_translate.json" />
+      <RegistryValue Root="HKCU"
+                     Key="Software\Google\Chrome\NativeMessagingHosts\com.ambient_translate"
+                     Type="string" Value="[INSTALLDIR]com.ambient_translate.json" />
+      <RegistryValue Root="HKCU"
+                     Key="Software\Chromium\NativeMessagingHosts\com.ambient_translate"
+                     Type="string" Value="[INSTALLDIR]com.ambient_translate.json" />
+    </Component>
+  </Package>
+</Wix>

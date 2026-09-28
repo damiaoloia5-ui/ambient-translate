@@ -5,6 +5,7 @@ pub mod channel;
 pub mod native_host;
 pub mod pipe;
 pub mod pipeline;
+pub mod settings;
 
 #[cfg(windows)]
 pub use pipe::{

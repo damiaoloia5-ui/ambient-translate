@@ -6,11 +6,13 @@
 //! QualityGuard hard rejections that are decidable without a model.
 //! The semantic classifier that produces spans lands in Phase 2.
 
+pub mod codec;
 pub mod tokens;
 
 use crate::contract::errors::SegmentError;
 use crate::contract::segment::*;
 use crate::contract::validate_segment;
+use crate::pipeline::codec::{ProtectedSpanCodec, PuaCodec};
 
 /// Contract-level analyze. Returns the decision plus issues; never
 /// performs IO. Callers must have pre-filtered secure fields; a
@@ -64,8 +66,9 @@ pub fn analyze(seg: &TranslationSegment) -> Result<AnalyzeReport, SegmentError> 
 }
 
 /// Replace protected spans with nonce-bearing placeholder tokens and
-/// escape any literal occurrences of the token alphabet in the
+/// neutralize any literal occurrences of the token alphabet in the
 /// translatable remainder. Provider never sees the originals.
+/// Uses the default (PUA / OPUS-Marian) codec.
 pub fn prepare(
     request_id: &str,
     profile_id: &str,
@@ -74,6 +77,32 @@ pub fn prepare(
     glossary_snapshot_id: &str,
     deadline_mono_ms: u64,
     policy_version: &str,
+) -> Result<TranslationRequest, SegmentError> {
+    prepare_with_codec(
+        request_id,
+        profile_id,
+        segments,
+        caps,
+        glossary_snapshot_id,
+        deadline_mono_ms,
+        policy_version,
+        &PuaCodec,
+    )
+}
+
+/// Codec-parameterized prepare. Draws fresh nonces if the codec
+/// reports a collision between the translatable remainder and this
+/// request's placeholder alphabet (anti-forgery: a page can never
+/// inject a valid placeholder).
+pub fn prepare_with_codec(
+    request_id: &str,
+    profile_id: &str,
+    segments: &[TranslationSegment],
+    caps: &ProviderCapabilities,
+    glossary_snapshot_id: &str,
+    deadline_mono_ms: u64,
+    policy_version: &str,
+    codec: &dyn ProtectedSpanCodec,
 ) -> Result<TranslationRequest, SegmentError> {
     for seg in segments {
         let report = analyze(seg)?;
@@ -84,20 +113,49 @@ pub fn prepare(
         }
     }
 
-    let nonce = tokens::generate_nonce();
+    let mut nonce = tokens::generate_nonce();
     let mut prepared_runs = Vec::with_capacity(segments.len());
     let mut total_bytes = 0usize;
 
-    for seg in segments {
-        let (text, token_map) = tokens::tokenize(seg, &nonce)?;
-        total_bytes += text.len();
-        prepared_runs.push(PreparedRun {
-            segment_id: seg.id.clone(),
-            run_index: 0,
-            text,
-            token_map,
-            nonce: nonce.clone(),
-        });
+    // Bounded nonce redraws: a collision means the page text contains
+    // this exact sentinel; a fresh 32-bit nonce makes the next attempt
+    // collision-free with overwhelming probability.
+    for attempt in 0..8u32 {
+        let mut runs = Vec::with_capacity(segments.len());
+        let mut bytes = 0usize;
+        let mut collision = false;
+        for seg in segments {
+            match tokens::tokenize(seg, &nonce, codec) {
+                Ok((text, token_map)) => {
+                    bytes += text.len();
+                    runs.push(PreparedRun {
+                        segment_id: seg.id.clone(),
+                        run_index: 0,
+                        text,
+                        token_map,
+                        nonce: nonce.clone(),
+                        codec: codec.name().to_string(),
+                    });
+                }
+                Err(SegmentError::QualityRejected { ref code, .. }) if code == "NONCE_COLLISION" => {
+                    collision = true;
+                    break;
+                }
+                Err(e) => return Err(e),
+            }
+        }
+        if !collision {
+            prepared_runs = runs;
+            total_bytes = bytes;
+            break;
+        }
+        if attempt == 7 {
+            return Err(SegmentError::QualityRejected {
+                code: "NONCE_COLLISION".into(),
+                detail: "8 nonce redraws still collide with page text".into(),
+            });
+        }
+        nonce = tokens::generate_nonce();
     }
 
     if total_bytes > caps.max_batch_bytes as usize {

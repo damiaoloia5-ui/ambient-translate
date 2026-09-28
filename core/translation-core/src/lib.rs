@@ -23,5 +23,9 @@ pub use contract::{
     SemanticClass, SemanticKind, SemanticRole, Sensitivity, SensitivityStatus, SourceType,
     TranscriptState, TranslationRequest, TranslationResponse, TranslationSegment,
 };
-pub use pipeline::{accept, analyze, pipeline_fixture, prepare};
+pub use pipeline::codec::{
+    codec_by_name, default_codec_id, MadladCodec, ProtectedSpanCodec, PuaCodec, ScanItem,
+    DEFAULT_CODEC,
+};
+pub use pipeline::{accept, analyze, pipeline_fixture, prepare, prepare_with_codec};
 pub use session::{SessionRegistry, SessionStateError};

@@ -9,6 +9,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using AmbientTranslate.Windows.Ipc;
+using RadioButton = System.Windows.Controls.RadioButton;
 
 namespace AmbientTranslate.Windows.Panels;
 
@@ -64,6 +65,10 @@ public sealed class ModelsPanel : StackPanel
 
 public sealed class SettingsPanel : StackPanel
 {
+    private readonly RadioButton _defaultRadio;
+    private readonly RadioButton _qualityRadio;
+    private readonly TextBlock _status;
+
     public SettingsPanel()
     {
         Margin = new Thickness(8);
@@ -76,11 +81,85 @@ public sealed class SettingsPanel : StackPanel
         });
         Children.Add(new TextBlock
         {
-            Text = "语言对: 英语 → 简体中文\nProfile: CPU Baseline (int8)\n隐私: 本地优先，不上传\n\n完整设置面板在后续 Phase 补充。",
+            Text = "语言对: 英语 → 简体中文\n隐私: 本地优先，不上传",
             FontSize = 13,
             Margin = new Thickness(0, 12, 0, 0),
             Foreground = (Brush)System.Windows.Application.Current.Resources["TextSecondary"],
         });
+
+        Children.Add(new TextBlock
+        {
+            Text = "翻译质量档位 (Quality Profile)",
+            FontSize = 15,
+            FontWeight = FontWeights.SemiBold,
+            Margin = new Thickness(0, 16, 0, 6),
+            Foreground = (Brush)System.Windows.Application.Current.Resources["TextPrimary"],
+        });
+
+        var settings = AmbientTranslate.Windows.Settings.AppSettings.Load();
+        _defaultRadio = new RadioButton
+        {
+            Content = "默认 (OPUS-MT int8，交互速度)",
+            GroupName = "qualityProfile",
+            IsChecked = settings.QualityProfile != AmbientTranslate.Windows.Settings.AppSettings.QualityProfileValue,
+            Margin = new Thickness(0, 4, 0, 2),
+            FontSize = 13,
+        };
+        _qualityRadio = new RadioButton
+        {
+            Content = "高质量 (MADLAD-400-3B，速度较慢)",
+            GroupName = "qualityProfile",
+            IsChecked = settings.QualityProfile == AmbientTranslate.Windows.Settings.AppSettings.QualityProfileValue,
+            Margin = new Thickness(0, 2, 0, 2),
+            FontSize = 13,
+        };
+        _defaultRadio.Checked += (_, _) => Apply(AmbientTranslate.Windows.Settings.AppSettings.DefaultProfile);
+        _qualityRadio.Checked += (_, _) => Apply(AmbientTranslate.Windows.Settings.AppSettings.QualityProfileValue);
+        Children.Add(_defaultRadio);
+        Children.Add(_qualityRadio);
+
+        _status = new TextBlock
+        {
+            FontSize = 12,
+            Margin = new Thickness(0, 10, 0, 0),
+            TextWrapping = TextWrapping.Wrap,
+            Foreground = (Brush)System.Windows.Application.Current.Resources["TextSecondary"],
+        };
+        Children.Add(_status);
+        UpdateStatus(settings.QualityProfile);
+    }
+
+    /// <summary>Persist the selection; the broker consumes the same
+    /// file via --settings-file, so this genuinely switches provider /
+    /// model / tokenizer / protected-span codec on broker restart.</summary>
+    private void Apply(string profile)
+    {
+        var settings = AmbientTranslate.Windows.Settings.AppSettings.Load();
+        if (settings.QualityProfile == profile)
+        {
+            return;
+        }
+        settings.QualityProfile = profile;
+        try
+        {
+            settings.Save();
+            UpdateStatus(profile);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _status.Text = $"保存失败: {ex.GetType().Name}";
+        }
+    }
+
+    private void UpdateStatus(string profile)
+    {
+        var name = profile == AmbientTranslate.Windows.Settings.AppSettings.QualityProfileValue
+            ? "MADLAD-400-3B (高质量)"
+            : "OPUS-MT int8 (默认)";
+        _status.Text =
+            $"当前选择: {name}\n" +
+            $"已写入 {AmbientTranslate.Windows.Settings.AppSettings.SettingsPath}\n" +
+            "重启翻译服务 (broker) 后生效。";
     }
 }
 

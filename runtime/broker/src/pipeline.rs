@@ -134,6 +134,17 @@ impl ProviderProfile {
         }
     }
 
+    /// Protected-span codec for this profile: Marian carries PUA
+    /// placeholders (its spm round-trips them byte-exactly); MADLAD's
+    /// tokenizer mangles PUA, so it gets ASCII no-punctuation
+    /// sentinels (probe: tools/e2e/madlad_placeholder_probe2.py).
+    pub fn codec(&self) -> &'static dyn translation_core::ProtectedSpanCodec {
+        match self {
+            ProviderProfile::Marian { .. } => &translation_core::PuaCodec,
+            ProviderProfile::Madlad { .. } => &translation_core::MadladCodec,
+        }
+    }
+
     pub fn provider_id(&self) -> &str {
         match self {
             ProviderProfile::Marian { .. } => "ct2-opus-en-zh",
@@ -276,8 +287,8 @@ impl Broker {
                 &seg,
                 report,
                 "session",
-                self.worker.provider_id(),
-                self.worker.model_revision(),
+                self.profile.provider_id(),
+                self.profile.model_revision(),
                 1,
                 "",
             );
@@ -317,7 +328,7 @@ impl Broker {
 
         let caps = self.capabilities();
         let request_id = format!("req-{}", chrono_free_now());
-        let request = translation_core::prepare(
+        let request = translation_core::prepare_with_codec(
             &request_id,
             "cpu-baseline",
             &enriched,
@@ -325,6 +336,7 @@ impl Broker {
             "gloss-v1",
             120_000,
             "pv1",
+            self.profile.codec(),
         )?;
 
         // 3) Tokenize prepared runs per the active profile (Marian:
@@ -369,90 +381,106 @@ impl Broker {
         }
         let response = TranslationResponse {
             request_id: request_id.clone(),
-            provider_id: self.worker.provider_id().to_string(),
-            model_revision: self.worker.model_revision().to_string(),
+            provider_id: self.profile.provider_id().to_string(),
+            model_revision: self.profile.model_revision().to_string(),
             segments: response_segments,
             error: None,
         };
 
         // 6) Guard + render plan; per-segment fallback on rejection.
-        //    FINAL, guard-passed results enter the TM.
+        //    FINAL, guard-passed results enter the TM. The response
+        //    carries the WHOLE batch, so accept() must see the whole
+        //    originals slice (per-segment originals only match
+        //    single-segment requests — a batched response then fails
+        //    the id multiset check for every segment).
+        let guard_outcome =
+            translation_core::accept(&response, &request, &enriched, RenderMode::ReplaceText);
+        let plans_by_id: std::collections::BTreeMap<String, translation_core::RenderPlan> =
+            match guard_outcome {
+                Ok(plans) => plans
+                    .into_iter()
+                    .map(|p| (p.segment_id.clone(), p))
+                    .collect(),
+                Err(err) => {
+                    // Guard rejected (request-level): every segment
+                    // falls back with the same reason.
+                    for (slot, seg) in outcome_slots.iter().zip(enriched.iter()) {
+                        let run = request
+                            .prepared_runs
+                            .iter()
+                            .find(|r| r.segment_id == seg.id)
+                            .cloned()
+                            .unwrap_or_else(|| PreparedRun {
+                                segment_id: seg.id.clone(),
+                                run_index: 0,
+                                text: seg.raw_text.clone(),
+                                token_map: Default::default(),
+                                nonce: String::new(),
+                                codec: self.profile.codec().name().to_string(),
+                            });
+                        let (fallback_text, covered) = self.translate_unprotected_chunks(&run, seg)?;
+                        let _ = covered;
+                        outcomes[*slot].used_fallback = true;
+                        outcomes[*slot].fallback_reason = Some(format!("{err}"));
+                        outcomes[*slot].plan = Some(RenderPlan {
+                            segment_id: seg.id.clone(),
+                            expected_revision: seg.revision,
+                            expected_source_digest: format!("fb:{}", seg.raw_text.len()),
+                            mode: RenderMode::ReplaceText,
+                            runs: vec![translation_core::RenderRun {
+                                text: fallback_text,
+                                is_protected: false,
+                            }],
+                            geometry_version: 0,
+                            restore_token: format!("rt-fb:{request_id}:{}", seg.id),
+                        });
+                    }
+                    Default::default()
+                }
+            };
         for (slot, seg) in outcome_slots.iter().zip(enriched.iter()) {
             let outcome_idx = *slot;
-            match translation_core::accept(
-                &response,
-                &request,
-                std::slice::from_ref(seg),
-                RenderMode::ReplaceText,
-            ) {
-                Ok(mut plans) => {
-                    if let Some(plan) = plans.pop() {
-                        let rendered: String = plan.runs.iter().map(|r| r.text.as_str()).collect();
-                        self.memory
-                            .put(translation_core::decision::memory::TmEntry {
-                                key: translation_core::decision::memory::cache_key(
-                                    &translation_core::decision::memory::key_inputs_for(
-                                        seg,
-                                        &outcomes[outcome_idx].report,
-                                        "session",
-                                        self.worker.provider_id(),
-                                        self.worker.model_revision(),
-                                        1,
-                                        "",
-                                    ),
-                                ),
-                                translated_text: rendered,
-                                segment_id: seg.id.clone(),
-                                created_at_mono_ms: mono_now(),
-                                quality_pass: true,
-                            });
-                        outcomes[outcome_idx].plan = Some(plan);
-                    }
-                }
-                Err(err) => {
-                    // Safe-subspan fallback: translate the translatable
-                    // chunks WITHOUT protected tokens, splice originals.
-                    let run = request
-                        .prepared_runs
-                        .iter()
-                        .find(|r| r.segment_id == seg.id)
-                        .cloned()
-                        .unwrap_or_else(|| PreparedRun {
-                            segment_id: seg.id.clone(),
-                            run_index: 0,
-                            text: seg.raw_text.clone(),
-                            token_map: Default::default(),
-                            nonce: String::new(),
-                        });
-                    let (fallback_text, covered) = self.translate_unprotected_chunks(&run, seg)?;
-                    let _ = covered;
-                    outcomes[outcome_idx].used_fallback = true;
-                    outcomes[outcome_idx].fallback_reason = Some(format!("{err}"));
-                    outcomes[outcome_idx].plan = Some(RenderPlan {
+            if let Some(plan) = plans_by_id.get(&seg.id) {
+                let rendered: String = plan.runs.iter().map(|r| r.text.as_str()).collect();
+                self.memory
+                    .put(translation_core::decision::memory::TmEntry {
+                        key: translation_core::decision::memory::cache_key(
+                            &translation_core::decision::memory::key_inputs_for(
+                                seg,
+                                &outcomes[outcome_idx].report,
+                                "session",
+                                self.profile.provider_id(),
+                                self.profile.model_revision(),
+                                1,
+                                "",
+                            ),
+                        ),
+                        translated_text: rendered,
                         segment_id: seg.id.clone(),
-                        expected_revision: seg.revision,
-                        expected_source_digest: format!("fb:{}", seg.raw_text.len()),
-                        mode: RenderMode::ReplaceText,
-                        runs: vec![translation_core::RenderRun {
-                            text: fallback_text,
-                            is_protected: false,
-                        }],
-                        geometry_version: 0,
-                        restore_token: format!("rt-fb:{request_id}:{}", seg.id),
+                        created_at_mono_ms: mono_now(),
+                        quality_pass: true,
                     });
-                }
+                outcomes[outcome_idx].plan = Some(plan.clone());
             }
         }
         Ok(outcomes)
     }
 
-    /// Fallback: translate each unprotected text chunk separately (no
-    /// placeholder tokens) and splice the protected originals between.
+    /// Fallback ladder rung (docs/06): protected run split/reassemble.
+    /// Split the prepared text on its codec placeholders, translate
+    /// only the text chunks (no placeholders at all), splice the
+    /// protected originals byte-exactly between them. Protected bytes
+    /// never enter a path that could modify them. Profile-aware: the
+    /// chunk tokenization follows the active profile's convention
+    /// (Marian: pieces + </s>; MADLAD: <2zh> + pieces).
     fn translate_unprotected_chunks(
         &mut self,
         run: &PreparedRun,
         seg: &TranslationSegment,
     ) -> Result<(String, usize), PipelineError> {
+        let codec = translation_core::codec_by_name(&run.codec)
+            .unwrap_or(&translation_core::PuaCodec as &dyn translation_core::ProtectedSpanCodec);
+
         // Protected span originals by span id.
         let originals: std::collections::BTreeMap<String, String> = seg
             .protected_spans
@@ -460,12 +488,15 @@ impl Broker {
             .map(|s| (s.id.clone(), s.original.clone()))
             .collect();
 
-        // Split the prepared text on the placeholder tokens.
+        // Split the prepared text on the placeholder tokens. token_map
+        // keys are ascending seq strings (BTreeMap order == span
+        // order), matching how tokenize() emitted them.
         let mut chunks: Vec<Chunk> = Vec::new();
         let mut rest = run.text.as_str();
         let mut covered_spans = 0usize;
         for (seq, span_id) in run.token_map.iter() {
-            let token = format!("\u{E000}{}-{}\u{E001}", run.nonce, seq);
+            let seq_num: u32 = seq.parse().unwrap_or(u32::MAX);
+            let token = codec.placeholder(&run.nonce, seq_num);
             if let Some(pos) = rest.find(&token) {
                 if pos > 0 {
                     chunks.push(Chunk::Text(rest[..pos].to_string()));
@@ -481,7 +512,7 @@ impl Broker {
             chunks.push(Chunk::Text(rest.to_string()));
         }
 
-        // Translate only text chunks (batch).
+        // Translate only text chunks (batch), profile tokenization.
         let text_indices: Vec<usize> = chunks
             .iter()
             .enumerate()
@@ -493,13 +524,7 @@ impl Broker {
                 .iter()
                 .filter_map(|&i| match &chunks[i] {
                     Chunk::Text(t) if !t.trim().is_empty() => {
-                        let mut pieces: Vec<String> = self
-                            .source_spm
-                            .encode(t, false)
-                            .into_iter()
-                            .filter_map(|id| self.source_spm.piece(id).ok().map(str::to_string))
-                            .collect();
-                        pieces.push("</s>".into());
+                        let pieces = self.profile.to_tokens(&self.source_spm, t);
                         Some(json!({"id": i.to_string(), "tokens": pieces}))
                     }
                     _ => None,
@@ -552,7 +577,9 @@ fn decode_pieces(pieces: &[String]) -> String {
     const SPECIALS: [&str; 5] = ["<s>", "</s>", "<unk>", "<pad>", "<mask>"];
     let joined: String = pieces
         .iter()
-        .filter(|p| !SPECIALS.contains(&p.as_str()))
+        .filter(|p| {
+            !SPECIALS.contains(&p.as_str()) && !p.starts_with("<2")
+        })
         .cloned()
         .collect::<Vec<_>>()
         .concat();

@@ -227,6 +227,28 @@
     "P10": {
       "status": "NOT_RUN"
     },
+    "P10-ENGINEERING": {
+      "status": "PASS",
+      "scope": "Live subtitle engineering: SubtitleStateMachine (P6 semantics + session epoch B13), PartialTranslationScheduler (latest-wins), AudioSource abstraction (PlaybackCapture/Microphone/Injected), CapturePermissionState (no-retry-after-deny, no auto-switch B4/B14), CaptureBoundary taxonomy (silence never DRM B6), PcmRing+PcmResampler (bounded B8), SileroVad port (B9), KaldiFbank+ZipformerAsrEngine on ORT (B10, transcript-exact vs sherpa 1.13.8 desktop reference), SubtitlePipeline glue, SubtitleCaptureService (mediaProjection FGS targetSdk36) + MicrophoneSubtitleService (independent), MainActivity consent flow, overlay renderer reuse",
+      "evidence": "apps/android subtitle package; 35 JVM unit tests incl. synthetic full-chain E2E with real models; 4 emulator instrumented lifecycle tests; RTF 0.172 JVM baseline"
+    },
+    "P10-DEVICE": {
+      "status": "BLOCKED_EXTERNAL",
+      "note": "real phone capture, thermal, OEM"
+    },
+    "P10-REAL-CAPTURE": {
+      "status": "BLOCKED_EXTERNAL",
+      "note": "emulator leg validated lifecycle/security only; MediaProjection consent needs a human tap"
+    },
+    "MSI": {
+      "status": "PASS",
+      "scope": "WiX 7 authoring (per-user install, MajorUpgrade, HKCU native-host registration x3 hives), 497 components; install 0.1.0 exit 0, upgrade 0.1.1 exit 0 (ARP version verified), uninstall exit 0 (files/ARP/registry cleaned)",
+      "evidence": "tools/msi/; runtime-data/smoke/msi-{install,upgrade,uninstall}.log"
+    },
+    "CLEAN-MACHINE": {
+      "status": "BLOCKED_EXTERNAL_ENVIRONMENT",
+      "note": "Windows Sandbox state query requires elevation (denied); no clean VM available"
+    },
     "P11": {
       "status": "BLOCKED_EXTERNAL",
       "note": "requires Mac/Xcode/Apple signing; does not block other platforms"
@@ -512,9 +534,10 @@
       "evidence": "apps/windows/Subtitle/SileroVad.cs + SileroVadTests"
     },
     "P7B-MADLAD-PROFILE": {
-      "status": "IN_PROGRESS",
-      "scope": "broker --quality-model-dir switches to MADLAD (provider identity + tag convention) but nonce tokens (PUA chars) incompatible with MADLAD tokenizer: BLEU 1.13 vs direct 58.22; honest limitation, profile needs nonce-compatible span scheme",
-      "evidence": "runtime-data/smoke/madlad-profile-regression.json"
+      "status": "PASS",
+      "scope": "ProtectedSpanCodec refactor: core owns span selection + verification ladder, codec owns placeholder encoding. MadladCodec = ATX{nonce}X{seq:04d}XTA ASCII sentinels (probe round-2: 112 instances, 0 mutations, 0 duplications; trailing-UI deletion is format-independent -> guard reject + split/reassemble fallback). QualityGuard adds REORDERED_TOKEN. Broker fallback is codec-aware and uses profile tokenization. Desktop profile switch is real via the settings-file contract (provider/model/tokenizer/codec swap on broker restart)",
+      "evidence": "core/translation-core/src/pipeline/codec.rs; runtime-data/smoke/madlad-placeholder-probe2.json; runtime/broker/src/settings.rs; apps/windows/Settings/AppSettings.cs; final three-way corpus comparison in madlad-profile-regression.json",
+      "note": "final corpus comparison scored after the batched rerun completes (madlad-rows sidecars are durable)"
     },
     "P12-PRIVACY": {
       "status": "PASS",

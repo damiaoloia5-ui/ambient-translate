@@ -42,6 +42,13 @@ fn build_segment(id: &str, text: &str) -> translation_core::TranslationSegment {
 }
 
 pub fn run(hf_model_dir: &str, ct2_model_dir: &str) -> i32 {
+    run_with_profile(hf_model_dir, ct2_model_dir, None)
+}
+
+/// Profile-aware entry (A11): with a QUALITY (MADLAD) dir the spm
+/// sides and the CT2 model swap; broker activates the MADLAD profile
+/// (tokenizer convention + MadladCodec placeholders).
+pub fn run_with_profile(hf_model_dir: &str, ct2_model_dir: &str, quality_dir: Option<&str>) -> i32 {
     // Startup trace for native-messaging debugging: Edge surfaces no
     // host stderr to us, so append to %TEMP%\ambient-native.log.
     {
@@ -67,17 +74,30 @@ pub fn run(hf_model_dir: &str, ct2_model_dir: &str) -> i32 {
                 .and_then(|mut f| std::io::Write::write_all(&mut f, line.as_bytes()));
         }
     }
-    let source_bytes = match std::fs::read(format!("{hf_model_dir}/source.spm")) {
+    // QUALITY profile: MADLAD tokenizer (both sides) + CT2 model swap.
+    let (spm_source_path, spm_target_path, ct2_dir) = match quality_dir {
+        Some(q) => (
+            format!("{q}/sentencepiece.model"),
+            format!("{q}/sentencepiece.model"),
+            q.to_string(),
+        ),
+        None => (
+            format!("{hf_model_dir}/source.spm"),
+            format!("{hf_model_dir}/target.spm"),
+            ct2_model_dir.to_string(),
+        ),
+    };
+    let source_bytes = match std::fs::read(&spm_source_path) {
         Ok(b) => b,
         Err(e) => {
-            eprintln!("native-host: source.spm: {e}");
+            eprintln!("native-host: {spm_source_path}: {e}");
             return 3;
         }
     };
-    let target_bytes = match std::fs::read(format!("{hf_model_dir}/target.spm")) {
+    let target_bytes = match std::fs::read(&spm_target_path) {
         Ok(b) => b,
         Err(e) => {
-            eprintln!("native-host: target.spm: {e}");
+            eprintln!("native-host: {spm_target_path}: {e}");
             return 3;
         }
     };
@@ -95,7 +115,7 @@ pub fn run(hf_model_dir: &str, ct2_model_dir: &str) -> i32 {
             return 3;
         }
     };
-    let host = match ct2_bindings::Ct2Host::open(ct2_model_dir) {
+    let host = match ct2_bindings::Ct2Host::open(&ct2_dir) {
         Ok(h) => h,
         Err(e) => {
             eprintln!("native-host: ct2 open failed: {e}");
@@ -110,6 +130,9 @@ pub fn run(hf_model_dir: &str, ct2_model_dir: &str) -> i32 {
         target_spm,
         super::pipeline::Provider::Embedded(host),
     );
+    if quality_dir.is_some() {
+        broker = broker.with_madlad("madlad400-3b-mt@ct2-int8".to_string());
+    }
 
     let mut stdin = std::io::stdin();
     let mut stdout = std::io::stdout();

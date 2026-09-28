@@ -48,6 +48,10 @@ struct Args {
     /// QUALITY profile (MADLAD-400-3B): when set, the broker embeds
     /// this CT2 model instead and uses the MADLAD tag convention.
     quality_model_dir: Option<String>,
+    /// Desktop settings contract (A11): the Windows app's persisted
+    /// profile selection. "quality" resolves to the MADLAD model dir
+    /// (explicit --quality-model-dir wins if both are given).
+    settings_file: Option<String>,
 }
 
 fn parse_args() -> Result<Args, String> {
@@ -73,6 +77,7 @@ fn parse_args() -> Result<Args, String> {
         native_host: false,
         serve_pipe: None,
         quality_model_dir: None,
+        settings_file: None,
     };
     let mut pipe_name: Option<String> = None;
     let mut it = std::env::args().skip(1);
@@ -100,6 +105,10 @@ fn parse_args() -> Result<Args, String> {
                 let dir = it.next().ok_or("missing value")?;
                 args.quality_model_dir = Some(dir);
             }
+            "--settings-file" => {
+                let p = it.next().ok_or("missing value")?;
+                args.settings_file = Some(p);
+            }
             // Chrome/Edge append a parent-window handle argument to
             // native hosts on Windows; it is UI-only and ignored here.
             s if s.starts_with("--parent-window") => {}
@@ -125,6 +134,29 @@ fn build_segment(id: &str, text: &str) -> TranslationSegment {
     seg.id = id.into();
     seg.stable_key = format!("cli:{id}");
     seg
+}
+
+/// Merge the explicit --quality-model-dir flag with the --settings-file
+/// contract (explicit flag wins; settings "quality" falls back to the
+/// repo-layout default model dir).
+fn resolved_quality_dir(args: &Args) -> Option<String> {
+    if args.quality_model_dir.is_some() {
+        return args.quality_model_dir.clone();
+    }
+    let path = args.settings_file.as_deref()?;
+    match ambient_broker_lib::settings::resolve_profile(std::path::Path::new(path)) {
+        Ok(ambient_broker_lib::settings::ProfileSelection::Quality { model_dir }) => {
+            eprintln!(
+                "ambient-broker: settings file selected QUALITY profile (MADLAD-400-3B)"
+            );
+            Some(model_dir)
+        }
+        Ok(_) => None,
+        Err(e) => {
+            eprintln!("ambient-broker: settings: {e}; staying on DEFAULT profile");
+            None
+        }
+    }
 }
 
 fn main() {
@@ -155,7 +187,12 @@ fn main() {
     };
 
     if args.native_host {
-        std::process::exit(native_host::run(&args.hf_model_dir, &args.ct2_model_dir));
+        let quality = resolved_quality_dir(&args);
+        std::process::exit(native_host::run_with_profile(
+            &args.hf_model_dir,
+            &args.ct2_model_dir,
+            quality.as_deref(),
+        ));
     }
 
     #[cfg(windows)]
@@ -164,7 +201,7 @@ fn main() {
             pipe,
             &args.hf_model_dir,
             &args.ct2_model_dir,
-            args.quality_model_dir.as_deref(),
+            resolved_quality_dir(&args).as_deref(),
         ));
     }
     #[cfg(not(windows))]

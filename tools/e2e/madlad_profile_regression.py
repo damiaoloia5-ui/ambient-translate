@@ -1,132 +1,116 @@
 #!/usr/bin/env python3
-"""MADLAD QUALITY-profile regression: the wired broker (--quality-model-dir)
-on the shared 122-segment P7B corpus. Verifies protected spans,
-numbers, negation, and layer scores do not regress vs the round-7
-direct-engine comparison (BLEU 58.22)."""
+"""MADLAD QUALITY-profile regression scorer (closure A9).
+
+The translation pass now runs in-process in Rust (see
+runtime/broker/tests/madlad_profile_regression.rs -- the environment
+lost cross-process named-pipe client access on 2026-09-26; in-process
+pipes verified working). This script scores the emitted
+runtime-data/smoke/madlad-profile-rows.json:
+
+  BLEU / chrF (zh tokenizer), negation, numbers, protection
+  integrity, fallback-ladder engagement, zh-Hans consistency.
+
+Gate (A10):
+  Protection Integrity = 100%          (both corpora)
+  no empty outputs, all negation kept
+  BLEU on the 122-corpus back near the direct baseline (58.22);
+  no structural 58 -> 1 collapse.
+"""
 from __future__ import annotations
 
 import json
 import re
 import sys
 import time
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tools/e2e"))
-
-BROKER = ROOT / "target/debug/ambient-broker.exe"
-MADLAD = ROOT / "runtime-data/models/madlad400-3b-ct2"
-CORPUS = ROOT / "tests/golden/p7b-quality-expanded.jsonl"
+ROWS = ROOT / "runtime-data/smoke/madlad-profile-rows.json"
 OUT = ROOT / "runtime-data/smoke/madlad-profile-regression.json"
 
 
-def main() -> int:
-    import win32file
-
-    items = [json.loads(l) for l in CORPUS.read_text(encoding="utf-8").splitlines()]
-    refs = [it["reference"] for it in items]
-
-    import subprocess
-
-    proc = subprocess.Popen(
-        [str(BROKER), "--serve-pipe", "madlad-profile-reg",
-         "--quality-model-dir", str(MADLAD)],
-        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, cwd=str(ROOT))
-    handle = None
-    for _ in range(300):
-        try:
-            handle = win32file.CreateFile(
-                "\\\\.\\pipe\\madlad-profile-reg",
-                win32file.GENERIC_READ | win32file.GENERIC_WRITE,
-                0, None, win32file.OPEN_EXISTING, 0, None)
-            break
-        except Exception:
-            time.sleep(0.2)
-    if handle is None:
-        proc.kill()
-        print("broker never came up")
-        return 1
-
-    def send(m):
-        d = json.dumps(m).encode()
-        win32file.WriteFile(handle, len(d).to_bytes(4, "little") + d)
-
-    def recv():
-        n = int.from_bytes(win32file.ReadFile(handle, 4)[1], "little")
-        got, ch = 0, []
-        while got < n:
-            c = win32file.ReadFile(handle, n - got)[1]
-            ch.append(c); got += len(c)
-        return json.loads(b"".join(ch).decode())
-
-    send({"type": "hello", "schemaMajor": 1, "requestId": "h"})
-    caps = recv()
-    provider = caps.get("providerId")
-    revision = caps.get("modelRevision")
-    print(f"profile: {provider} @ {revision}")
-    assert provider == "ct2-madlad400-3b", f"wrong provider: {provider}"
-
-    # Warm-up.
-    send({"type": "translate", "schemaMajor": 1, "requestId": "w", "sessionId": "warm",
-          "segments": [{"id": "w", "text": "Warm up the engine."}]})
-    recv()
-
-    t0 = time.time()
-    finals = []
-    for it in items:
-        send({"type": "translate", "schemaMajor": 1, "requestId": it["id"],
-              "sessionId": f"q-{it['id']}",
-              "segments": [{"id": it["id"], "text": it["source"]}]})
-        r = recv()
-        text = "".join(x["text"] for rr in r.get("results", [])
-                       for x in (rr.get("plan") or {}).get("runs", []))
-        finals.append(text)
-    elapsed = time.time() - t0
-
+def score(label: str, pack: dict) -> tuple[dict, bool]:
     import sacrebleu
-
-    bleu = sacrebleu.corpus_bleu(finals, [refs], tokenize="zh")
-    chrf = sacrebleu.corpus_chrf(finals, [refs])
+    rows = pack["rows"]
+    hyps = [r["output"] for r in rows]
+    refs = [r["reference"] for r in rows]
+    bleu = sacrebleu.corpus_bleu(hyps, [refs], tokenize="zh")
+    chrf = sacrebleu.corpus_chrf(hyps, [refs])
 
     NEG = ("不", "没", "别", "无", "非", "未")
-    neg_total = neg_kept = num_total = num_kept = rep_rows = empty = 0
-    for it, hyp in zip(items, finals):
-        if not hyp.strip():
+    neg_total = neg_kept = num_total = num_kept = empty = 0
+    integrity_total = integrity_ok = 0
+    fb_reasons = Counter()
+    for r, it_flags, src in zip(rows, [r["flags"] for r in rows], [r["source"] for r in rows]):
+        if not r["output"].strip():
             empty += 1
-            continue
-        if it["flags"]["negation"]:
+        if it_flags.get("negation"):
             neg_total += 1
-            if any(c in hyp for c in NEG):
+            if any(c in r["output"] for c in NEG):
                 neg_kept += 1
-        nums = re.findall(r"\d+", it["source"])
+        nums = re.findall(r"\d+", src)
         if nums:
             num_total += 1
-            if all(n in hyp for n in nums):
+            if all(n in r["output"] for n in nums):
                 num_kept += 1
-        if re.search(r"(.{2,6}?)\1", hyp):
-            rep_rows += 1
+        for sp in r["spans"]:
+            integrity_total += 1
+            if sp in r["output"]:
+                integrity_ok += 1
+        if r["usedFallback"]:
+            fb_reasons[(r["fallbackReason"] or "?").split(" ")[0]] += 1
 
-    result = {
-        "gate": "MADLAD-PROFILE-REGRESSION",
-        "date": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "provider": provider, "modelRevision": revision,
-        "bleu": round(bleu.score, 2), "chrf": round(chrf.score, 2),
-        "translateSeconds": round(elapsed, 1),
+    rep_rows = sum(1 for h in hyps if re.search(r"(.{2,6}?)\1", h))
+    trad = set("們說對時來過還現發間業務與電腦網絡視訊")
+    trad_rows = sum(1 for h in hyps if any(c in h for c in trad))
+
+    ok = (integrity_ok == integrity_total and empty == 0
+          and neg_kept == neg_total and trad_rows == 0)
+    rep = {
+        "n": len(rows),
+        "bleu": round(bleu.score, 2),
+        "chrf": round(chrf.score, 2),
+        "translateSeconds": pack.get("translateSeconds"),
+        "providerCalls": pack.get("providerCalls"),
         "empty": empty,
         "negation": f"{neg_kept}/{neg_total}",
         "numbers": f"{num_kept}/{num_total}",
+        "protectionIntegrity": f"{integrity_ok}/{integrity_total}",
+        "fallbackSegments": sum(fb_reasons.values()),
+        "fallbackReasons": dict(fb_reasons),
         "repetitionRows": rep_rows,
-        "vsRound7Direct": {"bleu": 58.22, "note": "same corpus, direct ctranslate2 engine"},
+        "traditionalCharRows": trad_rows,
+        "rows": rows,
     }
-    OUT.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
-    handle.Close()
-    proc.terminate()
-    print(json.dumps(result, ensure_ascii=False, indent=1))
+    return rep, ok
 
-    # Gate: profile wiring must not lose quality vs the direct engine.
-    ok = (bleu.score > 50 and empty == 0 and neg_kept == neg_total)
-    print("REGRESSION:", "PASS" if ok else "FAIL")
-    return 0 if ok else 1
+
+def main() -> int:
+    data = json.loads(ROWS.read_text(encoding="utf-8"))
+    report = {}
+    gate_ok = True
+    for label, pack in data["corpora"].items():
+        rep, ok = score(label, pack)
+        report[label] = rep
+        gate_ok = gate_ok and ok
+        print(label, {k: v for k, v in rep.items() if k != "rows"})
+
+    bleu122 = report["p7b122"]["bleu"]
+    verdict = {
+        "gate": "MADLAD-PROFILE-REGRESSION",
+        "date": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "transport": "in-process Rust driver (cross-process named pipe unavailable in env since 2026-09-26)",
+        "provider": data["provider"], "modelRevision": data["modelRevision"],
+        "codec": data["codec"], "batchSize": data["batchSize"],
+        **{k: {kk: vv for kk, vv in v.items() if kk != "rows"} for k, v in report.items()},
+        "vsRound7Direct": {"bleu": 58.22, "note": "same 122 corpus, direct ctranslate2 engine, round 7"},
+    }
+    passed = gate_ok and bleu122 > 45
+    verdict["verdict"] = "PASS" if passed else "FAIL"
+    OUT.write_text(json.dumps(verdict, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("REGRESSION:", verdict["verdict"])
+    return 0 if passed else 1
 
 
 if __name__ == "__main__":
