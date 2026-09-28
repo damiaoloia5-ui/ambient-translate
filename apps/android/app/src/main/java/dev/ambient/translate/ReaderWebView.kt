@@ -271,12 +271,23 @@ fun ReaderWebView(
                 }
 
                 // Offline E2E: "inline:<base64-html>" loads page content
-                // without any network at all.
+                // without any network at all. A malformed payload must
+                // show an error page, never crash the app. The decoder
+                // normalizes URL-safe alphabet/padding so both standard
+                // and URL-safe base64 work.
                 if (url.startsWith("inline:")) {
                     val b64 = url.removePrefix("inline:")
-                    val html = String(
-                        android.util.Base64.decode(b64, android.util.Base64.URL_SAFE or android.util.Base64.NO_PADDING),
-                        Charsets.UTF_8)
+                    val html = try {
+                        val normalized = b64.replace('-', '+').replace('_', '/')
+                        String(
+                            android.util.Base64.decode(
+                                normalized,
+                                android.util.Base64.NO_WRAP),
+                            Charsets.UTF_8,
+                        )
+                    } catch (e: IllegalArgumentException) {
+                        "<html><body><p>[bad inline payload]</p></body></html>"
+                    }
                     loadDataWithBaseURL("about:blank", html, "text/html", "utf-8", null)
                 } else {
                     loadUrl(url)

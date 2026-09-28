@@ -55,22 +55,36 @@ struct Args {
 }
 
 fn parse_args() -> Result<Args, String> {
-    // Model defaults resolve relative to the repo root derived from
-    // this executable's location (.../target/debug -> repo), so the
-    // native host works regardless of the browser's working directory.
-    let repo_root = std::env::current_exe()
-        .ok()
-        .and_then(|p| p.ancestors().nth(3).map(|a| a.to_path_buf()))
-        .unwrap_or_default();
+    // Model defaults: repo layout first (exe at .../target/debug ->
+    // repo root), installed layout second (MSI/staged release ships
+    // models\<name> next to the exe) so the packaged broker runs
+    // without the repository present.
+    let default_dir = |repo_rel: &str, installed_rel: &str| -> String {
+        if let Some(root) = std::env::current_exe()
+            .ok()
+            .and_then(|p| p.ancestors().nth(3).map(|a| a.to_path_buf()))
+        {
+            let repo_path = root.join(repo_rel);
+            if repo_path.exists() {
+                return repo_path.to_string_lossy().into_owned();
+            }
+        }
+        let installed = std::env::current_exe()
+            .ok()
+            .and_then(|p| p.parent().map(|d| d.to_path_buf()))
+            .unwrap_or_default()
+            .join(installed_rel);
+        installed.to_string_lossy().into_owned()
+    };
     let mut args = Args {
-        hf_model_dir: repo_root
-            .join("runtime-data/models/opus-mt-en-zh-hf")
-            .to_string_lossy()
-            .into_owned(),
-        ct2_model_dir: repo_root
-            .join("runtime-data/models/opus-mt-en-zh-ct2")
-            .to_string_lossy()
-            .into_owned(),
+        hf_model_dir: default_dir(
+            "runtime-data/models/opus-mt-en-zh-hf",
+            "models/opus-mt-en-zh-hf",
+        ),
+        ct2_model_dir: default_dir(
+            "runtime-data/models/opus-mt-en-zh-ct2",
+            "models/opus-mt-en-zh-ct2",
+        ),
         input: None,
         text: None,
         out: String::new(),

@@ -186,6 +186,7 @@ fun ReaderScreen(
                 "window.__ambientReader && window.__ambientReader.render('$mode', $arr)", null)
         }
 
+        val appContext = androidx.compose.ui.platform.LocalContext.current
         LaunchedEffect(Unit) {
             coreStatus = try {
                 val v = TranslateEngine.core().contractVersion()
@@ -194,12 +195,12 @@ fun ReaderScreen(
                 "rust-core FAILED: ${e.message}"
             }
             nmtStatus = try {
-                val dir = java.io.File("/data/local/tmp/ambient-models")
-                if (dir.isDirectory) {
+                val dir = modelDirForNmt(appContext)
+                if (dir != null) {
                     TranslateEngine.initializeNmt(dir)
                     "nmt: ready ${OnnxNmtEngine.modelLoadMs}ms"
                 } else {
-                    "nmt: no models at ${dir.path}"
+                    "nmt: no models (neither dev dir nor assets)"
                 }
             } catch (e: Exception) {
                 "nmt FAILED: ${e.message}"
@@ -337,4 +338,34 @@ fun SubtitleStartScreen(onBack: () -> Unit) {
             Text("播放内录（需系统授权）")
         }
     }
+}
+
+/**
+ * NMT model directory resolution:
+ *  1. /data/local/tmp/ambient-models — the P8-era dev override (adb
+ *     push) still wins for local experiments.
+ *  2. filesDir/models-nmt — installed from the PACKAGED assets on
+ *     first run, so a plain APK install has working translation with
+ *     no external files (the shipped models are actually used).
+ */
+private fun modelDirForNmt(context: android.content.Context): java.io.File? {
+    val dev = java.io.File("/data/local/tmp/ambient-models")
+    if (dev.isDirectory && dev.resolve("encoder_model.onnx").isFile) return dev
+    val dest = java.io.File(context.filesDir, "models-nmt")
+    val marker = dest.resolve("vocab.json")
+    if (!marker.isFile) {
+        dest.mkdirs()
+        val needed = listOf(
+            "encoder_model.onnx", "decoder_model.onnx",
+            "source.spm", "target.spm", "vocab.json",
+        )
+        for (name in needed) {
+            val out = dest.resolve(name)
+            if (out.isFile) continue
+            context.assets.open("models/$name").use { input ->
+                out.outputStream().use { output -> input.copyTo(output) }
+            }
+        }
+    }
+    return if (marker.isFile) dest else null
 }

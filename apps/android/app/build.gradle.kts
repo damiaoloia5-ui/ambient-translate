@@ -69,6 +69,7 @@ dependencies {
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test:rules:1.6.1")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
     // Desktop JVM ORT for the P10 zipformer/silero E2E unit tests (the
     // ai.onnxruntime API is runtime-agnostic; the app itself bundles
     // onnxruntime-android above).

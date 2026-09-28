@@ -29,14 +29,23 @@ pub enum SettingsError {
     BadJson(String),
 }
 
-/// Repo-root default location of the MADLAD CT2 model, derived the
-/// same way main.rs derives model defaults (exe -> target -> repo).
+/// Default MADLAD CT2 model location: repo layout first, installed
+/// layout (models\madlad400-3b-ct2 next to the exe) second.
 pub fn default_quality_model_dir() -> Option<String> {
-    let root = std::env::current_exe()
+    if let Some(root) = std::env::current_exe()
         .ok()
-        .and_then(|p| p.ancestors().nth(3).map(|a| a.to_path_buf()))?;
-    let dir = root.join("runtime-data/models/madlad400-3b-ct2");
-    dir.to_str().map(str::to_string)
+        .and_then(|p| p.ancestors().nth(3).map(|a| a.to_path_buf()))
+    {
+        let dir = root.join("runtime-data/models/madlad400-3b-ct2");
+        if dir.exists() {
+            return dir.to_str().map(str::to_string);
+        }
+    }
+    let installed = std::env::current_exe()
+        .ok()
+        .and_then(|p| p.parent().map(|d| d.to_path_buf()))?
+        .join("models/madlad400-3b-ct2");
+    installed.to_str().map(str::to_string)
 }
 
 /// Read the profile selection from a settings file. A missing file or
