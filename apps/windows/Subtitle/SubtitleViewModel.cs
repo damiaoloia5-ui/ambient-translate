@@ -92,6 +92,8 @@ public sealed class SubtitleViewModel : INotifyPropertyChanged, IDisposable
         OnPropertyChanged(nameof(ModelStatus));
     }
 
+    private bool _starting;
+
     private void Toggle()
     {
         if (State == UiState.Listening)
@@ -103,40 +105,54 @@ public sealed class SubtitleViewModel : INotifyPropertyChanged, IDisposable
             SetAudio("系统声音：待检测");
             return;
         }
+        if (_starting) return; // ignore double-clicks during startup
+        _starting = true;
         State = UiState.Initializing;
         ErrorText = "";
-        try
-        {
-            _orchestrator = _orchestratorFactory();
-            _orchestrator.StateChanged += (s, err) =>
+        // Start loads models and negotiates with the translation
+        // service (seconds): keep the UI thread free or the window
+        // freezes and UI automation times out.
+        System.Windows.Threading.Dispatcher.CurrentDispatcher.InvokeAsync(
+            async () =>
             {
-                State = s switch
+                try
                 {
-                    SubtitleOrchestrator.RunState.Listening => UiState.Listening,
-                    SubtitleOrchestrator.RunState.Error => UiState.Error,
-                    SubtitleOrchestrator.RunState.Idle => UiState.Ready,
-                    _ => UiState.Initializing,
-                };
-                if (s == SubtitleOrchestrator.RunState.Listening)
-                {
-                    SetAudio("系统声音：已连接");
+                    var orch = _orchestratorFactory();
+                    orch.StateChanged += (s, err) =>
+                    {
+                        State = s switch
+                        {
+                            SubtitleOrchestrator.RunState.Listening => UiState.Listening,
+                            SubtitleOrchestrator.RunState.Error => UiState.Error,
+                            SubtitleOrchestrator.RunState.Idle => UiState.Ready,
+                            _ => UiState.Initializing,
+                        };
+                        if (s == SubtitleOrchestrator.RunState.Listening)
+                        {
+                            SetAudio("系统声音：已连接");
+                        }
+                        if (s == SubtitleOrchestrator.RunState.Error)
+                        {
+                            ErrorText = err ?? "未知错误，请重试";
+                            orch.Stop();
+                            if (ReferenceEquals(_orchestrator, orch)) _orchestrator = null;
+                        }
+                    };
+                    _orchestrator = orch;
+                    await System.Threading.Tasks.Task.Run(orch.Start);
                 }
-                if (s == SubtitleOrchestrator.RunState.Error)
+                catch (Exception ex)
                 {
-                    ErrorText = err ?? "未知错误，请重试";
-                    _orchestrator?.Stop();
+                    State = UiState.Error;
+                    ErrorText = ex.Message;
+                    _orchestrator?.Dispose();
                     _orchestrator = null;
                 }
-            };
-            _orchestrator.Start();
-        }
-        catch (Exception ex)
-        {
-            State = UiState.Error;
-            ErrorText = ex.Message;
-            _orchestrator?.Dispose();
-            _orchestrator = null;
-        }
+                finally
+                {
+                    _starting = false;
+                }
+            });
     }
 
     /// <summary>GUI shutdown path: stop the run; the shared
