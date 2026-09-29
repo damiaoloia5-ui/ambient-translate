@@ -46,7 +46,7 @@ public sealed class WasapiLoopbackCapture : IDisposable
         int GetService(ref Guid iid, [MarshalAs(UnmanagedType.IUnknown)] out object service);
     }
 
-    [ComImport, Guid("F294ACFC-3146-4483-A7BF-ADDCA7C260E2"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    [ComImport, Guid("C8ADBD64-E71E-48a0-A4DE-185C395CD317"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     private interface IAudioCaptureClient
     {
         int GetBuffer(out IntPtr data, out uint frames, out uint flags,
@@ -55,7 +55,7 @@ public sealed class WasapiLoopbackCapture : IDisposable
         int GetNextPacketSize(out uint frames);
     }
 
-    [ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    [ComImport, Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     private interface IMMDevice
     {
         int Activate(ref Guid iid, int clsCtx, IntPtr activationParams,
@@ -75,7 +75,12 @@ public sealed class WasapiLoopbackCapture : IDisposable
         int UnregisterEndpointNotificationCallback(IntPtr callback);
     }
 
-    [StructLayout(LayoutKind.Sequential)]
+    // mmreg.h WAVEFORMATEX uses MIDL pack(2): the struct is 18 bytes
+    // and EXTENSIBLE's SubFormat sits at offset 24. C# default
+    // packing rounds the nested WAVEFORMATEX to 20 bytes and shifts
+    // SubFormat to 28 — every SubFormat read was garbage (found via
+    // the P0F capture-format bisect, 2026-09-29).
+    [StructLayout(LayoutKind.Sequential, Pack = 2)]
     private struct WAVEFORMATEX
     {
         public ushort wFormatTag;
@@ -87,7 +92,7 @@ public sealed class WasapiLoopbackCapture : IDisposable
         public ushort cbSize;
     }
 
-    [StructLayout(LayoutKind.Sequential)]
+    [StructLayout(LayoutKind.Sequential, Pack = 2)]
     private struct WAVEFORMATEXTENSIBLE
     {
         public WAVEFORMATEX Format;
@@ -114,10 +119,64 @@ public sealed class WasapiLoopbackCapture : IDisposable
     private const int eRender = 0;
     private const int eConsole = 0;
     private static Guid IID_IAudioClient => new("1CB9AD4C-DBFA-4c32-B178-C2F568A703B2");
-    private static Guid IID_IAudioCaptureClient => new("F294ACFC-3146-4483-A7BF-ADDCA7C260E2");
+    private static Guid IID_IAudioCaptureClient => new("C8ADBD64-E71E-48a0-A4DE-185C395CD317");
     private static Guid CLSID_MMDeviceEnumerator => new("BCDE0395-E52F-467C-8E3D-C4579291692E");
 
     private const int REFTIMES_PER_SEC = 10000000;
+
+    /// KSDATAFORMAT_SUBTYPE_IEEE_FLOAT and SUBTYPE_PCM.
+    private static readonly Guid FloatSubFormat = new("00000003-0000-0010-8000-00aa00389b71");
+    private static readonly Guid PcmSubFormat = new("00000001-0000-0010-8000-00aa00389b71");
+
+    /// Sample encoding of the loopback mix format. This host reports
+    /// WAVE_FORMAT_EXTENSIBLE + PCM subformat, 32 bits per sample
+    /// (48kHz stereo, blockAlign 8) — NOT float and NOT 16-bit.
+    private enum SampleFormat
+    {
+        Pcm16,
+        Pcm32,
+        Float32,
+        Unsupported,
+    }
+
+    private static SampleFormat ClassifyFormat(IntPtr formatPtr)
+    {
+        var wfx = Marshal.PtrToStructure<WAVEFORMATEXTENSIBLE>(formatPtr);
+        switch (wfx.Format.wFormatTag)
+        {
+            case 0x0001: // WAVE_FORMAT_PCM
+                return wfx.Format.wBitsPerSample switch
+                {
+                    16 => SampleFormat.Pcm16,
+                    32 => SampleFormat.Pcm32,
+                    _ => SampleFormat.Unsupported,
+                };
+            case 0x0003: // WAVE_FORMAT_IEEE_FLOAT
+                return wfx.Format.wBitsPerSample == 32
+                    ? SampleFormat.Float32
+                    : SampleFormat.Unsupported;
+            case 0xFFFE: // WAVE_FORMAT_EXTENSIBLE
+                if (wfx.Format.cbSize >= 22)
+                {
+                    if (wfx.SubFormat == PcmSubFormat)
+                    {
+                        return wfx.Format.wBitsPerSample switch
+                        {
+                            16 => SampleFormat.Pcm16,
+                            32 => SampleFormat.Pcm32,
+                            _ => SampleFormat.Unsupported,
+                        };
+                    }
+                    if (wfx.SubFormat == FloatSubFormat && wfx.Format.wBitsPerSample == 32)
+                    {
+                        return SampleFormat.Float32;
+                    }
+                }
+                return SampleFormat.Unsupported;
+            default:
+                return SampleFormat.Unsupported;
+        }
+    }
 
     public PcmRingBuffer Ring { get; }
     public WasapiCaptureState State { get; } = new();
@@ -162,6 +221,7 @@ public sealed class WasapiLoopbackCapture : IDisposable
 
         IAudioClient? audioClient = null;
         object? captureClientObj = null;
+        var sampleFormat = SampleFormat.Unsupported;
 
         try
         {
@@ -187,6 +247,19 @@ public sealed class WasapiLoopbackCapture : IDisposable
             State.Channels = mixFormat.Format.nChannels;
 
             // 4. Initialize for loopback capture.
+            // The loopback mix format decides the per-packet
+            // conversion (this host: EXTENSIBLE+PCM 32-bit; others
+            // may report float32 or plain 16-bit). The ring's
+            // consumers expect 16-bit PCM stereo.
+            sampleFormat = ClassifyFormat(formatPtr);
+            if (sampleFormat == SampleFormat.Unsupported)
+            {
+                var dbg = Marshal.PtrToStructure<WAVEFORMATEXTENSIBLE>(formatPtr);
+                var detail = $"tag=0x{dbg.Format.wFormatTag:X4} bits={dbg.Format.wBitsPerSample} " +
+                             $"cbSize={dbg.Format.cbSize} sub={dbg.SubFormat}";
+                Marshal.FreeCoTaskMem(formatPtr);
+                throw new Exception($"unsupported loopback mix format ({detail})");
+            }
             var bufferDuration = REFTIMES_PER_SEC; // 1 second buffer
             var hr = audioClient.Initialize(
                 AUDCLNT_SHAREMODE_SHARED, AUDCLNT_STREAMFLAGS_LOOPBACK,
@@ -220,10 +293,51 @@ public sealed class WasapiLoopbackCapture : IDisposable
 
                     if (frames > 0 && (flags & 0x2) == 0) // not SILENT
                     {
-                        var bytes = (int)(frames * mixFormat.Format.nBlockAlign);
-                        var buffer = new byte[bytes];
-                        Marshal.Copy(data, buffer, 0, bytes);
-                        Ring.Write(buffer);
+                        var channels = (int)mixFormat.Format.nChannels;
+                        var sampleCount = (int)(frames * channels);
+                        byte[] pcmBytes;
+                        switch (sampleFormat)
+                        {
+                            case SampleFormat.Pcm16:
+                            {
+                                pcmBytes = new byte[sampleCount * 2];
+                                Marshal.Copy(data, pcmBytes, 0, pcmBytes.Length);
+                                break;
+                            }
+                            case SampleFormat.Pcm32:
+                            {
+                                // int32 interleaved -> int16 (arithmetic
+                                // shift keeps sign + the top bits).
+                                var ints = new int[sampleCount];
+                                Marshal.Copy(data, ints, 0, sampleCount);
+                                var pcm16 = new short[sampleCount];
+                                for (var i = 0; i < sampleCount; i++)
+                                {
+                                    pcm16[i] = (short)(ints[i] >> 16);
+                                }
+                                pcmBytes = new byte[pcm16.Length * 2];
+                                Buffer.BlockCopy(pcm16, 0, pcmBytes, 0, pcmBytes.Length);
+                                break;
+                            }
+                            case SampleFormat.Float32:
+                            {
+                                var floats = new float[sampleCount];
+                                Marshal.Copy(data, floats, 0, sampleCount);
+                                var pcm16 = new short[sampleCount];
+                                for (var i = 0; i < sampleCount; i++)
+                                {
+                                    pcm16[i] = (short)Math.Clamp(
+                                        floats[i] * 32768f, short.MinValue, short.MaxValue);
+                                }
+                                pcmBytes = new byte[pcm16.Length * 2];
+                                Buffer.BlockCopy(pcm16, 0, pcmBytes, 0, pcmBytes.Length);
+                                break;
+                            }
+                            default:
+                                pcmBytes = Array.Empty<byte>();
+                                break;
+                        }
+                        Ring.Write(pcmBytes);
                         State.TotalSamples += frames;
                     }
 

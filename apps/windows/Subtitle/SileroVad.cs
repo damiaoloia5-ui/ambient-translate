@@ -15,8 +15,8 @@ namespace AmbientTranslate.Windows.Subtitle;
 public sealed class SileroVad : IVad, IDisposable
 {
     private readonly InferenceSession _session;
-    private DenseTensor<float> _state;
-    private readonly Tensor<long> _sr;
+    private readonly float[] _state = new float[2 * 1 * 128];
+    private readonly long[] _srScalar = new long[1];
     private double _threshold;
     private readonly int _hangoverMs;
     private long _lastVoiceMs;
@@ -37,11 +37,7 @@ public sealed class SileroVad : IVad, IDisposable
         int sampleRate = 16000)
     {
         _session = new InferenceSession(modelPath);
-        _state = new DenseTensor<float>(new[] { 2, 1, 128 });
-        // Scalar sr input: ONNX Runtime accepts a 1-element tensor;
-        // the rank-0 semantics are handled by the model.
-        _sr = new DenseTensor<long>(new[] { 1 });
-        _sr[0] = sampleRate;
+        _srScalar[0] = sampleRate;
         _threshold = threshold;
         _hangoverMs = hangoverMs;
     }
@@ -56,12 +52,16 @@ public sealed class SileroVad : IVad, IDisposable
     /// stream restart).</summary>
     public void Reset()
     {
-        _state = new DenseTensor<float>(new[] { 2, 1, 128 });
+        Array.Clear(_state, 0, _state.Length);
         _pendingCount = 0;
         Array.Clear(_context, 0, _context.Length);
         _everVoiced = false;
         _lastVoiceMs = 0;
     }
+
+    /// <summary>Last inference probability (diagnostics; also lets
+    /// tests calibrate the threshold against real speech).</summary>
+    public double LastProbability { get; private set; }
 
     public bool Process(ReadOnlySpan<short> samples, uint sampleRate, long nowMs)
     {
@@ -77,6 +77,7 @@ public sealed class SileroVad : IVad, IDisposable
                 _pendingCount = 0;
             }
         }
+        LastProbability = maxProb;
 
         var voiced = maxProb >= _threshold;
         if (voiced)
@@ -103,24 +104,34 @@ public sealed class SileroVad : IVad, IDisposable
         {
             input[0, ContextSamples + i] = _pending[i];
         }
+        var state = new DenseTensor<float>(new[] { 2, 1, 128 });
+        for (var i = 0; i < _state.Length; i++)
+        {
+            // flat [2,1,128] -> strided
+            state[i / 128, (i % 128) / 128, i % 128] = _state[i];
+        }
+        // sr is a RANK-0 INT64 SCALAR in the v5 graph. Passing a [1]
+        // tensor silently corrupts the model (probabilities stay ~0.03
+        // on loud speech — found via the P0F E2E pump bisect,
+        // 2026-09-29). DenseTensor with empty dimensions = scalar.
+        var sr = new DenseTensor<long>(
+            new[] { _srScalar[0] }, Array.Empty<int>());
         var inputs = new List<NamedOnnxValue>
         {
             NamedOnnxValue.CreateFromTensor("input", input),
-            NamedOnnxValue.CreateFromTensor("state", _state),
-            NamedOnnxValue.CreateFromTensor("sr", _sr),
+            NamedOnnxValue.CreateFromTensor("state", state),
+            NamedOnnxValue.CreateFromTensor("sr", sr),
         };
-        var results = _session.Run(inputs);
+        using var results = _session.Run(inputs);
         var output = results.First(r => r.Name == "output").AsTensor<float>();
         var stateN = results.First(r => r.Name == "stateN").AsTensor<float>();
-        // Carry the new LSTM state (shape [2,1,128]).
-        var newState = new DenseTensor<float>(new[] { 2, 1, 128 });
+        // Carry the new LSTM state (shape [2,1,128]) into the flat array.
         for (var i = 0; i < 2; i++)
         for (var j = 0; j < 1; j++)
         for (var k = 0; k < 128; k++)
         {
-            newState[i, j, k] = stateN[i, j, k];
+            _state[i * 128 + j * 128 + k] = stateN[i, j, k];
         }
-        _state = newState;
         // Update the context: trailing ContextSamples of the input.
         for (var i = 0; i < ContextSamples; i++)
         {

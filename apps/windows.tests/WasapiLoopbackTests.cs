@@ -124,7 +124,9 @@ public class WasapiLoopbackTests
                 if (buf[i] != 0 || buf[i + 1] != 0) nonzero += 2;
             }
         }
-        Console.WriteLine($"DIAG rate={capture.State.SampleRate} bytes={total} nonzero={nonzero}");
+        Console.WriteLine(
+            $"DIAG state={capture.State.State} err={capture.State.LastError ?? "-"} " +
+            $"rate={capture.State.SampleRate} bytes={total} nonzero={nonzero}");
         Assert.True(nonzero > 1000,
             $"loopback captured only silence (bytes={total}, nonzero={nonzero})");
     }
