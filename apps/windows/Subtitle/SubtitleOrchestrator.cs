@@ -95,11 +95,10 @@ public sealed class SubtitleOrchestrator : IDisposable
                 _asr = _asrFactory();
                 _stateMachine = new SubtitleStateMachine();
                 _overlay = _overlayFactory();
-                var translator = _translator;
                 var sm = _stateMachine;
                 var overlay = _overlay;
                 _scheduler = new PartialTranslationScheduler((pending, ct) =>
-                    TranslateSegment(pending, translator, sm, overlay, ct));
+                    TranslateSegment(pending, sm, overlay, ct));
 
                 _asr.PartialTranscript += text =>
                 {
@@ -228,11 +227,14 @@ public sealed class SubtitleOrchestrator : IDisposable
 
     private async Task TranslateSegment(
         PendingTranslation pending,
-        ISubtitleTranslator translator,
         SubtitleStateMachine sm,
         ISubtitleOverlay overlay,
         CancellationToken ct)
     {
+        // Uses the CURRENT _translator field (not a captured one) so
+        // the recovery path's fresh connection serves later segments.
+        var translator = _translator
+            ?? throw new InvalidOperationException("translator disposed");
         try
         {
             var chinese = await translator.TranslateAsync(pending.Text, ct);
@@ -245,14 +247,38 @@ public sealed class SubtitleOrchestrator : IDisposable
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            // One automatic recovery attempt (broker may have died);
-            // further failures surface to the error state.
-            if (Interlocked.Increment(ref _recoveryAttempts) == 1 &&
-                await BrokerProcessManager.IsBrokerRespondingAsync())
+            // One automatic recovery attempt: rebuild the translation
+            // CONNECTION (the old one is dead) and retry once with a
+            // FRESH client. A second failure surfaces to the error
+            // state — never a silent retry loop.
+            if (Interlocked.Increment(ref _recoveryAttempts) == 1)
             {
-                var chinese = await translator.TranslateAsync(pending.Text, ct);
-                overlay.ShowLine(chinese, pending.Text, isFinal: true);
-                return;
+                try
+                {
+                    _translator?.Dispose();
+                    var fresh = _translatorFactory();
+                    _translator = fresh;
+                    var chinese = await fresh.TranslateAsync(pending.Text, ct);
+                    var (line2, ok2) = sm.FeedTranslation(
+                        pending.UtteranceId, chinese, isRefined: true, NowMs());
+                    if (ok2)
+                    {
+                        ChinesePartial?.Invoke(chinese);
+                        overlay.ShowLine(chinese, pending.Text, line2.IsFinal);
+                        FinalSubtitle?.Invoke(pending.Text, chinese);
+                    }
+                    return;
+                }
+                catch (Exception ex2) when (ex2 is not OperationCanceledException)
+                {
+                    _translator?.Dispose();
+                    _translator = null;
+                }
+            }
+            else
+            {
+                _translator?.Dispose();
+                _translator = null;
             }
             StateChanged?.Invoke(RunState.Error,
                 "翻译服务暂时无法连接，请点击“开始字幕”重试");

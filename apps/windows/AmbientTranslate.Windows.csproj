@@ -23,6 +23,12 @@
          LICENSE.txt (see models/manifests/ppocr-en-mobile-ocr.json). -->
     <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.22.0" />
     <PackageReference Include="org.k2fsa.sherpa.onnx" Version="1.13.8" />
+    <!-- Native onnxruntime.dll resolves to the sherpa runtime
+         package's build (1.28.2); empirically compatible with BOTH
+         the sherpa c-api (1.13.8) and Microsoft.ML.OnnxRuntime 1.22
+         managed (Silero session creation verified against it). Do
+         NOT pin it to the MLO 1.22 native — the sherpa c-api crashes
+         under the self-contained publish with that pairing. -->
     <PackageReference Include="org.k2fsa.sherpa.onnx.runtime.win-x64" Version="1.13.8" />
   </ItemGroup>
 </Project>

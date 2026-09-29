@@ -104,8 +104,10 @@ public class GoldenPipelineTests
         try
         {
             var eng = await englishSeen.Task.WaitAsync(cts.Token);
+            Console.WriteLine($"[golden] english partial: {eng}");
             Assert.Contains("RUN", Eng(eng).ToUpperInvariant());
             var zh = await chineseSeen.Task.WaitAsync(cts.Token);
+            Console.WriteLine($"[golden] chinese: {zh}");
             Assert.NotEqual("", zh.Trim());
             // Chinese must have shown up on the overlay seam too.
             Assert.Contains(overlay.Lines, l => l.Zh == zh);

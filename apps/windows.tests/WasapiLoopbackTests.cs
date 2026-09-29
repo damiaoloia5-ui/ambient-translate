@@ -1,3 +1,4 @@
+using System.IO;
 using AmbientTranslate.Windows.Subtitle;
 using Xunit;
 
@@ -92,5 +93,49 @@ public class WasapiLoopbackTests
         // No file operations in the capture path (verified by design).
         Assert.False(typeof(PcmRingBuffer).IsAssignableTo(typeof(System.IO.Stream)));
         Assert.False(typeof(PcmRingBuffer).GetMethod("Write")?.ReturnType == typeof(string));
+    }
+
+    // TEMP diagnostic (P0 debugging): does loopback see NON-ZERO
+    // samples while SoundPlayer plays the ASR fixture on the default
+    // output device? Distinguishes "system audio silent/muted" from
+    // pipeline bugs.
+    [Fact]
+    public void DIAG_loopback_sees_nonzero_samples_while_playing()
+    {
+        var root = FindRepoRoot();
+        var wav = Path.Combine(root, "runtime-data", "asr", "p10_test_en.wav");
+        if (!File.Exists(wav)) return;
+        using var capture = new WasapiLoopbackCapture();
+        capture.Start();
+        using (var player = new System.Media.SoundPlayer(wav))
+        {
+            player.PlaySync();
+        }
+        Thread.Sleep(500);
+        capture.Stop();
+        var buf = new byte[1 << 16];
+        int total = 0, nonzero = 0;
+        int n;
+        while ((n = capture.Ring.Read(buf)) > 0)
+        {
+            total += n;
+            for (var i = 0; i < n; i += 2)
+            {
+                if (buf[i] != 0 || buf[i + 1] != 0) nonzero += 2;
+            }
+        }
+        Console.WriteLine($"DIAG rate={capture.State.SampleRate} bytes={total} nonzero={nonzero}");
+        Assert.True(nonzero > 1000,
+            $"loopback captured only silence (bytes={total}, nonzero={nonzero})");
+    }
+
+    private static string FindRepoRoot()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Cargo.toml")))
+        {
+            dir = dir.Parent!;
+        }
+        return dir?.FullName ?? ".";
     }
 }
