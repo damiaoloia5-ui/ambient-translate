@@ -1,44 +1,55 @@
-using Color = System.Windows.Media.Color;
-using Brush = System.Windows.Media.Brush;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
+using AmbientTranslate.Windows.Subtitle;
+using Application = System.Windows.Application;
+using Brush = System.Windows.Media.Brush;
+using Color = System.Windows.Media.Color;
+using Orientation = System.Windows.Controls.Orientation;
+using SolidColorBrush = System.Windows.Media.SolidColorBrush;
 
 namespace AmbientTranslate.Windows;
 
 public partial class ShellWindow : Window
 {
-    private bool _translateOn;
-    private bool _subtitleOn;
-
-    private static readonly string RepoRoot = FindRepoRoot();
+    private readonly SubtitleViewModel _subtitleVm = new();
 
     public ShellWindow()
     {
         InitializeComponent();
-        UpdateStatus();
-    }
-
-    private static string FindRepoRoot()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Cargo.toml")))
+        _subtitleVm.PropertyChanged += (_, e) => Dispatcher.InvokeAsync(() =>
         {
-            dir = dir.Parent;
-        }
-        return dir?.FullName ?? AppContext.BaseDirectory;
+            if (e.PropertyName is nameof(SubtitleViewModel.StateText)
+                or nameof(SubtitleViewModel.ButtonText)
+                or nameof(SubtitleViewModel.ErrorText))
+            {
+                SyncSubtitleUi();
+            }
+        });
+        Loaded += (_, _) =>
+        {
+            _subtitleVm.RefreshModelStatus();
+            ModelStatus.Text = _subtitleVm.ModelStatus;
+            SyncSubtitleUi();
+        };
+        Closed += (_, _) => _subtitleVm.Dispose(); // subtitle stops; shared translation service keeps running
     }
 
-    private void UpdateStatus()
+    private void SyncSubtitleUi()
     {
-        var modelDir = Path.Combine(RepoRoot, "runtime-data", "models", "opus-mt-en-zh-ct2");
-        var modelPresent = File.Exists(Path.Combine(modelDir, "model.bin"));
-        StatusDot.Fill = modelPresent
-            ? new SolidColorBrush(Color.FromRgb(0x34, 0xD3, 0x99))
-            : new SolidColorBrush(Color.FromRgb(0x66, 0x66, 0x80));
-        StatusText.Text = modelPresent ? "本地模型就绪 (opus-mt-en-zh int8)" : "本地模型未检测";
+        ToggleSubtitle.Content = _subtitleVm.ButtonText;
+        StatusText.Text = _subtitleVm.HasError ? _subtitleVm.ErrorText : _subtitleVm.StateText;
+        StatusDot.Fill = _subtitleVm.State switch
+        {
+            SubtitleViewModel.UiState.Listening => new SolidColorBrush(Color.FromRgb(0x34, 0xD3, 0x99)),
+            SubtitleViewModel.UiState.Error => new SolidColorBrush(Color.FromRgb(0xF8, 0x71, 0x71)),
+            SubtitleViewModel.UiState.Initializing => new SolidColorBrush(Color.FromRgb(0xFB, 0xBF, 0x24)),
+            _ => new SolidColorBrush(Color.FromRgb(0x66, 0x66, 0x80)),
+        };
     }
+
+    private void ToggleSubtitle_Click(object sender, RoutedEventArgs e)
+        => _subtitleVm.StartStopCommand.Execute(null);
 
     private void NavList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
@@ -52,17 +63,50 @@ public partial class ShellWindow : Window
 
     private static object BuildPage(string tag) => tag switch
     {
-        "home" => Page("主页", "翻译总开关、当前 Profile 与最近活动。\n\n- Web 翻译：通过浏览器扩展连接本地 broker\n- 屏幕翻译：P5 提供（UIA 优先）\n- 实时字幕：P6 提供"),
-        "web" => Page("Web 翻译", "Chrome/Edge 扩展状态与站点开关。\n\n扩展通过 Native Messaging 连接本进程的 broker；未安装扩展时显示安装指引。"),
-        "screen" => Page("屏幕翻译", "全局屏幕翻译（P5）。\n\n结构化文本优先：浏览器 DOM > UI Automation > OCR 兜底；敏感窗口永不采集。"),
-        "subtitle" => Page("实时字幕", "实时字幕（P6）。\n\n选择合法系统音源，本地流式 ASR + 快速翻译，可修订字幕覆盖层。"),
-        "history" => Page("历史", "翻译历史（默认关闭；opt-in 后记录，可随时清除）。"),
-        "glossary" => Page("术语表", "三级术语（用户 > 领域 > 全局）；导入导出、冲突预览。"),
         "models" => new AmbientTranslate.Windows.Panels.ModelsPanel(),
         "settings" => new AmbientTranslate.Windows.Panels.SettingsPanel(),
-        "diagnostics" => new AmbientTranslate.Windows.Panels.DiagnosticsPanel(),
-        _ => Page("主页", string.Empty),
+        "web" => Page("网页翻译",
+            "在 Chrome / Edge 安装 Ambient Translate 扩展后，网页会自动连接本地翻译服务。\n\n扩展安装包位于安装目录的 extensions 文件夹中。"),
+        _ => BuildHomePage(),
     };
+
+    private static object BuildHomePage()
+    {
+        var stack = new StackPanel { Margin = new Thickness(0, 12, 0, 0) };
+        stack.Children.Add(new TextBlock
+        {
+            Text = "实时字幕",
+            FontSize = 22,
+            FontWeight = FontWeights.SemiBold,
+            Foreground = (Brush)Application.Current.Resources["TextPrimary"],
+        });
+        stack.Children.Add(new TextBlock
+        {
+            Text = "播放英文视频或音频，然后点击右上角的“开始字幕”。\n字幕会以中文显示在屏幕下方。",
+            FontSize = 14,
+            Margin = new Thickness(0, 10, 0, 18),
+            Foreground = (Brush)Application.Current.Resources["TextSecondary"],
+            LineHeight = 24,
+        });
+
+        var langs = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 12) };
+        langs.Children.Add(new TextBlock
+        {
+            Text = "源语言：English　　目标语言：简体中文",
+            FontSize = 13,
+            Foreground = (Brush)Application.Current.Resources["TextSecondary"],
+        });
+        stack.Children.Add(langs);
+
+        stack.Children.Add(new TextBlock
+        {
+            Text = "所有翻译和语音识别都在本机完成，不上传任何音频或文本。",
+            FontSize = 12,
+            Foreground = (Brush)Application.Current.Resources["TextSecondary"],
+            Margin = new Thickness(0, 4, 0, 0),
+        });
+        return stack;
+    }
 
     private static object Page(string title, string body) => new StackPanel
     {
@@ -74,27 +118,15 @@ public partial class ShellWindow : Window
                 Text = title,
                 FontSize = 22,
                 FontWeight = FontWeights.SemiBold,
-                Foreground = (Brush)System.Windows.Application.Current.Resources["TextPrimary"],
+                Foreground = (Brush)Application.Current.Resources["TextPrimary"],
             },
             new TextBlock
             {
                 Text = body,
                 FontSize = 13,
                 Margin = new Thickness(0, 12, 0, 0),
-                Foreground = (Brush)System.Windows.Application.Current.Resources["TextSecondary"],
+                Foreground = (Brush)Application.Current.Resources["TextSecondary"],
             },
         },
     };
-
-    private void ToggleTranslate_Click(object sender, RoutedEventArgs e)
-    {
-        _translateOn = !_translateOn;
-        ToggleTranslate.Content = _translateOn ? "翻译 ●开" : "翻译 开/关";
-    }
-
-    private void ToggleSubtitle_Click(object sender, RoutedEventArgs e)
-    {
-        _subtitleOn = !_subtitleOn;
-        ToggleSubtitle.Content = _subtitleOn ? "字幕 ●开" : "字幕 开/关";
-    }
 }

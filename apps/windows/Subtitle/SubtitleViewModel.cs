@@ -32,11 +32,11 @@ public sealed class SubtitleViewModel : INotifyPropertyChanged, IDisposable
     private static SubtitleOrchestrator CreateDefaultOrchestrator()
     {
         // Production wiring: REAL components only. No fake engines
-        // exist in this assembly by design. P0B/P0E replace this
-        // placeholder factory with the native-ASR + overlay wiring;
-        // until then the app shell cannot start subtitles (fail
-        // loudly rather than fake).
-        throw new NotSupportedException("字幕引擎尚未接入 (P0B/P0E)");
+        // exist in this assembly by design.
+        return new SubtitleOrchestrator(
+            asrFactory: () => new SherpaOnnxAsrEngine(),
+            overlayFactory: () => new OverlaySubtitleRenderer(),
+            translatorFactory: () => new BrokerTranslationClient());
     }
 
     public ICommand StartStopCommand { get; }

@@ -17,15 +17,10 @@
                            FontSize="16" FontWeight="SemiBold" Margin="8,0,0,16" />
                 <ListBox x:Name="NavList" Background="Transparent" BorderThickness="0"
                          Foreground="{StaticResource TextSecondary}" SelectionChanged="NavList_SelectionChanged">
-                    <ListBoxItem Content="🏠 Home" Tag="home" IsSelected="True" />
-                    <ListBoxItem Content="🌐 Web" Tag="web" />
-                    <ListBoxItem Content="🖥 Screen" Tag="screen" />
-                    <ListBoxItem Content="💬 Subtitle" Tag="subtitle" />
-                    <ListBoxItem Content="🕘 History" Tag="history" />
-                    <ListBoxItem Content="📖 Glossary" Tag="glossary" />
-                    <ListBoxItem Content="📦 Models" Tag="models" />
-                    <ListBoxItem Content="⚙ Settings" Tag="settings" />
-                    <ListBoxItem Content="🩺 Diagnostics" Tag="diagnostics" />
+                    <ListBoxItem Content="🏠 主页" Tag="home" IsSelected="True" />
+                    <ListBoxItem Content="🌐 网页翻译" Tag="web" />
+                    <ListBoxItem Content="📦 模型" Tag="models" />
+                    <ListBoxItem Content="⚙ 设置" Tag="settings" />
                 </ListBox>
             </StackPanel>
         </Border>
@@ -34,15 +29,15 @@
         <DockPanel Grid.Column="1">
             <Border DockPanel.Dock="Top" Background="{StaticResource SurfaceAlt}" Padding="12,8">
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="Quick Control" Foreground="{StaticResource TextSecondary}"
+                    <TextBlock Text="实时字幕" Foreground="{StaticResource TextSecondary}"
                                VerticalAlignment="Center" Margin="0,0,12,0" />
-                    <Button x:Name="ToggleTranslate" Content="翻译 开/关" Click="ToggleTranslate_Click"
-                            Padding="10,4" Margin="0,0,8,0" />
-                    <Button x:Name="ToggleSubtitle" Content="字幕 开/关" Click="ToggleSubtitle_Click"
-                            Padding="10,4" Margin="0,0,8,0" />
+                    <Button x:Name="ToggleSubtitle" Content="开始字幕" Click="ToggleSubtitle_Click"
+                            FontSize="14" Padding="16,6" Margin="0,0,12,0" />
                     <Ellipse x:Name="StatusDot" Width="10" Height="10" Fill="#FF666680"
-                             VerticalAlignment="Center" Margin="12,0,6,0" />
-                    <TextBlock x:Name="StatusText" Text="本地模型未检测" Foreground="{StaticResource TextSecondary}"
+                             VerticalAlignment="Center" Margin="4,0,6,0" />
+                    <TextBlock x:Name="StatusText" Text="准备就绪" Foreground="{StaticResource TextSecondary}"
+                               VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <TextBlock x:Name="ModelStatus" Text="" Foreground="{StaticResource TextSecondary}"
                                VerticalAlignment="Center" />
                 </StackPanel>
             </Border>
