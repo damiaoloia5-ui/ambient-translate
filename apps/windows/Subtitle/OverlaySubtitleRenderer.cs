@@ -35,7 +35,13 @@ public sealed class OverlaySubtitleRenderer : ISubtitleOverlay
 
     private void ShowWindow()
     {
-        _window = new OverlayWindow();
+        _window = new OverlayWindow
+        {
+            // Fixed marker title: never rendered (borderless tool
+            // window) but exposed to UI Automation so the product E2E
+            // and screen readers can identify THIS window precisely.
+            Title = "AmbientTranslateSubtitleOverlay",
+        };
         var area = SystemParameters.WorkArea;
         var width = area.Width * 0.70;
         var height = 120;
