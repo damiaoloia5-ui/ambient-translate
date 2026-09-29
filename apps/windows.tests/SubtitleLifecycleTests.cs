@@ -147,10 +147,11 @@ public class SubtitleLifecycleTests
 
     /// <summary>
     /// Regression (P0F): the decision engine legitimately returns
-    /// KEEP for segments it deems not-needing-translation (all-caps
-    /// fragments like "INSTALL" come back as action=KEEP with
-    /// plan:null — docs/06: not a failure, must not be retried). The
-    /// old parser crashed on the null plan (InvalidOperationException:
+    /// KEEP for segments it will not translate (URLs; formerly
+    /// all-caps fragments — now case-normalized by the client — come
+    /// back as action=KEEP with plan:null. docs/06: KEEP is a legal
+    /// "no translation needed" verdict, not a failure). The old
+    /// parser crashed on the null plan (InvalidOperationException:
     /// element of type Null), which surfaced in the installed GUI as
     /// "翻译服务暂时无法连接" within ~1s of listening.
     /// </summary>
@@ -162,12 +163,44 @@ public class SubtitleLifecycleTests
             return; // no broker on host: skip (P5Soak semantics)
         }
         using var translator = new BrokerTranslationClient();
-        var kept = await translator.TranslateAsync("INSTALL", CancellationToken.None);
-        Assert.Equal("INSTALL", kept); // KEEP renders the source, no throw
+        var kept = await translator.TranslateAsync("https://example.com", CancellationToken.None);
+        Assert.Equal("https://example.com", kept); // KEEP renders the source, no throw
         // The connection stays healthy: a translateable sentence works.
         var zh = await translator.TranslateAsync(
             "The compiler emits warnings for unused variables.", CancellationToken.None);
         Assert.False(string.IsNullOrWhiteSpace(zh));
         Assert.NotEqual("The compiler emits warnings for unused variables.", zh);
+    }
+
+    /// <summary>
+    /// Regression (P0F): the streaming ASR emits ALL-CAPS hypotheses;
+    /// the decision engine's acronym rule word-KEEPs caps tokens, so
+    /// raw caps input came back as mixed garbage ("中STARTLED至ADD").
+    /// NormalizeAsrCasing rewrites caps-only segments to sentence case
+    /// (mixed-case input like "NASA launched..." is untouched), and
+    /// the caps sentence must now translate substantially to Chinese.
+    /// </summary>
+    [Fact]
+    public async Task RealBroker_AllCapsAsrHypothesis_TranslatesInsteadOfKeepGarbage()
+    {
+        // Pure normalization cases (no broker needed).
+        Assert.Equal("Startled to add",
+            BrokerTranslationClient.NormalizeAsrCasing("STARTLED TO ADD"));
+        Assert.Equal("NASA launched the rocket",
+            BrokerTranslationClient.NormalizeAsrCasing("NASA launched the rocket"));
+        Assert.Equal("OK", BrokerTranslationClient.NormalizeAsrCasing("OK"));
+
+        if (!await BrokerProcessManager.IsBrokerRespondingAsync(600))
+        {
+            return; // no broker on host: skip (P5Soak semantics)
+        }
+        using var translator = new BrokerTranslationClient();
+        var caps = await translator.TranslateAsync(
+            "P M IN STARTLED TO ADD THE DEPENDENCIES BEFORE YOU START", CancellationToken.None);
+        // The reply must be substantially Chinese, not a pass-through
+        // of the caps source with sporadic single-character glue.
+        var cjk = caps.Count(c => char.IsBetween(c, '\u4e00', '\u9fff'));
+        Assert.True(cjk * 2 > caps.Length,
+            $"expected CJK-dominant translation, got: '{caps}'");
     }
 }

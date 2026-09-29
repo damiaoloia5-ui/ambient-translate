@@ -41,6 +41,7 @@ public sealed class BrokerTranslationClient : ISubtitleTranslator
     public async Task<string> TranslateAsync(
         string text, CancellationToken ct = default)
     {
+        text = NormalizeAsrCasing(text);
         await _inFlight.WaitAsync(ct);
         try
         {
@@ -112,6 +113,35 @@ public sealed class BrokerTranslationClient : ISubtitleTranslator
     /// <summary>Epoch bump so late broker replies are rejected by the
     /// server session semantics after a reconnect.</summary>
     public void AdvanceEpoch() => _epoch++;
+
+    /// <summary>
+    /// The streaming ASR model emits ALL-CAPS hypotheses, and the
+    /// decision engine's acronym rule word-KEEPs caps tokens
+    /// ("STARTLED TO ADD" -> "中STARTLED至ADD" garbage). When a
+    /// segment is almost entirely uppercase (the ASR shape), rewrite
+    /// it to sentence case so it translates as prose. Mixed-case
+    /// input — real acronyms like "NASA launched..." — is untouched.
+    /// </summary>
+    public static string NormalizeAsrCasing(string text)
+    {
+        var letters = 0;
+        var upper = 0;
+        foreach (var c in text)
+        {
+            if (!char.IsLetter(c)) continue;
+            letters++;
+            if (char.IsUpper(c)) upper++;
+        }
+        if (letters < 3 || upper * 100 < letters * 85) return text;
+        var chars = text.ToLowerInvariant().ToCharArray();
+        for (var i = 0; i < chars.Length; i++)
+        {
+            if (!char.IsLetter(chars[i])) continue;
+            chars[i] = char.ToUpperInvariant(chars[i]);
+            break;
+        }
+        return new string(chars);
+    }
 
     public void Dispose() => _client.Dispose();
 }
