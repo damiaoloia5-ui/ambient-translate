@@ -252,15 +252,24 @@ public sealed class SubtitleOrchestrator : IDisposable
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             Exception? ex2 = null;
-            // One automatic recovery attempt: rebuild the translation
-            // CONNECTION (the old one is dead) and retry once with a
-            // FRESH client. A second failure surfaces to the error
-            // state — never a silent retry loop.
+            // One automatic recovery attempt (P0 policy: broker crash
+            // auto-recovers ONCE; a second failure surfaces to the
+            // error state — never a silent retry loop). The broker
+            // may have DIED, not just dropped the connection: re-run
+            // EnsureRunning (reuse if alive, respawn if not) before
+            // building the fresh client. EnsureRunning spawns at most
+            // one process itself, and _recoveryAttempts caps the whole
+            // path at one attempt per run.
             if (Interlocked.Increment(ref _recoveryAttempts) == 1)
             {
                 try
                 {
                     _translator?.Dispose();
+                    if (_ensureBroker)
+                    {
+                        try { await _brokerManager.EnsureRunningAsync(TimeSpan.FromSeconds(20), ct); }
+                        catch { /* respawn failed: the fresh client below surfaces it */ }
+                    }
                     var fresh = _translatorFactory();
                     _translator = fresh;
                     var chinese = await fresh.TranslateAsync(pending.Text, ct);
