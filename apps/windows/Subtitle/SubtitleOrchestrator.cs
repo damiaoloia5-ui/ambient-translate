@@ -52,6 +52,10 @@ public sealed class SubtitleOrchestrator : IDisposable
     public bool IsRunning => _running;
     public int RecoveryAttempts => _recoveryAttempts;
 
+    /// <summary>Technical detail of the last translation failure (for
+    /// logs/diagnostics); the user-facing message stays clean.</summary>
+    public string? LastErrorDetail { get; private set; }
+
     public SubtitleOrchestrator(
         Func<IAsrEngine> asrFactory,
         Func<ISubtitleOverlay> overlayFactory,
@@ -247,6 +251,7 @@ public sealed class SubtitleOrchestrator : IDisposable
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
+            Exception? ex2 = null;
             // One automatic recovery attempt: rebuild the translation
             // CONNECTION (the old one is dead) and retry once with a
             // FRESH client. A second failure surfaces to the error
@@ -269,8 +274,9 @@ public sealed class SubtitleOrchestrator : IDisposable
                     }
                     return;
                 }
-                catch (Exception ex2) when (ex2 is not OperationCanceledException)
+                catch (Exception exInner) when (exInner is not OperationCanceledException)
                 {
+                    ex2 = exInner;
                     _translator?.Dispose();
                     _translator = null;
                 }
@@ -280,6 +286,9 @@ public sealed class SubtitleOrchestrator : IDisposable
                 _translator?.Dispose();
                 _translator = null;
             }
+            LastErrorDetail = $"first: {ex.GetType().Name}: {ex.Message}" +
+                (ex2 is null ? "" : $" | retry: {ex2.GetType().Name}: {ex2.Message}");
+            System.Diagnostics.Debug.WriteLine($"[subtitle] translation failed: {LastErrorDetail}");
             StateChanged?.Invoke(RunState.Error,
                 "翻译服务暂时无法连接，请点击“开始字幕”重试");
         }

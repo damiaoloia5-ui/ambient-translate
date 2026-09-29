@@ -27,6 +27,32 @@ public class GoldenPipelineTests
         public void Dispose() { }
     }
 
+    /// <summary>Diagnostics shim: logs every translation request
+    /// lifecycle (entry / duration / outcome) to expose hangs and
+    /// silent scheduler drops during live-audio runs.</summary>
+    private sealed class LoggingTranslator(ISubtitleTranslator inner) : ISubtitleTranslator
+    {
+        private int _seq;
+        public async Task<string> TranslateAsync(string text, CancellationToken ct = default)
+        {
+            var id = Interlocked.Increment(ref _seq);
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            Console.WriteLine($"[xlate#{id}] enter ({text.Length} chars) t={Environment.TickCount64}");
+            try
+            {
+                var zh = await inner.TranslateAsync(text, ct);
+                Console.WriteLine($"[xlate#{id}] ok {sw.ElapsedMilliseconds}ms: '{zh}'");
+                return zh;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[xlate#{id}] FAIL {sw.ElapsedMilliseconds}ms: {ex.GetType().Name}: {ex.Message}");
+                throw;
+            }
+        }
+        public void Dispose() => inner.Dispose();
+    }
+
     private static (string wav, bool ok) Fixtures()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
@@ -70,7 +96,7 @@ public class GoldenPipelineTests
                 return engine;
             },
             overlayFactory: () => overlay,
-            translatorFactory: () => new BrokerTranslationClient(),
+            translatorFactory: () => new LoggingTranslator(new BrokerTranslationClient()),
             brokerManager: brokerMgr,
             ensureBroker: false);
         orchestrator.EnglishPartial += t => englishSeen.TrySetResult(t);

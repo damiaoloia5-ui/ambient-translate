@@ -116,4 +116,58 @@ public class SubtitleLifecycleTests
         mgr.Dispose();
         Assert.True(await BrokerProcessManager.IsBrokerRespondingAsync(900));
     }
+
+    /// <summary>
+    /// Regression (P0F): the scheduler fire-and-forgets translation
+    /// requests as ASR partials arrive (~300ms apart under real
+    /// audio). Before serialization, overlapping requests on ONE
+    /// client disposed each other's connection mid-handshake and
+    /// interleaved pipe frames — the installed GUI failed within ~1s
+    /// of listening with "翻译服务暂时无法连接". Reproduce that shape:
+    /// concurrent requests on one client must ALL succeed and leave
+    /// the client usable.
+    /// </summary>
+    [Fact]
+    public async Task RealBroker_ConcurrentRequestsOnOneClient_AllSucceed()
+    {
+        if (!await BrokerProcessManager.IsBrokerRespondingAsync(600))
+        {
+            return; // no broker on host: skip (P5Soak semantics)
+        }
+        using var translator = new BrokerTranslationClient();
+        var text = "The compiler emits warnings for unused variables.";
+        var tasks = Enumerable.Range(0, 8)
+            .Select(_ => translator.TranslateAsync(text, CancellationToken.None));
+        var results = await Task.WhenAll(tasks); // throws on any failure
+        Assert.All(results, r => Assert.False(string.IsNullOrWhiteSpace(r)));
+        // The single connection must survive: next request still works.
+        var again = await translator.TranslateAsync("Version three is ready.", CancellationToken.None);
+        Assert.False(string.IsNullOrWhiteSpace(again));
+    }
+
+    /// <summary>
+    /// Regression (P0F): the decision engine legitimately returns
+    /// KEEP for segments it deems not-needing-translation (all-caps
+    /// fragments like "INSTALL" come back as action=KEEP with
+    /// plan:null — docs/06: not a failure, must not be retried). The
+    /// old parser crashed on the null plan (InvalidOperationException:
+    /// element of type Null), which surfaced in the installed GUI as
+    /// "翻译服务暂时无法连接" within ~1s of listening.
+    /// </summary>
+    [Fact]
+    public async Task RealBroker_KeepAction_PassesSourceThrough_NoError()
+    {
+        if (!await BrokerProcessManager.IsBrokerRespondingAsync(600))
+        {
+            return; // no broker on host: skip (P5Soak semantics)
+        }
+        using var translator = new BrokerTranslationClient();
+        var kept = await translator.TranslateAsync("INSTALL", CancellationToken.None);
+        Assert.Equal("INSTALL", kept); // KEEP renders the source, no throw
+        // The connection stays healthy: a translateable sentence works.
+        var zh = await translator.TranslateAsync(
+            "The compiler emits warnings for unused variables.", CancellationToken.None);
+        Assert.False(string.IsNullOrWhiteSpace(zh));
+        Assert.NotEqual("The compiler emits warnings for unused variables.", zh);
+    }
 }
