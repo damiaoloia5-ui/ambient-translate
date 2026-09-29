@@ -138,7 +138,10 @@ fn parse_args() -> Result<Args, String> {
     args.serve_pipe = pipe_name;
     if !args.native_host && args.input.is_none() && args.text.is_none() && args.serve_pipe.is_none()
     {
-        return Err("provide --text or --input".into());
+        // No mode arguments: default to serving the standard pipe so
+        // the desktop app can spawn this binary with zero arguments
+        // (its process-start surface is a fixed path, nothing else).
+        args.serve_pipe = Some("ambient-translate-broker".to_string());
     }
     Ok(args)
 }
