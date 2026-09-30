@@ -38,3 +38,13 @@ export const spmDecode: (handle: number, ids: Array<number>) => string;
 export const spmInfo: (handle: number) => string;
 export const spmFree: (handle: number) => void;
 export const mslProbe: (path: string, threadNum: number) => string;
+/** Load the NMT engine (enc/dec .ms + source.spm + vocab.json from
+ * filesDir). Returns "" on success or an error description. */
+export const nmtInit: (filesDir: string, threadNum: number) => string;
+/** Full on-device translation; returns Chinese text ('' on failure). */
+export const nmtTranslate: (text: string) => string;
+/** Async line (Rust worker thread — the main thread freezes the app
+ * watchdog on long predicts). Returns a job id; poll nmtFetch(job):
+ * '' = running, ''+text = done, '' = unknown job. */
+export const nmtTranslateAsync: (text: string) => number;
+export const nmtFetch: (job: string) => string;

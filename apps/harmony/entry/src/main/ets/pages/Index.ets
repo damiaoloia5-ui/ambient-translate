@@ -2,7 +2,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { fileIo } from '@kit.CoreFileKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { common } from '@kit.AbilityKit';
-import { contractVersion, spmLoad, spmInfo, spmEncode, spmEncodePieces, spmDecode, spmFree, mslProbe } from 'libambient_napi.so';
+import { contractVersion, spmLoad, spmInfo, spmEncode, spmEncodePieces, spmDecode, spmFree, mslProbe, nmtInit, nmtTranslateAsync, nmtFetch } from 'libambient_napi.so';
 import { NmtEngine } from '../nmt/NmtEngine';
 
 enum SubtitleState {
@@ -54,8 +54,8 @@ struct Index {
     return path;
   }
 
-  /** HOS-NMT-SMOKE: real MindSpore inference on-device, compared
-   * against the desktop fp32 reference (HOS_NMT_BASELINE). */
+  /** HOS-NMT-SMOKE: full on-device translation via the Rust engine
+   * (MindSpore NDK C API) compared to the desktop baseline. */
   async runNmtCheck(): Promise<void> {
     try {
       const ctx = this.getUIContext().getHostContext();
@@ -63,42 +63,46 @@ struct Index {
         this.nmtCheck = '翻译自检：无法获取上下文';
         return;
       }
+      await this.copyRawfile(ctx, 'nmt_enc64.ms');
+      await this.copyRawfile(ctx, 'nmt_dec64.ms');
+      await this.copyRawfile(ctx, 'source.spm');
+      await this.copyRawfile(ctx, 'vocab.json');
       const t0 = Date.now();
-      const spmPath = await this.copyRawfile(ctx, 'source.spm');
-      const handle = spmLoad(spmPath);
-      if (handle === 0) {
-        this.nmtCheck = '翻译自检：分词模型加载失败';
+      const initErr: string = nmtInit(ctx.filesDir, 1);
+      const initMs = Date.now() - t0;
+      if (initErr !== '' && initErr !== 'already') {
+        this.nmtCheck = `翻译自检：引擎初始化失败 ${initErr}`;
+        hilog.error(0x0000, 'AmbientTag', 'nmtInit failed: %{public}s', initErr);
         return;
       }
-      await this.copyRawfile(ctx, 'nmt_decf.ms');
-      await this.copyRawfile(ctx, 'nmt_enc.ms');
-      await this.copyRawfile(ctx, 'nmt_decf.ms');
-      await this.copyRawfile(ctx, 'vocab.json');
-      // Native MSL probe FIRST (bypasses the ArkTS binding layer):
-      // if this returns, the binding is the hang, not the runtime.
-      const probeJ: string = mslProbe(`${ctx.filesDir}/nmt_enc.ms`, 1);
-      hilog.info(0x0000, 'AmbientTag', 'MSL_NATIVE_PROBE %{public}s', probeJ);
-      this.nmtCheck = `原生探针：${probeJ.slice(0, 90)}`;
-      const r: string = mslProbe(`${ctx.filesDir}/nmt_decf.ms`, 1);
-      hilog.info(0x0000, 'AmbientTag', 'MSL_OP_DEC %{public}s', r);
-      const engine = new NmtEngine(spmLoad, spmEncodePieces);
-      await engine.initialize(ctx.filesDir);
-      const loadMs = Date.now() - t0;
       const t1 = Date.now();
-      const zh = await engine.translate(FIXTURE, handle);
-      const inferMs = Date.now() - t1;
-      const cjk = zh.split('').filter(c => c >= '\u4e00' && c <= '\u9fff').length;
-      const ok = zh === HOS_NMT_BASELINE;
-      this.nmtCheck = `翻译自检${ok ? '通过' : (cjk >= 4 ? '部分' : '失败')}：` +
-        `加载${loadMs}ms 翻译${inferMs}ms “${zh.slice(0, 24)}”`;
-      hilog.info(0x0000, 'AmbientTag',
-        'HOS-NMT-SMOKE load=%{public}dms infer=%{public}dms zh=%{public}s match=%{public}s',
-        loadMs, inferMs, zh, ok.toString());
+      const job: number = nmtTranslateAsync(FIXTURE);
+      let zh = '';
+      const fetchOnce = (): void => {
+        const r: string = nmtFetch(String(job));
+        if (r === '') {
+          setTimeout(fetchOnce, 500);
+          return;
+        }
+        const inferMs = Date.now() - t1;
+        zh = r.slice(1);
+        this.finishNmt(zh, initMs, inferMs);
+      };
+      setTimeout(fetchOnce, 500);
+      return;
     } catch (err) {
       const e = err as BusinessError;
       this.nmtCheck = `翻译自检异常：${e.message}`;
       hilog.error(0x0000, 'AmbientTag', 'nmt check failed: %{public}s', e.message ?? '');
     }
+  }
+
+  finishNmt(zh: string, initMs: number, inferMs: number): void {
+    const ok = zh === HOS_NMT_BASELINE;
+    this.nmtCheck = `翻译自检${ok ? '通过' : '失败'}：init${initMs}ms 译${inferMs}ms “${zh.slice(0, 24)}”`;
+    hilog.info(0x0000, 'AmbientTag',
+      'HOS-NMT-SMOKE init=%{public}dms infer=%{public}dms zh=%{public}s match=%{public}s',
+      initMs, inferMs, zh, ok.toString());
   }
 
   async runCoreCheck(): Promise<void> {
