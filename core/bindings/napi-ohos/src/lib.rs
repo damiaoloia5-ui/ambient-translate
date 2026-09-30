@@ -15,6 +15,10 @@
 
 #![allow(non_camel_case_types)]
 
+mod asr_fbank;
+mod asr_engine;
+use asr_engine::{ASR, asr_init, asr_feed_pcm16, asr_transcript, asr_reset};
+
 use std::collections::HashMap;
 use std::ffi::c_void;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -898,6 +902,111 @@ unsafe extern "C" fn js_nmt_fetch(env: napi_env, info: napi_callback_info) -> na
     match &slot.1 {
         None => ret_string(env, ""),
         Some(zh) => ret_string(env, &format!("{zh}")),
+    }
+}
+
+
+// ---- ASR napi glue ----
+unsafe extern "C" fn js_asr_init(env: napi_env, info: napi_callback_info) -> napi_value {
+    let mut argc: usize = 2;
+    let mut argv: [napi_value; 2] = [std::ptr::null_mut(); 2];
+    if napi_get_cb_info(env, info, &mut argc, argv.as_mut_ptr(), std::ptr::null_mut(), std::ptr::null_mut()) != 0 || argc < 1 {
+        return throw(env, "asrInit(filesDir, threadNum)");
+    }
+    let mut dir = String::new();
+    let mut threads: f64 = 1.0;
+    if !arg_string(env, argv[0], &mut dir) {
+        return throw(env, "asrInit(filesDir, threadNum)");
+    }
+    if argc >= 2 {
+        napi_get_value_double(env, argv[1], &mut threads);
+    }
+    match asr_init(&dir, threads as i32) {
+        Ok(()) => ret_string(env, ""),
+        Err(e) => ret_string(env, &e),
+    }
+}
+
+static ASR_JOB: std::sync::Mutex<(u64, Option<Result<String, String>>)> = std::sync::Mutex::new((0, None));
+static ASR_JOB_NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+
+/// Parse a 16-bit PCM WAV (16 kHz mono fixture) and stream it through
+/// the ASR; returns the transcript. Runs on the Rust worker thread.
+fn run_asr_wav(path: &str) -> Result<String, String> {
+    // init INSIDE the worker (model builds are seconds-to-minutes on
+    // the emulator; on the JS thread they freeze the app).
+    let dir = std::path::Path::new(path).parent()
+        .map(|p| p.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    asr_init(&dir, 1)?;
+    let bytes = std::fs::read(path).map_err(|e| format!("wav: {e}"))?;
+    if bytes.len() < 44 || &bytes[0..4] != b"RIFF" || &bytes[8..12] != b"WAVE" {
+        return Err("not a WAV".into());
+    }
+    // walk chunks for 'data' (assume PCM16)
+    let mut off = 12usize;
+    let mut data: &[u8] = &[];
+    while off + 8 <= bytes.len() {
+        let id = &bytes[off..off + 4];
+        let len = u32::from_le_bytes([bytes[off + 4], bytes[off + 5], bytes[off + 6], bytes[off + 7]]) as usize;
+        if id == b"data" {
+            let end = (off + 8 + len).min(bytes.len());
+            data = &bytes[off + 8..end];
+            break;
+        }
+        off += 8 + len + (len & 1);
+    }
+    if data.is_empty() {
+        return Err("no data chunk".into());
+    }
+    let n = data.len() / 2;
+    let mut pcm = Vec::with_capacity(n);
+    for i in 0..n {
+        pcm.push(i16::from_le_bytes([data[i * 2], data[i * 2 + 1]]));
+    }
+    asr_reset();
+    let t0 = std::time::Instant::now();
+    let new = asr_feed_pcm16(&pcm)?;
+    let zh = asr_transcript();
+    hilog_diag(&format!("asr: {}ms new={} '{}'", t0.elapsed().as_millis(), new, zh));
+    Ok(zh)
+}
+
+unsafe extern "C" fn js_asr_wav_async(env: napi_env, info: napi_callback_info) -> napi_value {
+    let Some(path) = arg1_string(env, info) else {
+        return throw(env, "asrFeedWavAsync(path)");
+    };
+    let job = ASR_JOB_NEXT.fetch_add(1, Ordering::SeqCst);
+    {
+        let mut slot = ASR_JOB.lock().unwrap();
+        *slot = (job, None);
+    }
+    std::thread::Builder::new()
+        .name("ambient-asr".into())
+        .spawn(move || {
+            let r = run_asr_wav(&path);
+            let mut slot = ASR_JOB.lock().unwrap();
+            *slot = (job, Some(r));
+        })
+        .ok();
+    ret_double(env, job as f64)
+}
+
+unsafe extern "C" fn js_asr_fetch(env: napi_env, info: napi_callback_info) -> napi_value {
+    let Some(a) = arg1_string(env, info) else {
+        return throw(env, "asrFetch(job)");
+    };
+    let Ok(job) = a.parse::<u64>() else {
+        return ret_string(env, "");
+    };
+    let slot = ASR_JOB.lock().unwrap();
+    if slot.0 != job {
+        return ret_string(env, "");
+    }
+    match &slot.1 {
+        None => ret_string(env, ""),
+        Some(Ok(text)) => ret_string(env, &format!("{text}")),
+        Some(Err(e)) => ret_string(env, &format!("{e}")),
     }
 }
 

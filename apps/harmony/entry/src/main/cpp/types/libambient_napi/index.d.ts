@@ -48,3 +48,7 @@ export const nmtTranslate: (text: string) => string;
  * '' = running, ''+text = done, '' = unknown job. */
 export const nmtTranslateAsync: (text: string) => number;
 export const nmtFetch: (job: string) => string;
+export const asrInit: (filesDir: string, threadNum: number) => string;
+export const asrFeedWavAsync: (wavPath: string) => number;
+/** '' running | ''+text done | ''+err failed | '' no job */
+export const asrFetch: (job: string) => string;

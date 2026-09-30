@@ -2,7 +2,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { fileIo } from '@kit.CoreFileKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { common } from '@kit.AbilityKit';
-import { contractVersion, spmLoad, spmInfo, spmEncode, spmEncodePieces, spmDecode, spmFree, mslProbe, nmtInit, nmtTranslateAsync, nmtFetch } from 'libambient_napi.so';
+import { contractVersion, spmLoad, spmInfo, spmEncode, spmEncodePieces, spmDecode, spmFree, mslProbe, nmtInit, nmtTranslateAsync, nmtFetch, asrInit, asrFeedWavAsync, asrFetch } from 'libambient_napi.so';
 import { NmtEngine } from '../nmt/NmtEngine';
 
 enum SubtitleState {
@@ -40,6 +40,7 @@ struct Index {
   @State statusLine: string = '播放英文内容后，点击“开始字幕”';
   @State coreCheck: string = '核心自检运行中…';
   @State nmtCheck: string = '翻译自检等待中…';
+  @State asrCheck: string = '识别自检等待中…';
 
   aboutToAppear(): void {
     this.runCoreCheck();
@@ -89,6 +90,7 @@ struct Index {
         this.finishNmt(zh, initMs, inferMs);
       };
       setTimeout(fetchOnce, 500);
+      this.runAsrCheck(ctx);
       return;
     } catch (err) {
       const e = err as BusinessError;
@@ -103,6 +105,35 @@ struct Index {
     hilog.info(0x0000, 'AmbientTag',
       'HOS-NMT-SMOKE init=%{public}dms infer=%{public}dms zh=%{public}s match=%{public}s',
       initMs, inferMs, zh, ok.toString());
+  }
+
+  /** HOS-ASR-SMOKE: fixture WAV -> fbank -> zipformer -> transcript. */
+  runAsrCheck(ctx: common.Context): void {
+    this.copyRawfile(ctx, 'zf_encoder.ms').then(() => this.copyRawfile(ctx, 'zf_decoder.ms'))
+      .then(() => this.copyRawfile(ctx, 'zf_joiner.ms'))
+      .then(() => this.copyRawfile(ctx, 'tokens.txt'))
+      .then(() => this.copyRawfile(ctx, 'p10_test_en.wav'))
+      .then(() => {
+        const t0 = Date.now();
+        const job: number = asrFeedWavAsync(`${ctx.filesDir}/p10_test_en.wav`);
+        const poll = (): void => {
+          const r: string = asrFetch(String(job));
+          if (r === '') {
+            setTimeout(poll, 800);
+            return;
+          }
+          const ms = Date.now() - t0;
+          if (r.startsWith('')) {
+            this.asrCheck = `识别自检失败：${r.slice(1).slice(0, 40)}`;
+            hilog.error(0x0000, 'AmbientTag', 'HOS-ASR-SMOKE err %{public}s', r.slice(1));
+            return;
+          }
+          const text = r.slice(1);
+          this.asrCheck = `识别自检：${ms}ms “${text.slice(0, 40)}”`;
+          hilog.info(0x0000, 'AmbientTag', 'HOS-ASR-SMOKE %{public}dms text=%{public}s', ms, text);
+        };
+        setTimeout(poll, 800);
+      });
   }
 
   async runCoreCheck(): Promise<void> {
@@ -165,6 +196,10 @@ struct Index {
       Text(this.nmtCheck)
         .fontSize(12)
         .fontColor('#1565c0')
+        .padding(8)
+      Text(this.asrCheck)
+        .fontSize(12)
+        .fontColor('#6a1b9a')
         .padding(8)
       Text(this.statusLine)
         .fontSize(14)
