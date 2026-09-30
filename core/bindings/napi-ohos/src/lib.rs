@@ -981,14 +981,18 @@ unsafe extern "C" fn js_asr_wav_async(env: napi_env, info: napi_callback_info) -
         let mut slot = ASR_JOB.lock().unwrap();
         *slot = (job, None);
     }
-    std::thread::Builder::new()
+    match std::thread::Builder::new()
         .name("ambient-asr".into())
         .spawn(move || {
+            hilog_diag("asr: worker entered");
             let r = run_asr_wav(&path);
             let mut slot = ASR_JOB.lock().unwrap();
             *slot = (job, Some(r));
         })
-        .ok();
+    {
+        Ok(_) => {}
+        Err(e) => hilog_diag(&format!("asr: SPAWN FAILED {e}")),
+    }
     ret_double(env, job as f64)
 }
 
@@ -1143,6 +1147,9 @@ unsafe extern "C" fn register(env: napi_env, exports: napi_value) -> napi_value 
     reg!(b"nmtTranslate\0", Some(js_nmt_translate_sync));
     reg!(b"nmtTranslateAsync\0", Some(js_nmt_translate_async));
     reg!(b"nmtFetch\0", Some(js_nmt_fetch));
+    reg!(b"asrInit\0", Some(js_asr_init));
+    reg!(b"asrFeedWavAsync\0", Some(js_asr_wav_async));
+    reg!(b"asrFetch\0", Some(js_asr_fetch));
     // Default-import interop: `import ambient from 'libambient_napi.so'`
     // resolves to exports.default on some loader versions; point it at
     // the exports object itself.

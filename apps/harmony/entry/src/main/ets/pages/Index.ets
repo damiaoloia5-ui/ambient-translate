@@ -115,6 +115,7 @@ struct Index {
       .then(() => this.copyRawfile(ctx, 'p10_test_en.wav'))
       .then(() => {
         const t0 = Date.now();
+        hilog.info(0x0000, 'AmbientTag', 'asr chain complete, spawning wav job');
         const job: number = asrFeedWavAsync(`${ctx.filesDir}/p10_test_en.wav`);
         const poll = (): void => {
           const r: string = asrFetch(String(job));

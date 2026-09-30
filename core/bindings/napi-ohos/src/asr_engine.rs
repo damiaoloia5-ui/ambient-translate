@@ -8,6 +8,7 @@ use std::sync::Mutex;
 use std::sync::atomic::Ordering;
 
 use super::*;
+use super::hilog_diag;
 use super::asr_fbank::KaldiFbank;
 
 const ZF_CHUNK_FRAMES: usize = 45;
@@ -70,9 +71,13 @@ pub fn asr_init(dir: &str, threads: i32) -> Result<(), String> {
             Err(format!("build failed {:#?}", String::from_utf8_lossy(&p))
                 .trim_end_matches('\0').to_string())
         };
+        hilog_diag("asr: building ENCODER...");
         let enc = build(format!("{dir}/zf_encoder.ms"))?;
+        hilog_diag("asr: encoder built, building decoder...");
         let dec = build(format!("{dir}/zf_decoder.ms"))?;
+        hilog_diag("asr: decoder built, building joiner...");
         let join = build(format!("{dir}/zf_joiner.ms"))?;
+        hilog_diag("asr: joiner built, classifying inputs...");
 
         let get_in = |m: *mut c_void| -> Vec<*mut c_void> {
             let a = OH_AI_ModelGetInputs(m);
