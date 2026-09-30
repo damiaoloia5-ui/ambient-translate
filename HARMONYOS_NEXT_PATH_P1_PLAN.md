@@ -18,11 +18,15 @@
   （外挂数据会被 onnxsim 损坏）。桌面三重验证：动态协议 == 填充协议 ==
   汇编者发布未使用变量的警告。（与 CT2 broker 逐字一致）。Silero VAD v5
   嵌套 If 不可转 → EnergyVad 降级（P2 项）。
-- **P1C 设备端 BLOCKED**：.ms 全部加载成功、tiny_add 金丝雀模型 predict
-  正常（运行时健康），但 210MB 静态 encoder 的 predict() 挂死（0% CPU，
-  Promise/callback 两种形式同症，无崩溃）。下一步实验：weight-quant 量化
-  （converter 2.4.10 的 --configFile quant 未生效，需查正确配置）、NNRT
-  设备、worker 线程、真机验证（可能是模拟器特有）。
+- **P1C 破局（commit 8df8a59）**：20+ 轮设备判别实验定位——@ohos.ai.mindSporeLite
+  ArkTS 绑定层的 predict() 对真实生产图永不返回（缺陷在其错误路径；1 算子
+  小模型正常）。**MindSpore NDK C API（libmindspore_lite_ndk.so）从 Rust NAPI
+  库直调完全可用**：手术版 fp32 encoder build 364ms + 全 130 算子推理
+  ok:true 9081ms。wq8 量化 .ms 在 C API build 即败（转换器量化 bug，暂用
+  fp32）。算子电池/尺寸/深度/onnxsim 全部无罪。最后一个 decoder 探针触发
+  应用冻结看门狗被杀（主线程同步推理）→ 推理必须放 Rust 工作线程（下一步：
+  napi async work + nmtTranslate 全量移植已验证的填充协议 + HOS-NMT-SMOKE，
+  zipformer 同路线）。
 
 
 ## 目标（唯一）
