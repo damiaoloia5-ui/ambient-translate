@@ -56,12 +56,34 @@ export class NmtEngine {
       const e = err as BusinessError;
       hilog.error(0x0000, TAG, 'TINY_ADD failed: %{public}s', e.message ?? '');
     }
-    const cpuDev: mindSporeLite.CpuDevice = { threadNum: 2 };
+    // Diagnosing the predict hang: threadNum 1 disables the MSL
+    // worker pool (hypothesis: pool deadlock under the qemu x86
+    // emulator), NO_AFFINITIES avoids core-binding syscalls.
+    const cpuDev: mindSporeLite.CpuDevice = {
+      threadNum: 1,
+      threadAffinityMode: mindSporeLite.ThreadAffinityMode.NO_AFFINITIES,
+    };
     const ctx: mindSporeLite.Context = {
       target: ['cpu'],
       cpu: cpuDev,
     };
-    this.encModel = await mindSporeLite.loadModelFromFile(`${filesDir}/nmt_enc.ms`, ctx);
+    // DIAG: load WITHOUT context (the tiny canary that works also has none)
+    this.encModel = await mindSporeLite.loadModelFromFile(`${filesDir}/nmt_enc.ms`);
+    // ---- ENCODER-ONLY predict probe (hang diagnosis) ----
+    try {
+      const ein: mindSporeLite.MSTensor[] = this.encModel.getInputs() as mindSporeLite.MSTensor[];
+      const ia = new Int32Array(MAX_LEN);
+      const im = new Int32Array(MAX_LEN);
+      im[0] = 1;
+      ein[0].setData(ia.buffer);
+      ein[1].setData(im.buffer);
+      const t0 = Date.now();
+      const eout: mindSporeLite.MSTensor[] = await this.predictCb(this.encModel, ein);
+      hilog.info(0x0000, TAG, 'ENC_ONLY predict ok %{public}dms outs=%{public}d', Date.now() - t0, eout.length);
+    } catch (err) {
+      const e = err as BusinessError;
+      hilog.error(0x0000, TAG, 'ENC_ONLY failed: %{public}s', e.message ?? '');
+    }
     this.decModel = await mindSporeLite.loadModelFromFile(`${filesDir}/nmt_dec.ms`, ctx);
     // vocab.json is small enough to parse directly.
     const vocabJson = this.readText(`${filesDir}/vocab.json`);
