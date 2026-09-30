@@ -444,6 +444,117 @@ unsafe extern "C" fn js_spm_free(env: napi_env, info: napi_callback_info) -> nap
     ret_undefined(env)
 }
 
+
+// ---- MindSpore Lite NDK direct path (libmindspore_lite_ndk.so) ----
+// Bypasses the ArkTS binding entirely: if predict works here but not
+// via @ohos.ai.mindSporeLite, the JS binding is the hang culprit and
+// the native path becomes the product's inference line.
+
+#[repr(C)]
+struct AiTensorArray {
+    handle_num: usize,
+    handle_list: *mut *mut c_void,
+}
+
+unsafe extern "C" {
+    fn OH_AI_ContextCreate() -> *mut c_void;
+    fn OH_AI_ContextSetThreadNum(ctx: *mut c_void, n: i32);
+    fn OH_AI_ContextSetThreadAffinityMode(ctx: *mut c_void, mode: i32);
+    fn OH_AI_DeviceInfoCreate(dt: i32) -> *mut c_void;
+    fn OH_AI_ContextAddDeviceInfo(ctx: *mut c_void, dev: *mut c_void);
+    fn OH_AI_ModelCreate() -> *mut c_void;
+    fn OH_AI_ModelBuildFromFile(
+        m: *mut c_void, path: *const u8, model_type: i32, ctx: *mut c_void,
+    ) -> i32;
+    fn OH_AI_ModelPredict(
+        m: *mut c_void, inputs: AiTensorArray, outputs: *mut AiTensorArray,
+        before: *const c_void, after: *const c_void,
+    ) -> i32;
+    fn OH_AI_ModelGetInputs(m: *mut c_void) -> AiTensorArray;
+    fn OH_AI_ModelGetOutputs(m: *mut c_void) -> AiTensorArray;
+    fn OH_AI_TensorSetData(t: *mut c_void, data: *mut c_void);
+    fn OH_AI_TensorGetDataSize(t: *mut c_void) -> usize;
+    fn OH_AI_TensorGetElementNum(t: *mut c_void) -> i64;
+    fn OH_AI_TensorGetData(t: *mut c_void) -> *const c_void;
+}
+
+unsafe extern "C" fn js_msl_probe(env: napi_env, info: napi_callback_info) -> napi_value {
+    // mslProbe(path, threadNum) -> JSON {ok, loadMs, predictMs, nIn, nOut, firstOut, status}
+    let mut argc: usize = 2;
+    let mut argv: [napi_value; 2] = [std::ptr::null_mut(); 2];
+    if napi_get_cb_info(
+        env, info, &mut argc, argv.as_mut_ptr(), std::ptr::null_mut(), std::ptr::null_mut(),
+    ) != 0
+        || argc < 1
+    {
+        return throw(env, "mslProbe(path, threadNum)");
+    }
+    let mut path = String::new();
+    if !arg_string(env, argv[0], &mut path) {
+        return throw(env, "mslProbe(path, threadNum)");
+    }
+    let mut threads: f64 = 1.0;
+    if argc >= 2 {
+        napi_get_value_double(env, argv[1], &mut threads);
+    }
+    let t0 = std::time::Instant::now();
+    let ctx = OH_AI_ContextCreate();
+    OH_AI_ContextSetThreadNum(ctx, threads as i32);
+    OH_AI_ContextSetThreadAffinityMode(ctx, 0); // no affinities
+    let dev = OH_AI_DeviceInfoCreate(0); // CPU
+    OH_AI_ContextAddDeviceInfo(ctx, dev);
+    let model = OH_AI_ModelCreate();
+    let mut cpath = path.into_bytes();
+    cpath.push(0);
+    let st = OH_AI_ModelBuildFromFile(model, cpath.as_ptr(), 0 /*MINDIR=.ms*/, ctx);
+    let load_ms = t0.elapsed().as_millis();
+    if st != 0 {
+        return ret_string(
+            env,
+            &format!("{{\"ok\":false,\"stage\":\"build\",\"status\":\"0x{st:08X}\",\"loadMs\":{load_ms}}}"),
+        );
+    }
+    let ins = OH_AI_ModelGetInputs(model);
+    let t1 = std::time::Instant::now();
+    // zero-fill every input (type-agnostic by data size); buffers
+    // must OUTLIVE predict — TensorSetData borrows, it does not copy.
+    let mut keepalive: Vec<Vec<u8>> = Vec::new();
+    for i in 0..ins.handle_num {
+        let t = *ins.handle_list.add(i);
+        let sz = OH_AI_TensorGetDataSize(t);
+        keepalive.push(vec![0u8; sz]);
+        OH_AI_TensorSetData(t, keepalive[i].as_ptr() as *mut c_void);
+    }
+    let mut outs = OH_AI_ModelGetOutputs(model);
+    let n_in = ins.handle_num;
+    let st2 = OH_AI_ModelPredict(model, ins, &mut outs, std::ptr::null(), std::ptr::null());
+    let predict_ms = t1.elapsed().as_millis();
+    if st2 != 0 {
+        return ret_string(
+            env,
+            &format!(
+                "{{\"ok\":false,\"stage\":\"predict\",\"status\":\"0x{st2:08X}\",\"loadMs\":{load_ms},\"predictMs\":{predict_ms},\"nIn\":{}}}",
+                n_in
+            ),
+        );
+    }
+    let mut first_out: Vec<f32> = Vec::new();
+    if outs.handle_num > 0 {
+        let t = *outs.handle_list;
+        let n = OH_AI_TensorGetElementNum(t).min(4) as usize;
+        let data = OH_AI_TensorGetData(t);
+        let f32s = std::slice::from_raw_parts(data as *const f32, n);
+        first_out.extend_from_slice(f32s);
+    }
+    ret_string(
+        env,
+        &format!(
+            "{{\"ok\":true,\"loadMs\":{load_ms},\"predictMs\":{predict_ms},\"nIn\":{},\"nOut\":{},\"firstOut\":{:?}}}",
+            n_in, outs.handle_num, first_out
+        ),
+    )
+}
+
 // ---- module registration ----
 
 fn diag(msg: &str) {
@@ -479,6 +590,7 @@ unsafe extern "C" fn register(env: napi_env, exports: napi_value) -> napi_value 
     reg!(b"spmDecode\0", Some(js_spm_decode));
     reg!(b"spmInfo\0", Some(js_spm_info));
     reg!(b"spmFree\0", Some(js_spm_free));
+    reg!(b"mslProbe\0", Some(js_msl_probe));
     // Default-import interop: `import ambient from 'libambient_napi.so'`
     // resolves to exports.default on some loader versions; point it at
     // the exports object itself.

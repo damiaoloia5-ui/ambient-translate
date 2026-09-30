@@ -25,6 +25,7 @@ rustflags = [
   "-C", "link-arg=-D__MUSL__",
   "-C", "link-arg=-lunwind",
   "-C", "link-arg=-l:libace_napi.z.so",
+  "-C", "link-arg=-l:libmindspore_lite_ndk.so",
   "-C", "link-arg=-l:libhilog_ndk.z.so",
 ]
 
@@ -36,5 +37,6 @@ rustflags = [
   "-C", "link-arg=-D__MUSL__",
   "-C", "link-arg=-lunwind",
   "-C", "link-arg=-l:libace_napi.z.so",
+  "-C", "link-arg=-l:libmindspore_lite_ndk.so",
   "-C", "link-arg=-l:libhilog_ndk.z.so",
 ]

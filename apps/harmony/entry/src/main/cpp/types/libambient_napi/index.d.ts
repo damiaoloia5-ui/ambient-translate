@@ -21,6 +21,9 @@ export interface AmbientCore {
   spmDecode(handle: number, ids: Array<number>): string;
   spmInfo(handle: number): string;
   spmFree(handle: number): void;
+  /** Direct MindSpore Lite NDK probe: load+predict a .ms with zero
+   * inputs; returns JSON {ok, loadMs, predictMs, nIn, nOut, firstOut}. */
+  mslProbe(path: string, threadNum: number): string;
 }
 export const version: () => string;
 export const contractVersion: () => string;
@@ -34,3 +37,4 @@ export const spmEncodePieces: (handle: number, text: string, unused: boolean) =>
 export const spmDecode: (handle: number, ids: Array<number>) => string;
 export const spmInfo: (handle: number) => string;
 export const spmFree: (handle: number) => void;
+export const mslProbe: (path: string, threadNum: number) => string;

@@ -69,6 +69,9 @@ export class NmtEngine {
     };
     // DIAG: load WITHOUT context (the tiny canary that works also has none)
     this.encModel = await mindSporeLite.loadModelFromFile(`${filesDir}/nmt_enc.ms`);
+    // ---- multi-op small-model probes (complexity bisect) ----
+    await this.probeModel(`${filesDir}/zf_joiner.ms`);
+    await this.probeModel(`${filesDir}/zf_decoder.ms`);
     // ---- ENCODER-ONLY predict probe (hang diagnosis) ----
     try {
       const ein: mindSporeLite.MSTensor[] = this.encModel.getInputs() as mindSporeLite.MSTensor[];
@@ -111,6 +114,36 @@ export class NmtEngine {
     fileIo.readSync(file.fd, buf);
     fileIo.closeSync(file);
     return new util.TextDecoder('utf-8').decodeToString(new Uint8Array(buf));
+  }
+
+  /** Dummy-load + predict ANY .ms (zeros per input dtype) for the
+   * complexity bisect; logs ok/fail per model. */
+  private async probeModel(path: string): Promise<void> {
+    try {
+      const m = await mindSporeLite.loadModelFromFile(path);
+      const ins: mindSporeLite.MSTensor[] = m.getInputs() as mindSporeLite.MSTensor[];
+      const metas: string[] = [];
+      for (const t of ins) {
+        metas.push(t.name + ':' + (t.dtype as number) + ':' + (t.elementNum as number));
+        const n: number = t.elementNum as number;
+        const dt: number = t.dtype as number;
+        if (dt === 30) { // FLOAT32
+          t.setData(new Float32Array(n).buffer);
+        } else if (dt === 34) { // INT32
+          t.setData(new Int32Array(n).buffer);
+        } else if (dt === 36) { // INT64 approx: two int32 per element
+          t.setData(new Int32Array(n * 2).buffer);
+        } else { // default: byte-size fill
+          t.setData(new Uint8Array((t.dataSize as number)).buffer);
+        }
+      }
+      const t0 = Date.now();
+      const outs = await this.predictCb(m, ins);
+      hilog.info(0x0000, TAG, 'PROBE ok %{public}s %{public}dms outs=%{public}d', path, Date.now() - t0, outs.length);
+    } catch (err) {
+      const e = err as BusinessError;
+      hilog.error(0x0000, TAG, 'PROBE failed %{public}s: %{public}s', path, e.message ?? '');
+    }
   }
 
   /** Callback-form predict (the Promise form deadlocks on this

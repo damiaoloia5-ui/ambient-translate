@@ -2,7 +2,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { fileIo } from '@kit.CoreFileKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { common } from '@kit.AbilityKit';
-import { contractVersion, spmLoad, spmInfo, spmEncode, spmEncodePieces, spmDecode, spmFree } from 'libambient_napi.so';
+import { contractVersion, spmLoad, spmInfo, spmEncode, spmEncodePieces, spmDecode, spmFree, mslProbe } from 'libambient_napi.so';
 import { NmtEngine } from '../nmt/NmtEngine';
 
 enum SubtitleState {
@@ -70,10 +70,17 @@ struct Index {
         this.nmtCheck = '翻译自检：分词模型加载失败';
         return;
       }
-      await this.copyRawfile(ctx, 'tiny_add.ms');
+      await this.copyRawfile(ctx, 'nmt_decf.ms');
       await this.copyRawfile(ctx, 'nmt_enc.ms');
-      await this.copyRawfile(ctx, 'nmt_dec.ms');
+      await this.copyRawfile(ctx, 'nmt_decf.ms');
       await this.copyRawfile(ctx, 'vocab.json');
+      // Native MSL probe FIRST (bypasses the ArkTS binding layer):
+      // if this returns, the binding is the hang, not the runtime.
+      const probeJ: string = mslProbe(`${ctx.filesDir}/nmt_enc.ms`, 1);
+      hilog.info(0x0000, 'AmbientTag', 'MSL_NATIVE_PROBE %{public}s', probeJ);
+      this.nmtCheck = `原生探针：${probeJ.slice(0, 90)}`;
+      const r: string = mslProbe(`${ctx.filesDir}/nmt_decf.ms`, 1);
+      hilog.info(0x0000, 'AmbientTag', 'MSL_OP_DEC %{public}s', r);
       const engine = new NmtEngine(spmLoad, spmEncodePieces);
       await engine.initialize(ctx.filesDir);
       const loadMs = Date.now() - t0;
