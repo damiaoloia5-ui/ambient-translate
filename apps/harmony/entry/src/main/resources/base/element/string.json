@@ -1,0 +1,20 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "实时中文字幕"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "实时英译中字幕"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "Ambient Translate"
+    },
+    {
+      "name": "mic_reason",
+      "value": "用于采集周围播放的英文声音以生成字幕"
+    }
+  ]
+}

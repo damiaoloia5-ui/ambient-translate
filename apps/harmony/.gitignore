@@ -1,0 +1,14 @@
+node_modules/
+oh_modules/
+.hvigor/
+.idea/
+.clangd/
+.clang-format/
+.clang-tidy/
+build/
+entry/build/
+entry/.preview/
+*.har
+.appanalyzer/
+local.properties
+hvigor-wrapper.js

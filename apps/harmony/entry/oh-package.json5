@@ -1,0 +1,11 @@
+{
+  "name": "entry",
+  "version": "0.1.0",
+  "description": "Please describe the basic information.",
+  "main": "",
+  "author": "",
+  "license": "LicenseRef-Proprietary",
+  "dependencies": {
+    "@ohos/hypium": "1.0.21"
+  }
+}
