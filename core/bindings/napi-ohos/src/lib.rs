@@ -497,6 +497,21 @@ struct NmtState {
     dec: *mut c_void,
     enc_in: Vec<*mut c_void>,
     dec_in: Vec<*mut c_void>,
+    // STABLE per-input buffers, SetData'd exactly once: the MSL C API
+    // binds user buffers at SetData time; re-SetData with NEW pointers
+    // between predicts is not picked up (stale-input repetition bug).
+    enc_ids: Vec<u8>,
+    enc_ids_is64: bool,
+    enc_pos: Vec<u8>,
+    enc_pos_is64: bool,
+    enc_mask: Vec<u8>,
+    dec_ids: Vec<u8>,
+    dec_ids_is64: bool,
+    dec_pos: Vec<u8>,
+    dec_pos_is64: bool,
+    dec_self: Vec<u8>,
+    dec_cross: Vec<u8>,
+    dec_hidden: Vec<u8>,
     bufs: Vec<Vec<u8>>,
     spm: u64,
     piece_to_vocab: std::collections::HashMap<String, u32>,
@@ -656,31 +671,67 @@ unsafe extern "C" fn js_nmt_init(env: napi_env, info: napi_callback_info) -> nap
                 hilog_diag(&format!("tensor {label} '{}' dt={dt} size={sz} elem={el}", tensor_name(*t)));
             }
         }
-        *guard = Some(NmtState {
-            ctx, enc, dec, enc_in, dec_in,
+        // Classify inputs by profile and bind STABLE zeroed buffers
+        // exactly once (see NmtState comment).
+        let prof = |t: *mut c_void| (OH_AI_TensorGetDataType(t), OH_AI_TensorGetDataSize(t));
+        let mk = |t: *mut c_void| vec![0u8; OH_AI_TensorGetDataSize(t)];
+        let is64 = |t: *mut c_void| OH_AI_TensorGetDataSize(t) / OH_AI_TensorGetElementNum(t).max(1) as usize == 8;
+        let e_ints: Vec<*mut c_void> = enc_in.iter().copied().filter(|t| prof(*t) == (34, 256)).collect();
+        let e_mask_t = enc_in.iter().copied().find(|t| prof(*t).1 == 4096).unwrap_or(enc_in[0]);
+        let d_ints: Vec<*mut c_void> = dec_in.iter().copied().filter(|t| prof(*t) == (34, 256)).collect();
+        let d_bools: Vec<*mut c_void> = dec_in.iter().copied().filter(|t| prof(*t).1 == 4096).collect();
+        let d_hidden_t = dec_in.iter().copied().find(|t| prof(*t).0 == 43).unwrap_or(dec_in[0]);
+        let state = NmtState {
+            ctx, enc, dec,
+            enc_ids: mk(e_ints[0]), enc_ids_is64: is64(e_ints[0]),
+            enc_pos: e_ints.get(1).map(|t| mk(*t)).unwrap_or_default(),
+            enc_pos_is64: e_ints.get(1).map(|t| is64(*t)).unwrap_or(false),
+            enc_mask: mk(e_mask_t),
+            dec_ids: mk(d_ints[0]), dec_ids_is64: is64(d_ints[0]),
+            dec_pos: d_ints.get(1).map(|t| mk(*t)).unwrap_or_default(),
+            dec_pos_is64: d_ints.get(1).map(|t| is64(*t)).unwrap_or(false),
+            dec_self: mk(d_bools[0]),
+            dec_cross: d_bools.get(1).map(|t| mk(*t)).unwrap_or_default(),
+            dec_hidden: mk(d_hidden_t),
+            enc_in, dec_in,
             bufs: Vec::new(),
             spm: spm_id,
             piece_to_vocab: p2v,
             vocab_to_piece: v2p,
-        });
+        };
+        // one-time SetData of the stable buffers
+        OH_AI_TensorSetData(e_ints[0], state.enc_ids.as_ptr() as *mut c_void);
+        if let Some(p) = e_ints.get(1) {
+            OH_AI_TensorSetData(*p, state.enc_pos.as_ptr() as *mut c_void);
+        }
+        OH_AI_TensorSetData(e_mask_t, state.enc_mask.as_ptr() as *mut c_void);
+        OH_AI_TensorSetData(d_ints[0], state.dec_ids.as_ptr() as *mut c_void);
+        if let Some(p) = d_ints.get(1) {
+            OH_AI_TensorSetData(*p, state.dec_pos.as_ptr() as *mut c_void);
+        }
+        OH_AI_TensorSetData(d_bools[0], state.dec_self.as_ptr() as *mut c_void);
+        if let Some(b) = d_bools.get(1) {
+            OH_AI_TensorSetData(*b, state.dec_cross.as_ptr() as *mut c_void);
+        }
+        OH_AI_TensorSetData(d_hidden_t, state.dec_hidden.as_ptr() as *mut c_void);
+        *guard = Some(state);
     }
     ret_string(env, "")
 }
 
 fn run_nmt_translate(text: &str) -> String {
     let mut guard = NMT.lock().unwrap();
-    let Some(st) = guard.as_ref() else {
+    let Some(st) = guard.as_mut() else {
         return String::new();
     };
     let t0 = std::time::Instant::now();
     unsafe {
-        // pieces -> vocab ids (+ EOS)
         let pieces: Vec<String> = {
             let store = SPM_STORE.lock().unwrap();
             let Some(m) = store.get(&st.spm) else {
                 return String::new();
             };
-            m.encode(&text, false)
+            m.encode(text, false)
                 .into_iter()
                 .filter_map(|id| m.piece(id).ok().map(|s| s.to_string()))
                 .collect()
@@ -693,84 +744,62 @@ fn run_nmt_translate(text: &str) -> String {
         src.push(NMT_EOS);
         let n = src.len();
 
-        // .ms tensor NAMES are empty — classify by dtype+size profile
-        // (from the init-time dump): enc [i32-64, i32-64, bool-4096];
-        // dec [i32-64, f32-131072, i32-64, bool-4096, bool-4096].
-        let profile = |t: *mut c_void| -> (i32, usize) {
-            unsafe {
-                (OH_AI_TensorGetDataType(t), OH_AI_TensorGetDataSize(t))
+        // ---- write into the STABLE buffers (in-place; no SetData) ----
+        let put_ids = |buf: &mut [u8], is64: bool, ids: &[u32]| {
+            if is64 {
+                for i in 0..NMT_MAX_LEN {
+                    let v = (ids.get(i).copied().unwrap_or(0) as i64).to_le_bytes();
+                    buf[i * 8..i * 8 + 8].copy_from_slice(&v);
+                }
+            } else {
+                for i in 0..NMT_MAX_LEN {
+                    let v = (ids.get(i).copied().unwrap_or(0) as i32).to_le_bytes();
+                    buf[i * 4..i * 4 + 4].copy_from_slice(&v);
+                }
             }
         };
-        let find_ids = |set: &[*mut c_void]| -> *mut c_void {
-            set.iter().copied().find(|t| profile(*t).0 == 34 && profile(*t).1 == 256).unwrap_or(set[0])
-        };
-        let find_bools = |set: &[*mut c_void]| -> Vec<*mut c_void> {
-            set.iter().copied().filter(|t| profile(*t).1 == 4096).collect()
-        };
-        let find_hidden = |set: &[*mut c_void]| -> *mut c_void {
-            set.iter().copied().find(|t| profile(*t).0 == 43).unwrap_or(set[0])
-        };
-        let mut keep: Vec<Vec<u8>> = Vec::new();
         let range: Vec<u32> = (0..NMT_MAX_LEN as u32).collect();
 
-        // ---- encoder ----
-        let e_ints: Vec<*mut c_void> = st.enc_in.iter().copied().filter(|t| profile(*t).0 == 34 && profile(*t).1 == 256).collect();
-        let e_ids = e_ints.first().copied().unwrap_or(st.enc_in[0]);
-        let e_pos = e_ints.get(1).copied();
-        let e_mask = find_bools(&st.enc_in).first().copied().unwrap_or(st.enc_in[0]);
-        keep.push(set_ids_tensor(e_ids, &src, NMT_MAX_LEN));
-        if let Some(p) = e_pos {
-            keep.push(set_ids_tensor(p, &range, NMT_MAX_LEN));
+        // encoder inputs
+        put_ids(&mut st.enc_ids, st.enc_ids_is64, &src);
+        if !st.enc_pos.is_empty() {
+            put_ids(&mut st.enc_pos, st.enc_pos_is64, &range);
         }
-        let mut cond = vec![0u8; NMT_MAX_LEN * NMT_MAX_LEN];
         for q in 0..NMT_MAX_LEN {
             for k in 0..n {
-                cond[q * NMT_MAX_LEN + k] = 1;
+                st.enc_mask[q * NMT_MAX_LEN + k] = 1;
+            }
+            for k in n..NMT_MAX_LEN {
+                st.enc_mask[q * NMT_MAX_LEN + k] = 0;
             }
         }
-        keep.push(set_bool_tensor(e_mask, &cond));
         let mut outs = OH_AI_ModelGetOutputs(st.enc);
-        let mut inputs: Vec<*mut c_void> = st.enc_in.clone();
-        if predict(st.enc, &inputs, &mut outs) != 0 {
+        let e_in: Vec<*mut c_void> = st.enc_in.clone();
+        if predict(st.enc, &e_in, &mut outs) != 0 {
             hilog_diag("nmt: enc predict failed");
             return String::new();
         }
         let hidden_ptr = OH_AI_TensorGetData(*outs.handle_list) as *const f32;
-        // [1, L, D] float32: per-row dim = elementNum / L (the old
-        // byte-math divided once too often and fed the decoder a
-        // 64-float "hidden" -> immediate EOS).
         let hidden_elems = OH_AI_TensorGetElementNum(*outs.handle_list).max(1) as usize;
-        let hidden_dim = (hidden_elems / NMT_MAX_LEN).max(1);
-        hilog_diag(&format!("hidden head: {:?} dim={hidden_dim}",
-            std::slice::from_raw_parts(hidden_ptr, 4)));
-        // deep-copy hidden (outputs may be reused buffers)
         let hidden_copy: Vec<f32> =
             std::slice::from_raw_parts(hidden_ptr, hidden_elems).to_vec();
 
-        // ---- decoder greedy loop ----
-        let d_ints: Vec<*mut c_void> = st.dec_in.iter().copied().filter(|t| profile(*t).0 == 34 && profile(*t).1 == 256).collect();
-        let d_ids = d_ints.first().copied().unwrap_or(st.dec_in[0]);
-        let d_pos = d_ints.get(1).copied();
-        let d_conds = find_bools(&st.dec_in);
-        // ONNX input order is [self, cross] (both orders tested
-        // on-device; neither matched desktop — the dec .ms conversion
-        // itself is numerically broken, see P1C notes).
-        let d_self = d_conds.first().copied().unwrap_or(st.dec_in[0]);
-        let d_cross = d_conds.get(1).copied().unwrap_or(d_self);
-        let d_hidden = find_hidden(&st.dec_in);
-        let mut cross = vec![0u8; NMT_MAX_LEN * NMT_MAX_LEN];
+        // decoder fixed inputs
+        if !st.dec_pos.is_empty() {
+            put_ids(&mut st.dec_pos, st.dec_pos_is64, &range);
+        }
         for q in 0..NMT_MAX_LEN {
             for k in 0..n {
-                cross[q * NMT_MAX_LEN + k] = 1;
+                st.dec_cross[q * NMT_MAX_LEN + k] = 1;
+            }
+            for k in n..NMT_MAX_LEN {
+                st.dec_cross[q * NMT_MAX_LEN + k] = 0;
             }
         }
-        keep.push(set_bool_tensor(d_cross, &cross));
-        if let Some(p) = d_pos {
-            keep.push(set_ids_tensor(p, &range, NMT_MAX_LEN));
+        // hidden (float32 LE) into the stable buffer
+        for (i, f) in hidden_copy.iter().enumerate() {
+            st.dec_hidden[i * 4..i * 4 + 4].copy_from_slice(&f.to_le_bytes());
         }
-        // hidden tensor: copy into a stable buffer and hand the pointer
-        let mut hidden_buf: Vec<f32> = hidden_copy.clone();
-        OH_AI_TensorSetData(d_hidden, hidden_buf.as_ptr() as *mut c_void);
 
         let mut generated: Vec<u32> = vec![NMT_START];
         for _ in 0..NMT_MAX_LEN {
@@ -778,17 +807,20 @@ fn run_nmt_translate(text: &str) -> String {
             if ln >= NMT_MAX_LEN {
                 break;
             }
-            keep.push(set_ids_tensor(d_ids, &generated, NMT_MAX_LEN));
-            let mut self_cond = vec![0u8; NMT_MAX_LEN * NMT_MAX_LEN];
-            for q in 0..ln {
-                for k in 0..=q.min(ln - 1) {
-                    self_cond[q * NMT_MAX_LEN + k] = 1;
+            put_ids(&mut st.dec_ids, st.dec_ids_is64, &generated);
+            for q in 0..NMT_MAX_LEN {
+                for k in 0..NMT_MAX_LEN {
+                    st.dec_self[q * NMT_MAX_LEN + k] = 0;
                 }
             }
-            keep.push(set_bool_tensor(d_self, &self_cond));
+            for q in 0..ln {
+                for k in 0..=q {
+                    st.dec_self[q * NMT_MAX_LEN + k] = 1;
+                }
+            }
             let mut douts = OH_AI_ModelGetOutputs(st.dec);
-            let din: Vec<*mut c_void> = st.dec_in.clone();
-            if predict(st.dec, &din, &mut douts) != 0 {
+            let d_in: Vec<*mut c_void> = st.dec_in.clone();
+            if predict(st.dec, &d_in, &mut douts) != 0 {
                 hilog_diag("nmt: dec predict failed");
                 return String::new();
             }
@@ -799,20 +831,17 @@ fn run_nmt_translate(text: &str) -> String {
             let scores = std::slice::from_raw_parts(last, vocab_size);
             let mut best = 0usize;
             let mut bv = f32::NEG_INFINITY;
-            for (c, s) in scores.iter().enumerate() {
-                if *s > bv {
-                    bv = *s;
+            for (c, sv) in scores.iter().enumerate() {
+                if *sv > bv {
+                    bv = *sv;
                     best = c;
                 }
             }
-            let top: Vec<f32> = scores.iter().take(4).copied().collect();
-            hilog_diag(&format!("step ln={ln} best={best} top={top:?}"));
             if best as u32 == NMT_EOS {
                 break;
             }
             generated.push(best as u32);
         }
-        let _ = keep;
         let mut out = String::new();
         for id in generated.iter().skip(1) {
             out.push_str(&st.vocab_to_piece[*id as usize]);
@@ -824,17 +853,16 @@ fn run_nmt_translate(text: &str) -> String {
 }
 
 
-// ---- async result slot (main-thread freeze watchdog kills long
-// synchronous predicts; inference runs on a Rust thread, ArkTS polls) ----
-static NMT_JOB: std::sync::Mutex<(u64, Option<String>)> = std::sync::Mutex::new((0, None));
-static NMT_JOB_NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
-
 unsafe extern "C" fn js_nmt_translate_sync(env: napi_env, info: napi_callback_info) -> napi_value {
     let Some(text) = arg1_string(env, info) else {
         return throw(env, "nmtTranslate(text)");
     };
     ret_string(env, &run_nmt_translate(&text))
 }
+
+// ---- async result slot (long predicts must not block the JS thread) ----
+static NMT_JOB: std::sync::Mutex<(u64, Option<String>)> = std::sync::Mutex::new((0, None));
+static NMT_JOB_NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
 
 unsafe extern "C" fn js_nmt_translate_async(env: napi_env, info: napi_callback_info) -> napi_value {
     let Some(text) = arg1_string(env, info) else {
@@ -857,7 +885,6 @@ unsafe extern "C" fn js_nmt_translate_async(env: napi_env, info: napi_callback_i
 }
 
 unsafe extern "C" fn js_nmt_fetch(env: napi_env, info: napi_callback_info) -> napi_value {
-    // nmtFetch(job) -> "" pending | ""+text done | "" no job
     let Some(a) = arg1_string(env, info) else {
         return throw(env, "nmtFetch(job)");
     };
