@@ -4,6 +4,27 @@
 本计划沿用 WINDOWS_PRODUCT_PATH_P0_PLAN.md 的执行纪律：分阶段、独立 commit、
 每阶段真实 Gate、诚实记录（不隐藏失败与未完成项）。
 
+## 执行状态（2026-09-30 checkpoint）
+
+- **P1A HOS-SKELETON-01 PASS**（commit 4b01f75）：手写工程 + hvigor headless
+  （本地插件 tgz）+ 模拟器装未签名 HAP + uitest 树验证。模拟器为
+  HarmonyOS 6.0.0.130 / API 22（用户经 DevEco 下载启动）。
+- **P1B HOS-CORE-01 PASS**（commit bf4963b）：Rust core NAPI 双目标交叉编译，
+  分词与桌面逐 id 一致。两个加载根因：.so 缺 DT_NEEDED libace_napi.z.so；
+  napi_set_named_property 需要 NUL 结尾 C 串。
+- **P1C 转换链全通**（commit 4e58311，tools/harmony/convert_nmt_models.py）：
+  zipformer 三件套一次转换成功（fp32 源，hf-mirror k2-fsa）；opus-mt 经
+  IsNaN→Not(Equal)（极性修复）+ decoder 三项手术 + 内联后 onnxsim 定形
+  （外挂数据会被 onnxsim 损坏）。桌面三重验证：动态协议 == 填充协议 ==
+  汇编者发布未使用变量的警告。（与 CT2 broker 逐字一致）。Silero VAD v5
+  嵌套 If 不可转 → EnergyVad 降级（P2 项）。
+- **P1C 设备端 BLOCKED**：.ms 全部加载成功、tiny_add 金丝雀模型 predict
+  正常（运行时健康），但 210MB 静态 encoder 的 predict() 挂死（0% CPU，
+  Promise/callback 两种形式同症，无崩溃）。下一步实验：weight-quant 量化
+  （converter 2.4.10 的 --configFile quant 未生效，需查正确配置）、NNRT
+  设备、worker 线程、真机验证（可能是模拟器特有）。
+
+
 ## 目标（唯一）
 
 普通华为设备用户安装 Ambient Translate HAP → 打开 App → 播放英文内容 →
