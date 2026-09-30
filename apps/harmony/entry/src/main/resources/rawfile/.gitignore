@@ -1,0 +1,4 @@
+# Large model binaries are reproducibly produced by
+# tools/harmony/convert_nmt_models.py (+ staged manually); never
+# commit them (600MB+). Keep source.spm + vocab.json tracked.
+models/*.ms

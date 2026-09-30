@@ -1,7 +1,9 @@
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { fileIo } from '@kit.CoreFileKit';
 import { BusinessError } from '@kit.BasicServicesKit';
-import { contractVersion, spmLoad, spmInfo, spmEncode, spmDecode, spmFree } from 'libambient_napi.so';
+import { common } from '@kit.AbilityKit';
+import { contractVersion, spmLoad, spmInfo, spmEncode, spmEncodePieces, spmDecode, spmFree } from 'libambient_napi.so';
+import { NmtEngine } from '../nmt/NmtEngine';
 
 enum SubtitleState {
   Ready,
@@ -27,6 +29,9 @@ const FIXTURE = 'The compiler emits warnings for unused variables.';
  * --test hos_core_reference). */
 const EXPECT_IDS = '19,8829,961,1425,7309,12,14852,11,17070,12706,6,2';
 const EXPECT_INFO = '{"eosId":2,"unkId":0,"vocabSize":32000}';
+/** Desktop fp32-ONNX reference (padded protocol, identical to the
+ * device engine): 汇编者发布未使用变量的警告 。 */
+const HOS_NMT_BASELINE = '汇编者发布未使用变量的警告 。';
 
 @Entry
 @Component
@@ -34,9 +39,59 @@ struct Index {
   @State state: SubtitleState = SubtitleState.Ready;
   @State statusLine: string = '播放英文内容后，点击“开始字幕”';
   @State coreCheck: string = '核心自检运行中…';
+  @State nmtCheck: string = '翻译自检等待中…';
 
   aboutToAppear(): void {
     this.runCoreCheck();
+  }
+
+  private async copyRawfile(ctx: common.Context, name: string): Promise<string> {
+    const bytes = await ctx.resourceManager.getRawFileContent(`models/${name}`);
+    const path = `${ctx.filesDir}/${name}`;
+    const file = fileIo.openSync(path, fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.CREATE | fileIo.OpenMode.TRUNC);
+    fileIo.writeSync(file.fd, bytes.buffer);
+    fileIo.closeSync(file);
+    return path;
+  }
+
+  /** HOS-NMT-SMOKE: real MindSpore inference on-device, compared
+   * against the desktop fp32 reference (HOS_NMT_BASELINE). */
+  async runNmtCheck(): Promise<void> {
+    try {
+      const ctx = this.getUIContext().getHostContext();
+      if (ctx === undefined) {
+        this.nmtCheck = '翻译自检：无法获取上下文';
+        return;
+      }
+      const t0 = Date.now();
+      const spmPath = await this.copyRawfile(ctx, 'source.spm');
+      const handle = spmLoad(spmPath);
+      if (handle === 0) {
+        this.nmtCheck = '翻译自检：分词模型加载失败';
+        return;
+      }
+      await this.copyRawfile(ctx, 'tiny_add.ms');
+      await this.copyRawfile(ctx, 'nmt_enc.ms');
+      await this.copyRawfile(ctx, 'nmt_dec.ms');
+      await this.copyRawfile(ctx, 'vocab.json');
+      const engine = new NmtEngine(spmLoad, spmEncodePieces);
+      await engine.initialize(ctx.filesDir);
+      const loadMs = Date.now() - t0;
+      const t1 = Date.now();
+      const zh = await engine.translate(FIXTURE, handle);
+      const inferMs = Date.now() - t1;
+      const cjk = zh.split('').filter(c => c >= '\u4e00' && c <= '\u9fff').length;
+      const ok = zh === HOS_NMT_BASELINE;
+      this.nmtCheck = `翻译自检${ok ? '通过' : (cjk >= 4 ? '部分' : '失败')}：` +
+        `加载${loadMs}ms 翻译${inferMs}ms “${zh.slice(0, 24)}”`;
+      hilog.info(0x0000, 'AmbientTag',
+        'HOS-NMT-SMOKE load=%{public}dms infer=%{public}dms zh=%{public}s match=%{public}s',
+        loadMs, inferMs, zh, ok.toString());
+    } catch (err) {
+      const e = err as BusinessError;
+      this.nmtCheck = `翻译自检异常：${e.message}`;
+      hilog.error(0x0000, 'AmbientTag', 'nmt check failed: %{public}s', e.message ?? '');
+    }
   }
 
   async runCoreCheck(): Promise<void> {
@@ -46,12 +101,8 @@ struct Index {
         this.coreCheck = '核心自检：无法获取上下文';
         return;
       }
-      const bytes = await ctx.resourceManager.getRawFileContent('models/source.spm');
-      const sandboxPath = `${ctx.filesDir}/source.spm`;
-      const file = fileIo.openSync(sandboxPath, fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.CREATE | fileIo.OpenMode.TRUNC);
-      fileIo.writeSync(file.fd, bytes.buffer);
-      fileIo.closeSync(file);
-      const handle = spmLoad(sandboxPath);
+      const spmPath = await this.copyRawfile(ctx, 'source.spm');
+      const handle = spmLoad(spmPath);
       if (handle === 0) {
         this.coreCheck = '核心自检：模型加载失败';
         return;
@@ -67,6 +118,7 @@ struct Index {
       hilog.info(0x0000, 'AmbientTag', 'HOS-CORE-01 info=%{public}s ids=%{public}s round=%{public}s ok=%{public}s',
         info, idsText, round, ok.toString());
       spmFree(handle);
+      this.runNmtCheck();
     } catch (err) {
       const e = err as BusinessError;
       this.coreCheck = `核心自检异常：${e.message}`;
@@ -98,6 +150,10 @@ struct Index {
       Text(this.coreCheck)
         .fontSize(12)
         .fontColor('#2e7d32')
+        .padding(8)
+      Text(this.nmtCheck)
+        .fontSize(12)
+        .fontColor('#1565c0')
         .padding(8)
       Text(this.statusLine)
         .fontSize(14)

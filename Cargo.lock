@@ -52,6 +52,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ambient-napi-ohos"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "spm",
+ "translation-core",
+]
+
+[[package]]
 name = "ambient-uniffi"
 version = "0.1.0"
 dependencies = [
