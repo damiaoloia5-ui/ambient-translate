@@ -6,6 +6,7 @@
   "author": "",
   "license": "LicenseRef-Proprietary",
   "dependencies": {
+    "libambient_napi.so": "file:./src/main/cpp/types/libambient_napi",
     "@ohos/hypium": "1.0.21"
   }
 }

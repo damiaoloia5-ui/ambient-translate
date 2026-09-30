@@ -5,6 +5,7 @@ members = [
     "core/bindings/wasm",
     "core/bindings/cabi",
     "core/bindings/uniffi",
+    "core/bindings/napi-ohos",
     "engines/translation/spm",
     "engines/translation/ct2-bindings",
     "runtime/broker",

@@ -1,0 +1,6 @@
+{
+  "name": "libambient_napi.so",
+  "types": "./index.d.ts",
+  "version": "1.0.0",
+  "description": "Ambient Translate shared core (Node-API) type declarations."
+}

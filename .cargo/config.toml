@@ -13,3 +13,28 @@ git-fetch-with-cli = true
 # Embedded CT2 host (built by engines/translation/ct2/build.bat).
 [target.x86_64-pc-windows-msvc]
 rustflags = ["-L", "native=engines/translation/ct2/build/Release"]
+
+# ---- HarmonyOS NEXT cross-compile (DevEco NDK clang; the ohos-clang
+# wrappers are sh scripts, so drive the generic clang directly with
+# target+sysroot). x86_64 = local emulator, arm64 = real devices.
+[target.aarch64-unknown-linux-ohos]
+linker = "D:/Huawei/DevEco Studio/sdk/default/openharmony/native/llvm/bin/clang.exe"
+rustflags = [
+  "-C", "link-arg=--target=aarch64-linux-ohos",
+  "-C", "link-arg=--sysroot=D:/Huawei/DevEco Studio/sdk/default/openharmony/native/sysroot",
+  "-C", "link-arg=-D__MUSL__",
+  "-C", "link-arg=-lunwind",
+  "-C", "link-arg=-l:libace_napi.z.so",
+  "-C", "link-arg=-l:libhilog_ndk.z.so",
+]
+
+[target.x86_64-unknown-linux-ohos]
+linker = "D:/Huawei/DevEco Studio/sdk/default/openharmony/native/llvm/bin/clang.exe"
+rustflags = [
+  "-C", "link-arg=--target=x86_64-linux-ohos",
+  "-C", "link-arg=--sysroot=D:/Huawei/DevEco Studio/sdk/default/openharmony/native/sysroot",
+  "-C", "link-arg=-D__MUSL__",
+  "-C", "link-arg=-lunwind",
+  "-C", "link-arg=-l:libace_napi.z.so",
+  "-C", "link-arg=-l:libhilog_ndk.z.so",
+]
