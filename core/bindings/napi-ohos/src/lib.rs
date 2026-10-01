@@ -914,8 +914,9 @@ unsafe extern "C" fn js_nmt_translate_sync(env: napi_env, info: napi_callback_in
 }
 
 // ---- async result slot (long predicts must not block the JS thread) ----
-static NMT_JOB: std::sync::Mutex<(u64, Option<String>)> = std::sync::Mutex::new((0, None));
+static NMT_JOBS: std::sync::Mutex<Vec<(u64, Option<String>)>> = std::sync::Mutex::new(Vec::new());
 static NMT_JOB_NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+const NMT_JOBS_MAX: usize = 8;
 
 unsafe extern "C" fn js_nmt_translate_async(env: napi_env, info: napi_callback_info) -> napi_value {
     let Some(text) = arg1_string(env, info) else {
@@ -923,15 +924,23 @@ unsafe extern "C" fn js_nmt_translate_async(env: napi_env, info: napi_callback_i
     };
     let job = NMT_JOB_NEXT.fetch_add(1, Ordering::SeqCst);
     {
-        let mut slot = NMT_JOB.lock().unwrap();
-        *slot = (job, None);
+        let mut slots = NMT_JOBS.lock().unwrap();
+        if slots.len() >= NMT_JOBS_MAX {
+            // drop the oldest finished entry to bound memory
+            if let Some(pos) = slots.iter().position(|(_, v)| v.is_some()) {
+                slots.remove(pos);
+            }
+        }
+        slots.retain(|(id, v)| *id != job);
+        slots.push((job, None));
     }
     std::thread::Builder::new()
         .name("ambient-nmt".into())
         .spawn(move || {
             let zh = run_nmt_translate(&text);
-            let mut slot = NMT_JOB.lock().unwrap();
-            *slot = (job, Some(zh));
+            if let Some(slot) = NMT_JOBS.lock().unwrap().iter_mut().find(|(id, _)| *id == job) {
+                slot.1 = Some(zh);
+            }
         })
         .ok();
     ret_double(env, job as f64)
@@ -944,13 +953,11 @@ unsafe extern "C" fn js_nmt_fetch(env: napi_env, info: napi_callback_info) -> na
     let Ok(job) = a.parse::<u64>() else {
         return ret_string(env, "");
     };
-    let slot = NMT_JOB.lock().unwrap();
-    if slot.0 != job {
-        return ret_string(env, "");
-    }
-    match &slot.1 {
-        None => ret_string(env, ""),
-        Some(zh) => ret_string(env, &format!("{zh}")),
+    let slots = NMT_JOBS.lock().unwrap();
+    match slots.iter().find(|(id, _)| *id == job) {
+        None => ret_string(env, ""),
+        Some((_, None)) => ret_string(env, ""),
+        Some((_, Some(zh))) => ret_string(env, &format!("{zh}")),
     }
 }
 

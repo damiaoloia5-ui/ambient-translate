@@ -3,6 +3,7 @@ import { fileIo } from '@kit.CoreFileKit';
 import { http } from '@kit.NetworkKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { common, abilityAccessCtrl } from '@kit.AbilityKit';
+import { window } from '@kit.ArkUI';
 import { smokeSetup, contractVersion, asrReset, asrTranscript, mslProbe, spmLoad, spmInfo, spmEncode, spmEncodePieces, spmDecode, spmFree, nmtInit, nmtTranslateAsync, nmtFetch, asrInit, asrFeedWavAsync, asrFetch } from 'libambient_napi.so';
 import { NmtEngine } from '../nmt/NmtEngine';
 import { MicSource } from '../audio/MicSource';
@@ -219,6 +220,25 @@ struct Index {
         const text = r.slice(1);
         this.asrCheck = `识别自检：${ms}ms “${text.slice(0, 40)}”`;
         hilog.info(0x0000, 'AmbientTag', 'HOS-ASR-SMOKE %{public}dms text=%{public}s', ms, text);
+        // HOS-PIPELINE-01: feed the ASR transcript straight into the
+        // NMT — the full audio→识别→翻译 chain on real models.
+        if (text.length > 3) {
+          const t1 = Date.now();
+          const job2: number = nmtTranslateAsync(text);
+          const poll2 = (): void => {
+            const r2: string = nmtFetch(String(job2));
+            if (r2 === '') {
+              setTimeout(poll2, 600);
+              return;
+            }
+            const zh = r2.slice(1);
+            const ok = zh.length > 0;
+            hilog.info(0x0000, 'AmbientTag',
+              'HOS-PIPELINE-01 asr=%{public}dms nmt=%{public}dms zh=%{public}s ok=%{public}s',
+              ms, Date.now() - t1, zh, ok.toString());
+          };
+          setTimeout(poll2, 600);
+        }
       };
       setTimeout(poll, 800);
     }, 500);
@@ -340,6 +360,14 @@ struct Index {
     this.mic = mic;
     this.state = SubtitleState.Listening;
     this.statusLine = '正在监听声音，对着麦克风播放英文内容';
+    // keep the screen awake while listening (subtitles must stay
+    // visible during playback)
+    try {
+      window.getLastWindow(this.getUIContext().getHostContext())
+        .then((w: window.Window) => w.setWindowKeepScreenOn(true));
+    } catch {
+      // benign on window race
+    }
     mic.start(
       (_newTokens: number) => {
         // tokens arrived: update the English line, translate the delta
@@ -357,6 +385,16 @@ struct Index {
   stopLive(): void {
     this.mic?.stop();
     this.mic = undefined;
+    try {
+      const ctx = this.getUIContext().getHostContext();
+      if (ctx !== undefined) {
+        window.getLastWindow(ctx).then((w: window.Window) => w.setWindowKeepScreenOn(false));
+      }
+    } catch {
+      // benign on window race
+    }
+    this.statusLine = this.liveZh.length > 0
+      ? `已停止。本次共识别 ${this.liveEn.trim().split(/\s+/).length} 词` : '已停止';
   }
 
   /** Translate the transcript GROWTH (word-aligned deltas keep the
