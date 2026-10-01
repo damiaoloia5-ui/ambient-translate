@@ -110,3 +110,29 @@ OnnxNmtEngine(157 行，decoder 无 KV-cache 重喂前缀，协议简单)。Rust
 每阶段独立本地 commit；禁止 push/tag/release/商店上传。Fake 引擎仅允许存在于
 测试目标。最终报告含：每阶段 commit、各 Gate 逐步骤证据、真实延迟、HAP
 路径/大小/SHA256/一致性、用户实际能做什么、未完成项、唯一下一阶段建议。
+
+
+## 最终状态（2026-10-01，P1F 收口）
+
+**设备 Gate 全部 PASS**（API 22 模拟器）：
+- HOS-SKELETON-01 ✓（4b01f75）
+- HOS-CORE-01 ✓ 分词逐 id 一致（bf4963b）
+- HOS-NMT-SMOKE ✓ 译文=桌面=broker 逐字（6e9118f；本日复验 match=true）
+- HOS-ASR-SMOKE ✓ 转写=桌面逐字（bf58724：根因 int64→int32 降维）
+- HOS-PIPELINE-01 ✓ 音频→ASR→NMT→中文 全链（f2af326）
+- 实时管线（P1D）代码完成：权限→采集→流式识别→按词增量翻译→字幕卡
+  （1b4bd1c/befd1c6）——**被模拟器虚拟麦克风阻断**（不给应用音频输入；
+  promise+callback 双形式验证）。真人 Gate 待模拟器音频输入设置/真机。
+
+**HAP 记录（P1F）**：apps/harmony/entry/build/default/outputs/default/
+entry-default-unsigned.hap；2,235,105 字节；
+SHA256 76acfc028adcc5c031f595bcd341ca718ff243d9a69670411fa4372b0b7a8f58；
+模型不打包（2.2MB 应用 + 首启 Range 分块下载，产品形态）。
+
+**回归（2026-10-01）**：Rust 131/131（workspace 排除 ambient-napi-ohos——
+该 crate 链接 OHOS-only 符号无法宿主测试，其逻辑由设备 Gate 覆盖）；
+JS 20/20；Android JVM 36/36；C# 127/127（soak 除外）。
+
+**未完成（不隐藏）**：实时麦克风 E2E（环境）、真机数字、签名、商店、
+Silero VAD（EnergyVad 未接——实时链未启用 VAD，连续流式）、
+NMT 166s 长句（模拟器 fp32；按词增量已缓解）。
