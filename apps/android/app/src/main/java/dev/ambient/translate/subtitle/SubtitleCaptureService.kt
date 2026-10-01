@@ -160,6 +160,19 @@ class SubtitleCaptureService : Service() {
             }
         }, null)
         running = true
+        // P2 production wiring: build the REAL pipeline once and feed
+        // it from this capture (assets models, same chain the mic
+        // screen uses). The service context carries the projection.
+        if (SubtitleEngine.isReady || SubtitleEngine.initialize(this) == null) {
+            val started = SubtitleEngine.startPlaybackCapture(this, projection)
+            if (!started) {
+                stopCapture()
+                stopSelf()
+            }
+        } else {
+            stopCapture()
+            stopSelf()
+        }
     }
 
     private fun stopCapture() {
