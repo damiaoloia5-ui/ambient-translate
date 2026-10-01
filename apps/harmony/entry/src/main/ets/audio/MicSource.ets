@@ -58,10 +58,15 @@ export class MicSource {
       const bufSize = 640;
       const readLoop = (): void => {
         if (!this.running) {
-          this.stopped = Promise.resolve();
           return;
         }
-        c.read(bufSize, true).then((data: ArrayBuffer) => {
+        // CALLBACK form: the promise form of read() never settles on
+        // this API level (observed: loop entered, zero callbacks).
+        c.read(bufSize, true, (err: BusinessError, data: ArrayBuffer) => {
+          if (err.code !== 0 || !this.running) {
+            this.running = false;
+            return;
+          }
           this.totalFed += data.byteLength;
           this.readCount += 1;
           if (this.readCount % 25 === 0) {
@@ -73,18 +78,14 @@ export class MicSource {
               if (k > 0) {
                 onTokens(k);
               }
-            } catch (err) {
-              const be = err as BusinessError;
+            } catch (e2) {
+              const be = e2 as BusinessError;
               onError(be.message ?? 'asr feed failed');
               this.running = false;
               return;
             }
           }
-          if (this.running) {
-            setTimeout(readLoop, 0);
-          }
-        }).catch(() => {
-          this.running = false;
+          setTimeout(readLoop, 0);
         });
       };
       readLoop();
