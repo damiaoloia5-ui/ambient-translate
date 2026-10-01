@@ -79,6 +79,9 @@ unsafe extern "C" {
     ) -> i32;
     fn napi_throw_error(env: napi_env, code: *const u8, msg: *const u8) -> i32;
     fn napi_get_undefined(env: napi_env, result: *mut napi_value) -> i32;
+    fn napi_get_arraybuffer_info(
+        env: napi_env, value: napi_value, data: *mut *mut c_void, length: *mut usize,
+    ) -> i32;
 }
 
 // ---- core state (mirrors the uniffi facade) ----
@@ -870,6 +873,39 @@ fn run_nmt_translate(text: &str) -> String {
 }
 
 
+unsafe extern "C" fn js_asr_feed_pcm(env: napi_env, info: napi_callback_info) -> napi_value {
+    // asrFeedPcm(arrayBuffer) -> number of NEW tokens emitted
+    let mut argc: usize = 1;
+    let mut argv: [napi_value; 1] = [std::ptr::null_mut(); 1];
+    if napi_get_cb_info(env, info, &mut argc, argv.as_mut_ptr(), std::ptr::null_mut(), std::ptr::null_mut()) != 0 || argc < 1 {
+        return throw(env, "asrFeedPcm(buffer)");
+    }
+    let mut data: *mut c_void = std::ptr::null_mut();
+    let mut len: usize = 0;
+    if napi_get_arraybuffer_info(env, argv[0], &mut data, &mut len) != 0 || data.is_null() || len < 2 {
+        return ret_double(env, 0.0);
+    }
+    let bytes = std::slice::from_raw_parts(data as *const u8, len);
+    let n = len / 2;
+    let mut pcm = Vec::with_capacity(n);
+    for i in 0..n {
+        pcm.push(i16::from_le_bytes([bytes[i * 2], bytes[i * 2 + 1]]));
+    }
+    match asr_feed_pcm16(&pcm) {
+        Ok(k) => ret_double(env, k as f64),
+        Err(e) => throw(env, &e),
+    }
+}
+
+unsafe extern "C" fn js_asr_transcript(env: napi_env, _i: napi_callback_info) -> napi_value {
+    ret_string(env, &asr_transcript())
+}
+
+unsafe extern "C" fn js_asr_reset(_env: napi_env, _i: napi_callback_info) -> napi_value {
+    asr_reset();
+    ret_string(_env, "")
+}
+
 unsafe extern "C" fn js_nmt_translate_sync(env: napi_env, info: napi_callback_info) -> napi_value {
     let Some(text) = arg1_string(env, info) else {
         return throw(env, "nmtTranslate(text)");
@@ -1195,6 +1231,9 @@ unsafe extern "C" fn register(env: napi_env, exports: napi_value) -> napi_value 
     reg!(b"asrFeedWavAsync\0", Some(js_asr_wav_async));
     reg!(b"asrFetch\0", Some(js_asr_fetch));
     reg!(b"smokeSetup\0", Some(js_smoke_setup));
+    reg!(b"asrFeedPcm\0", Some(js_asr_feed_pcm));
+    reg!(b"asrTranscript\0", Some(js_asr_transcript));
+    reg!(b"asrReset\0", Some(js_asr_reset));
     // Default-import interop: `import ambient from 'libambient_napi.so'`
     // resolves to exports.default on some loader versions; point it at
     // the exports object itself.

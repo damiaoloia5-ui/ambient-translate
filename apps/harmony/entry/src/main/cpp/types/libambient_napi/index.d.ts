@@ -54,3 +54,9 @@ export const asrFeedWavAsync: (wavPath: string) => number;
 export const asrFetch: (job: string) => string;
 /** Create + chmod-777 a push dir under filesDir; returns its path. */
 export const smokeSetup: (filesDir: string) => string;
+/** Stream PCM16 mono 16k into the ASR; returns NEW token count. */
+export const asrFeedPcm: (pcm: ArrayBuffer) => number;
+/** Current streaming transcript. */
+export const asrTranscript: () => string;
+/** Reset the streaming ASR state. */
+export const asrReset: () => void;

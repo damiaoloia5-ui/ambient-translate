@@ -2,9 +2,10 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { fileIo } from '@kit.CoreFileKit';
 import { http } from '@kit.NetworkKit';
 import { BusinessError } from '@kit.BasicServicesKit';
-import { common } from '@kit.AbilityKit';
-import { smokeSetup, contractVersion, mslProbe, spmLoad, spmInfo, spmEncode, spmEncodePieces, spmDecode, spmFree, nmtInit, nmtTranslateAsync, nmtFetch, asrInit, asrFeedWavAsync, asrFetch } from 'libambient_napi.so';
+import { common, abilityAccessCtrl } from '@kit.AbilityKit';
+import { smokeSetup, contractVersion, asrReset, asrTranscript, mslProbe, spmLoad, spmInfo, spmEncode, spmEncodePieces, spmDecode, spmFree, nmtInit, nmtTranslateAsync, nmtFetch, asrInit, asrFeedWavAsync, asrFetch } from 'libambient_napi.so';
 import { NmtEngine } from '../nmt/NmtEngine';
+import { MicSource } from '../audio/MicSource';
 
 enum SubtitleState {
   Ready,
@@ -284,17 +285,113 @@ struct Index {
 
   toggle(): void {
     if (this.state === SubtitleState.Listening) {
+      this.stopLive();
       this.state = SubtitleState.Ready;
       this.statusLine = '已停止。再次点击“开始字幕”重新开始';
       return;
     }
     this.state = SubtitleState.Preparing;
-    // The engine wiring lands with the subtitle pipeline stages; the
-    // button/state surface is the product contract from day one.
-    setTimeout(() => {
-      this.state = SubtitleState.Listening;
-      this.statusLine = '正在监听声音，字幕将显示在这里';
-    }, 400);
+    this.startLive();
+  }
+
+  // ---- live pipeline: mic -> ASR (streaming) -> translate delta -> 字幕
+  private mic?: MicSource;
+  @State liveZh: string = '';
+  @State liveEn: string = '';
+  private lastTranslatedLen = 0;
+  private nmtJob: number = 0;
+  private transcribing = false;
+
+  startLive(): void {
+    this.liveZh = '';
+    this.liveEn = '';
+    this.lastTranslatedLen = 0;
+    asrReset();
+    const ctx = this.getUIContext().getHostContext();
+    if (ctx === undefined) {
+      this.state = SubtitleState.Ready;
+      this.statusLine = '无法获取上下文，请重试';
+      return;
+    }
+    // MICROPHONE is user_grant: runtime request before capture (the
+    // capturer fails with 'system error' when ungranted).
+    const atManager = abilityAccessCtrl.createAtManager();
+    atManager.requestPermissionsFromUser(ctx, ['ohos.permission.MICROPHONE']).then((res) => {
+      let granted = false;
+      for (const r of res.authResults) {
+        if (r === 0) {
+          granted = true;
+        }
+      }
+      if (!granted) {
+        this.state = SubtitleState.Ready;
+        this.statusLine = '需要麦克风权限才能识别字幕，请在设置中允许';
+        return;
+      }
+      this.launchMic();
+    }).catch((e: BusinessError) => {
+      this.state = SubtitleState.Ready;
+      this.statusLine = `权限请求失败：${(e.message ?? '').slice(0, 30)}`;
+    });
+  }
+
+  private launchMic(): void {
+    const mic = new MicSource();
+    this.mic = mic;
+    this.state = SubtitleState.Listening;
+    this.statusLine = '正在监听声音，对着麦克风播放英文内容';
+    mic.start(
+      (_newTokens: number) => {
+        // tokens arrived: update the English line, translate the delta
+        this.liveEn = asrTranscript();
+        this.translateDelta();
+      },
+      (msg: string) => {
+        hilog.error(0x0000, 'AmbientTag', 'mic: %{public}s', msg);
+        this.state = SubtitleState.Ready;
+        this.statusLine = `无法采集声音：${msg.slice(0, 40)}`;
+      },
+    );
+  }
+
+  stopLive(): void {
+    this.mic?.stop();
+    this.mic = undefined;
+  }
+
+  /** Translate the transcript GROWTH (word-aligned deltas keep the
+   * NMT input short: the [1,64] model can't take the whole text). */
+  translateDelta(): void {
+    if (this.transcribing) {
+      return;
+    }
+    const full = this.liveEn;
+    // translate from the last completed WORD (space boundary after
+    // what we already sent)
+    let start = this.lastTranslatedLen;
+    while (start > 0 && start < full.length && full[start - 1] !== ' ') {
+      start -= 1;
+    }
+    const delta = full.slice(start).trim();
+    if (delta.length < 2) {
+      return;
+    }
+    this.transcribing = true;
+    this.nmtJob = nmtTranslateAsync(delta);
+    const poll = (): void => {
+      const r: string = nmtFetch(String(this.nmtJob));
+      if (r === '') {
+        setTimeout(poll, 500);
+        return;
+      }
+      this.transcribing = false;
+      if (r.startsWith('\u0001')) {
+        const zh = r.slice(1);
+        this.liveZh = this.liveZh + zh;
+        this.lastTranslatedLen = full.length;
+      }
+    };
+    setTimeout(poll, 500);
   }
 
   build() {
@@ -331,6 +428,23 @@ struct Index {
           .fontSize(14)
       }
       .margin({ top: 8 })
+      if (this.state === SubtitleState.Listening || this.liveZh.length > 0) {
+        Column({ space: 6 }) {
+          Text(this.liveZh)
+            .fontSize(20)
+            .fontColor('#1a1a1a')
+            .textAlign(TextAlign.Center)
+            .padding(12)
+          Text(this.liveEn)
+            .fontSize(12)
+            .fontColor('#888888')
+            .textAlign(TextAlign.Center)
+        }
+        .padding(12)
+        .backgroundColor('#f5f5f5')
+        .borderRadius(12)
+        .margin({ top: 16 })
+      }
     }
     .width('100%')
     .height('100%')
