@@ -198,16 +198,23 @@ pub fn asr_init(dir: &str, threads: i32) -> Result<(), String> {
         let x_bytes = ZF_CHUNK_FRAMES * ZF_BINS * 4;
         let x_buf = vec![0u8; x_bytes];
         OH_AI_TensorSetData(x_t, x_buf.as_ptr() as *mut c_void);
-        let lens_is64 = true; // onnx declares processed_lens int64
+        // int64 inputs may be LOWERED to int32 by the converter (the
+        // NMT models were): derive elem width from the post-resize
+        // tensor, not the onnx declaration.
+        let elem_bits = |t: *mut c_void| size(t) / elem(t).max(1);
+        let lens_is64 = elem_bits(lens_t) != 4;
         let lens_bytes = if lens_is64 { 8 } else { 4 };
         let lens_buf = vec![0u8; lens_bytes];
         OH_AI_TensorSetData(lens_t, lens_buf.as_ptr() as *mut c_void);
 
         // decoder y input ([1,2] int) — the only dec input; dynamic →
-        // allocate 2 int64 slots ourselves.
+        // width from the tensor (an int32 y fed int64 bytes reads as
+        // [token, 0] — the token-duplication bug).
         let y_t = dec_in[0];
-        let dec_y_is64 = true;
-        let dec_y_buf = vec![0u8; 16];
+        let dec_y_is64 = elem_bits(y_t) != 4;
+        let dec_y_bytes = if dec_y_is64 { 16 } else { 8 };
+        let dec_y_buf = vec![0u8; dec_y_bytes];
+        hilog_diag(&format!("asr: lens_is64={lens_is64} y_is64={dec_y_is64}"));
         OH_AI_TensorSetData(y_t, dec_y_buf.as_ptr() as *mut c_void);
 
         // joiner inputs: two f32 [1,D]; first = encoder_out (match onnx order)
