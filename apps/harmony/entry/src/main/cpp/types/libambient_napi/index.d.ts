@@ -52,3 +52,5 @@ export const asrInit: (filesDir: string, threadNum: number) => string;
 export const asrFeedWavAsync: (wavPath: string) => number;
 /** '' running | ''+text done | ''+err failed | '' no job */
 export const asrFetch: (job: string) => string;
+/** Create + chmod-777 a push dir under filesDir; returns its path. */
+export const smokeSetup: (filesDir: string) => string;

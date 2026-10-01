@@ -1,8 +1,9 @@
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { fileIo } from '@kit.CoreFileKit';
+import { http } from '@kit.NetworkKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { common } from '@kit.AbilityKit';
-import { contractVersion, spmLoad, spmInfo, spmEncode, spmEncodePieces, spmDecode, spmFree, mslProbe, nmtInit, nmtTranslateAsync, nmtFetch, asrInit, asrFeedWavAsync, asrFetch } from 'libambient_napi.so';
+import { smokeSetup, contractVersion, mslProbe, spmLoad, spmInfo, spmEncode, spmEncodePieces, spmDecode, spmFree, nmtInit, nmtTranslateAsync, nmtFetch, asrInit, asrFeedWavAsync, asrFetch } from 'libambient_napi.so';
 import { NmtEngine } from '../nmt/NmtEngine';
 
 enum SubtitleState {
@@ -43,6 +44,16 @@ struct Index {
   @State asrCheck: string = '识别自检等待中…';
 
   aboutToAppear(): void {
+    // Smoke-model drop zone via Rust chmod (ArkTS fs has none):
+    // shell pushes models in with `hdc file send` after first launch.
+    try {
+      const c = this.getUIContext().getHostContext();
+      if (c !== undefined) {
+        smokeSetup(c.filesDir);
+      }
+    } catch (e) {
+      hilog.error(0x0000, 'AmbientTag', 'smokeSetup: %{public}s', JSON.stringify(e));
+    }
     this.runCoreCheck();
   }
 
@@ -50,9 +61,90 @@ struct Index {
     const bytes = await ctx.resourceManager.getRawFileContent(`models/${name}`);
     const path = `${ctx.filesDir}/${name}`;
     const file = fileIo.openSync(path, fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.CREATE | fileIo.OpenMode.TRUNC);
-    fileIo.writeSync(file.fd, bytes.buffer);
+    // writeSync may write PARTIALLY (observed: 288 bytes short on a
+    // 2MB model — a truncated .ms then fails native build). Loop in
+    // 1 MiB chunks until every byte is durably written.
+    const u8 = new Uint8Array(bytes.buffer ?? bytes);
+    const CHUNK = 1 << 20;
+    let off = 0;
+    while (off < u8.length) {
+      const len = Math.min(CHUNK, u8.length - off);
+      const written = fileIo.writeSync(file.fd, u8.buffer, { offset: off, length: len });
+      if (written <= 0) {
+        fileIo.closeSync(file);
+        throw new Error(`copy stalled at ${off}/${u8.length} for ${name}`);
+      }
+      off += written;
+    }
     fileIo.closeSync(file);
+    if (off !== u8.length) {
+      throw new Error(`copy mismatch ${off}/${u8.length} for ${name}`);
+    }
     return path;
+  }
+
+
+  /** First-run model delivery (product shape): download from the
+   * local harness server into files/push, chunk-written (whole-file
+   * JS buffers froze the app post-reboot; single writeSync was
+   * observed truncating 288 bytes). Sizes verified after write. */
+  private async ensureModel(ctx: common.Context, name: string, size: number, base: string): Promise<void> {
+    const dir = `${ctx.filesDir}/push`;
+    const path = `${dir}/${name}`;
+    try {
+      const st = fileIo.statSync(path);
+      if (st.size === size) {
+        return;
+      }
+    } catch {
+      // not present: download below
+    }
+    // Ranged chunk download: whole-file ARRAY_BUFFER responses die at
+    // ~200MB in the app heap (error 2300023); 8 MiB Range requests
+    // append cleanly and keep the main thread responsive.
+    const CHUNK = 2 * 1024 * 1024;
+    const file = fileIo.openSync(path, fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.CREATE | fileIo.OpenMode.TRUNC);
+    let off = 0;
+    while (off < size) {
+      const end = Math.min(off + CHUNK, size) - 1;
+      const session = http.createHttp();
+      try {
+        const resp = await session.request(`${base}/${name}`, {
+          method: http.RequestMethod.GET,
+          header: { 'Range': `bytes=${off}-${end}` } as Record<string, string>,
+          expectDataType: http.HttpDataType.ARRAY_BUFFER,
+          usingCache: false,
+          connectTimeout: 15000,
+          readTimeout: 120000,
+        });
+        const buf = resp.result as ArrayBuffer;
+        if (resp.responseCode !== 206 || buf.byteLength !== end - off + 1) {
+          throw new Error(`chunk ${off}-${end} code ${resp.responseCode} len ${buf.byteLength}`);
+        }
+        const u8 = new Uint8Array(buf);
+        let w = 0;
+        while (w < u8.length) {
+          // writeSync offset is the FILE position (not buffer): each
+          // chunk writes at its own cursor — overwriting byte 0 every
+          // chunk left a 2MB file after all chunks.
+          const written = fileIo.writeSync(file.fd, u8.buffer, { offset: off + w, length: u8.length - w });
+          if (written <= 0) {
+            throw new Error(`write stalled ${name}@${off + w}`);
+          }
+          w += written;
+        }
+        off += buf.byteLength;
+      } finally {
+        session.destroy();
+      }
+      await new Promise<void>((res): void => { setTimeout(res, 0); });
+    }
+    fileIo.closeSync(file);
+    const st2 = fileIo.statSync(path);
+    if (st2.size !== size) {
+      throw new Error(`final size ${st2.size} != ${size} for ${name}`);
+    }
+    hilog.info(0x0000, 'AmbientTag', 'model %{public}s downloaded %{public}d', name, off);
   }
 
   /** HOS-NMT-SMOKE: full on-device translation via the Rust engine
@@ -64,12 +156,8 @@ struct Index {
         this.nmtCheck = '翻译自检：无法获取上下文';
         return;
       }
-      await this.copyRawfile(ctx, 'nmt_enc64.ms');
-      await this.copyRawfile(ctx, 'nmt_dec64.ms');
-      await this.copyRawfile(ctx, 'source.spm');
-      await this.copyRawfile(ctx, 'vocab.json');
       const t0 = Date.now();
-      const initErr: string = nmtInit(ctx.filesDir, 1);
+      const initErr: string = nmtInit(`${ctx.filesDir}/push`, 1);
       const initMs = Date.now() - t0;
       if (initErr !== '' && initErr !== 'already') {
         this.nmtCheck = `翻译自检：引擎初始化失败 ${initErr}`;
@@ -109,32 +197,30 @@ struct Index {
 
   /** HOS-ASR-SMOKE: fixture WAV -> fbank -> zipformer -> transcript. */
   runAsrCheck(ctx: common.Context): void {
-    this.copyRawfile(ctx, 'zf_encoder.ms').then(() => this.copyRawfile(ctx, 'zf_decoder.ms'))
-      .then(() => this.copyRawfile(ctx, 'zf_joiner.ms'))
-      .then(() => this.copyRawfile(ctx, 'tokens.txt'))
-      .then(() => this.copyRawfile(ctx, 'p10_test_en.wav'))
-      .then(() => {
-        const t0 = Date.now();
-        hilog.info(0x0000, 'AmbientTag', 'asr chain complete, spawning wav job');
-        const job: number = asrFeedWavAsync(`${ctx.filesDir}/p10_test_en.wav`);
-        const poll = (): void => {
-          const r: string = asrFetch(String(job));
-          if (r === '') {
-            setTimeout(poll, 800);
-            return;
-          }
-          const ms = Date.now() - t0;
-          if (r.startsWith('')) {
-            this.asrCheck = `识别自检失败：${r.slice(1).slice(0, 40)}`;
-            hilog.error(0x0000, 'AmbientTag', 'HOS-ASR-SMOKE err %{public}s', r.slice(1));
-            return;
-          }
-          const text = r.slice(1);
-          this.asrCheck = `识别自检：${ms}ms “${text.slice(0, 40)}”`;
-          hilog.info(0x0000, 'AmbientTag', 'HOS-ASR-SMOKE %{public}dms text=%{public}s', ms, text);
-        };
-        setTimeout(poll, 800);
-      });
+    // Smoke models are PRE-PUSHED into the sandbox via hdc (the JS
+    // copy of a 262MB rawfile repeatedly froze/killed the app; the
+    // product will stream models at first-run instead of rawfiles).
+    setTimeout(() => {
+      const t0 = Date.now();
+      const job: number = asrFeedWavAsync(`${ctx.filesDir}/push/p10_test_en.wav`);
+      const poll = (): void => {
+        const r: string = asrFetch(String(job));
+        if (r === '') {
+          setTimeout(poll, 800);
+          return;
+        }
+        const ms = Date.now() - t0;
+        if (r.startsWith('\u0003')) {
+          this.asrCheck = `识别自检失败：${r.slice(1).slice(0, 40)}`;
+          hilog.error(0x0000, 'AmbientTag', 'HOS-ASR-SMOKE err %{public}s', r.slice(1));
+          return;
+        }
+        const text = r.slice(1);
+        this.asrCheck = `识别自检：${ms}ms “${text.slice(0, 40)}”`;
+        hilog.info(0x0000, 'AmbientTag', 'HOS-ASR-SMOKE %{public}dms text=%{public}s', ms, text);
+      };
+      setTimeout(poll, 800);
+    }, 500);
   }
 
   async runCoreCheck(): Promise<void> {
@@ -144,7 +230,34 @@ struct Index {
         this.coreCheck = '核心自检：无法获取上下文';
         return;
       }
-      const spmPath = await this.copyRawfile(ctx, 'source.spm');
+      const BASE = 'http://10.0.2.2:8080';
+      const MODELS: Array<[string, number]> = [
+        ['source.spm', 806435], ['vocab.json', 1617791],
+        ['nmt_enc64.ms', 209870000], ['nmt_dec64.ms', 368525344],
+        ['zf_encoder.ms', 262562672], ['zf_decoder.ms', 2094768],
+        ['zfdec_pre6.ms', 1025408],
+        ['zfdec_pre9.ms', 1043448],
+        ['zfdec_pre11.ms', 1043832],
+        ['zfdec_pre12.ms', 2094768],
+        ['zf_joiner.ms', 1026972], ['tokens.txt', 5048],
+        ['p10_test_en.wav', 196686],
+        ['op_conv1d.ms', 3147504],
+        ['op_gemm2d.ms', 808],
+      ];
+      this.nmtCheck = '模型检查中…';
+      for (const entry2 of MODELS) {
+        const name = entry2[0];
+        const size = entry2[1];
+        try {
+          await this.ensureModel(ctx, name, size, BASE);
+        } catch (e2) {
+          this.nmtCheck = `模型下载失败：${name}`;
+          const be = e2 as BusinessError;
+          hilog.error(0x0000, 'AmbientTag', 'model dl fail %{public}s: %{public}d %{public}s', name, be.code ?? -1, be.message ?? '');
+          return;
+        }
+      }
+      const spmPath = `${ctx.filesDir}/push/source.spm`;
       const handle = spmLoad(spmPath);
       if (handle === 0) {
         this.coreCheck = '核心自检：模型加载失败';

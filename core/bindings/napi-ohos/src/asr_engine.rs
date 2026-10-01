@@ -63,21 +63,33 @@ pub fn asr_init(dir: &str, threads: i32) -> Result<(), String> {
             let m = OH_AI_ModelCreate();
             let mut p = path.into_bytes();
             p.push(0);
+            // MSL caps live contexts: every context ever created here
+            // stayed alive and poisoned later builds (the decoder built
+            // fine standalone but failed after 6+ leaked contexts).
+            // One context per attempt, destroyed after use.
             for _ in 0..3 {
-                if OH_AI_ModelBuildFromFile(m, p.as_ptr(), 0, mkctx()) == 0 {
+                let ctx = mkctx();
+                let rc = OH_AI_ModelBuildFromFile(m, p.as_ptr(), 0, ctx);
+                let mut cp = ctx;
+                OH_AI_ContextDestroy(&mut cp);
+                if rc == 0 {
                     return Ok(m);
                 }
             }
             Err(format!("build failed {:#?}", String::from_utf8_lossy(&p))
                 .trim_end_matches('\0').to_string())
         };
-        hilog_diag("asr: building ENCODER...");
-        let enc = build(format!("{dir}/zf_encoder.ms"))?;
-        hilog_diag("asr: encoder built, building decoder...");
+        // Diagnostic battery kept BEHIND the real init (context budget):
+        // prefix sub-graphs of the zf decoder all build rc=0.
+        // ORDER SWAP (diagnosis): the decoder failed when built AFTER
+        // the 262MB encoder; build the small models FIRST.
+        hilog_diag("asr: building DECODER first...");
         let dec = build(format!("{dir}/zf_decoder.ms"))?;
         hilog_diag("asr: decoder built, building joiner...");
         let join = build(format!("{dir}/zf_joiner.ms"))?;
-        hilog_diag("asr: joiner built, classifying inputs...");
+        hilog_diag("asr: joiner built, building encoder...");
+        let enc = build(format!("{dir}/zf_encoder.ms"))?;
+
 
         let get_in = |m: *mut c_void| -> Vec<*mut c_void> {
             let a = OH_AI_ModelGetInputs(m);
@@ -87,37 +99,115 @@ pub fn asr_init(dir: &str, threads: i32) -> Result<(), String> {
         let dec_in = get_in(dec);
         let join_in = get_in(join);
 
+        // MSL reports dataSize 0 pre-resize for these tensors; an
+        // explicit ModelResize with the declared shapes materializes
+        // them (predict failed without it).
+        {
+            let n = enc_in.len();
+            let mut infos = Vec::with_capacity(n);
+            for t in &enc_in {
+                let mut cnt: usize = 0;
+                let p = OH_AI_TensorGetShape(*t, &mut cnt);
+                let mut si = AiShapeInfo { shape_num: cnt.min(32), shape: [0i64; 32] };
+                if !p.is_null() {
+                    for k in 0..si.shape_num {
+                        // dynamic dims read as -1: clamp to the working
+                        // batch (resize rejected -1 with PARAM_INVALID)
+                        si.shape[k] = (*p.add(k)).max(1);
+                    }
+                }
+                infos.push(si);
+            }
+            let arr = AiTensorArray {
+                handle_num: n,
+                handle_list: enc_in.as_ptr() as *mut *mut c_void,
+            };
+            let rc = OH_AI_ModelResize(enc, arr, infos.as_mut_ptr(), n);
+            hilog_diag(&format!("asr: enc resize rc={rc}"));
+            // dec + joiner are dynamic too ([N,2], [N,512]): same
+            // clamped resize or predict blocks forever at 0% CPU.
+            for (label, model, ins) in [("dec", dec, &dec_in), ("join", join, &join_in)] {
+                let mut infos2 = Vec::with_capacity(ins.len());
+                for t in ins {
+                    let mut cnt: usize = 0;
+                    let p = OH_AI_TensorGetShape(*t, &mut cnt);
+                    let mut si = AiShapeInfo { shape_num: cnt.min(32), shape: [0i64; 32] };
+                    if !p.is_null() {
+                        for k in 0..si.shape_num {
+                            si.shape[k] = (*p.add(k)).max(1);
+                        }
+                    }
+                    infos2.push(si);
+                }
+                let arr2 = AiTensorArray {
+                    handle_num: ins.len(),
+                    handle_list: ins.as_ptr() as *mut *mut c_void,
+                };
+                let rc2 = OH_AI_ModelResize(model, arr2, infos2.as_mut_ptr(), ins.len());
+                hilog_diag(&format!("asr: {label} resize rc={rc2}"));
+            }
+        }
+        hilog_diag("asr: encoder built, classifying inputs...");
+
         // classify encoder inputs: x = f32 45*80*4 bytes; lens = tiny int;
         // states = the rest (float caches)
         let size = |t: *mut c_void| OH_AI_TensorGetDataSize(t);
         let elem = |t: *mut c_void| OH_AI_TensorGetElementNum(t).max(1) as usize;
         let dtype = |t: *mut c_void| OH_AI_TensorGetDataType(t);
-        let x_t = *enc_in.iter().find(|t| dtype(**t) == 43 && size(**t) == ZF_CHUNK_FRAMES * ZF_BINS * 4)
+        // Dynamic-shape inputs report dataSize/elementNum = 0 before
+        // the first SetData, so classify by dtype+order: x = FIRST
+        // float32 input (the onnx input order [x, processed_lens,
+        // cached_*] is preserved), lens = the only int scalar.
+        let x_t = *enc_in.iter().find(|t| dtype(**t) == 43)
             .ok_or("x input not found")?;
-        let lens_t = *enc_in.iter().find(|t| dtype(**t) >= 34 && size(**t) <= 8 && elem(**t) == 1)
+        let lens_t = *enc_in.iter().find(|t| dtype(**t) >= 34 && dtype(**t) <= 40 && elem(**t) == 1)
             .ok_or("lens input not found")?;
         let state_ts: Vec<*mut c_void> = enc_in.iter()
             .copied()
             .filter(|t| *t != x_t && *t != lens_t)
             .collect();
+        // Buffer sizes from the tensor SHAPE (dataSize is unreliable
+        // pre-SetData): all zf cached states are float32 with static
+        // dims like [128,1,128] — product * 4 bytes.
+        let shape_bytes = |t: *mut c_void| -> usize {
+            unsafe {
+                let mut n: usize = 0;
+                let p = OH_AI_TensorGetShape(t, &mut n);
+                if p.is_null() || n == 0 {
+                    return 0;
+                }
+                let dims = std::slice::from_raw_parts(p, n);
+                dims.iter().map(|d| (*d).max(1) as usize).product::<usize>() * 4
+            }
+        };
         let mut state_bufs = Vec::new();
         let mut state_is64 = Vec::new();
-        for t in &state_ts {
-            let b = vec![0u8; size(*t)];
+        for (si, t) in state_ts.iter().enumerate() {
+            let sz = shape_bytes(*t);
+            hilog_diag(&format!("asr: state {si} bytes={sz}"));
+            if sz == 0 {
+                return Err("state shape unreadable".into());
+            }
+            let b = vec![0u8; sz];
             OH_AI_TensorSetData(*t, b.as_ptr() as *mut c_void);
             state_bufs.push(b);
-            state_is64.push(size(*t) / elem(*t) == 8);
+            state_is64.push(false);
         }
-        let x_buf = vec![0u8; size(x_t)];
+        // Dynamic tensors report dataSize 0 — allocate the KNOWN
+        // working shapes ourselves: x = [1,45,80] f32, lens = [1].
+        let x_bytes = ZF_CHUNK_FRAMES * ZF_BINS * 4;
+        let x_buf = vec![0u8; x_bytes];
         OH_AI_TensorSetData(x_t, x_buf.as_ptr() as *mut c_void);
-        let lens_is64 = size(lens_t) / elem(lens_t) == 8;
-        let lens_buf = vec![0u8; size(lens_t)];
+        let lens_is64 = true; // onnx declares processed_lens int64
+        let lens_bytes = if lens_is64 { 8 } else { 4 };
+        let lens_buf = vec![0u8; lens_bytes];
         OH_AI_TensorSetData(lens_t, lens_buf.as_ptr() as *mut c_void);
 
-        // decoder y input ([1,2] int) — the only dec input
+        // decoder y input ([1,2] int) — the only dec input; dynamic →
+        // allocate 2 int64 slots ourselves.
         let y_t = dec_in[0];
-        let dec_y_is64 = size(y_t) / elem(y_t) == 8;
-        let dec_y_buf = vec![0u8; size(y_t)];
+        let dec_y_is64 = true;
+        let dec_y_buf = vec![0u8; 16];
         OH_AI_TensorSetData(y_t, dec_y_buf.as_ptr() as *mut c_void);
 
         // joiner inputs: two f32 [1,D]; first = encoder_out (match onnx order)
@@ -161,6 +251,9 @@ unsafe fn run_predict(m: *mut c_void, ins: &[*mut c_void]) -> Result<Vec<Vec<f32
     if OH_AI_ModelPredict(m, arr, &mut outs, std::ptr::null(), std::ptr::null()) != 0 {
         return Err("predict failed".into());
     }
+    // Re-fetch AFTER predict: dynamic outputs (encoder_out [N,T,512])
+    // only materialize post-run; the pre-run array reports 0 elements.
+    outs = OH_AI_ModelGetOutputs(m);
     let mut result = Vec::new();
     for i in 0..outs.handle_num {
         let t = *outs.handle_list.add(i);
@@ -219,9 +312,18 @@ pub fn asr_feed_pcm16(samples: &[i16]) -> Result<usize, String> {
                     }
                 }
             }
+            hilog_diag(&format!("asr: window {} predicting (processed={})", st.processed / ZF_CHUNK_SHIFT, st.processed));
             let outs = run_predict(st.enc, &st.enc_in)?;
-            // outputs: [0]=encoder_out, rest = new_* states (positional)
-            if outs.is_empty() {
+            hilog_diag("asr: window predict done");
+            // Output order matches the onnx: [0] = encoder_out
+            // ([1, NEW_FRAMES, 512] — the encoder emits ONLY the new
+            // decode-able frames per window, ~8 for a 32-frame shift),
+            // then new_* states in input order.
+            {
+                let sizes: Vec<usize> = outs.iter().map(|o| o.len()).collect();
+                hilog_diag(&format!("asr: out sizes {:?}", &sizes[..6.min(sizes.len())]));
+            }
+            if outs.is_empty() || outs[0].is_empty() {
                 return Err("enc no outputs".into());
             }
             let enc_out = outs[0].clone();
@@ -232,9 +334,10 @@ pub fn asr_feed_pcm16(samples: &[i16]) -> Result<usize, String> {
             }
             // frames emitted by THIS window: [processed+13, processed+45)
             // (first 13 frames were covered by the previous window)
-            let start_frame = if st.processed == 0 { 0 } else { ZF_CHUNK_SHIFT };
-            let dims = enc_out.len() / ZF_CHUNK_FRAMES;
-            for fi in start_frame..ZF_CHUNK_FRAMES {
+            let dims = 512usize;
+            let frames = enc_out.len() / dims;
+            hilog_diag(&format!("asr: window frames={frames}"));
+            for fi in 0..frames {
                 let frame: Vec<f32> =
                     enc_out[fi * dims..(fi + 1) * dims].to_vec();
                 if decode_frame(st, &frame)? {

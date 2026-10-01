@@ -455,6 +455,12 @@ unsafe extern "C" fn js_spm_free(env: napi_env, info: napi_callback_info) -> nap
 // the native path becomes the product's inference line.
 
 #[repr(C)]
+struct AiShapeInfo {
+    shape_num: usize,
+    shape: [i64; 32],
+}
+
+#[repr(C)]
 struct AiTensorArray {
     handle_num: usize,
     handle_list: *mut *mut c_void,
@@ -481,8 +487,15 @@ unsafe extern "C" {
     fn OH_AI_TensorGetElementNum(t: *mut c_void) -> i64;
     fn OH_AI_TensorGetData(t: *mut c_void) -> *const c_void;
     fn OH_AI_TensorGetDataType(t: *mut c_void) -> i32; // OH_AI_DataType
+    fn OH_AI_TensorGetShape(t: *mut c_void, shape_num: *mut usize) -> *const i64;
+    fn OH_AI_ModelResize(
+        m: *mut c_void, inputs: AiTensorArray,
+        shape_infos: *mut AiShapeInfo, shape_info_num: usize,
+    ) -> i32;
     fn OH_AI_ModelDestroy(m: *mut *mut c_void);
     fn OH_AI_ContextDestroy(c: *mut *mut c_void);
+    #[link_name = "chmod"]
+    fn libc_chmod(path: *const u8, mode: u32) -> i32;
     fn OH_AI_TensorGetName(t: *mut c_void, len: *mut usize) -> *const u8;
 }
 
@@ -965,6 +978,9 @@ fn run_asr_wav(path: &str) -> Result<String, String> {
         pcm.push(i16::from_le_bytes([data[i * 2], data[i * 2 + 1]]));
     }
     asr_reset();
+    // sherpa reference protocol: tail-pad 8000 samples (0.5 s) so the
+    // final frames materialize (desktop MINE/REF match requires it).
+    pcm.extend_from_slice(&[0i16; 8000]);
     let t0 = std::time::Instant::now();
     let new = asr_feed_pcm16(&pcm)?;
     let zh = asr_transcript();
@@ -1107,6 +1123,34 @@ unsafe extern "C" fn js_msl_probe(env: napi_env, info: napi_callback_info) -> na
     )
 }
 
+
+unsafe extern "C" fn js_smoke_setup(env: napi_env, info: napi_callback_info) -> napi_value {
+    // smokeSetup(filesDir) -> "<dir>/push"; mkdir + chmod 777 so the
+    // harness can hdc-push models in (ArkTS fs has no chmod).
+    let Some(dir) = arg1_string(env, info) else {
+        return throw(env, "smokeSetup(filesDir)");
+    };
+    let push = format!("{dir}/push");
+    std::fs::create_dir_all(&push).ok();
+    // chmod the WHOLE ancestor chain (files/ is 770 by default and
+    // blocks the shell from traversing into push/).
+    let mut rc = 0;
+    let mut cur = push.clone();
+    loop {
+        let mut c = cur.clone().into_bytes();
+        c.push(0);
+        rc = libc_chmod(c.as_ptr(), 0o777);
+        match std::path::Path::new(&cur).parent() {
+            Some(p) if p.to_str().is_some() && cur.len() > 20 => {
+                cur = p.to_string_lossy().into_owned();
+            }
+            _ => break,
+        }
+    }
+    hilog_diag(&format!("smokeSetup {push} last chmod rc={rc}"));
+    ret_string(env, &push)
+}
+
 // ---- module registration ----
 
 fn diag(msg: &str) {
@@ -1150,6 +1194,7 @@ unsafe extern "C" fn register(env: napi_env, exports: napi_value) -> napi_value 
     reg!(b"asrInit\0", Some(js_asr_init));
     reg!(b"asrFeedWavAsync\0", Some(js_asr_wav_async));
     reg!(b"asrFetch\0", Some(js_asr_fetch));
+    reg!(b"smokeSetup\0", Some(js_smoke_setup));
     // Default-import interop: `import ambient from 'libambient_napi.so'`
     // resolves to exports.default on some loader versions; point it at
     // the exports object itself.
