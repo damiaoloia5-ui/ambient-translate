@@ -102,19 +102,50 @@ public sealed class SubtitleOrchestrator : IDisposable
                 var sm = _stateMachine;
                 var overlay = _overlay;
                 _scheduler = new PartialTranslationScheduler((pending, ct) =>
-                    TranslateSegment(pending, sm, overlay, ct));
+                    TranslateSegment(pending, sm, overlay, ct),
+                    // Snappy subtitle cadence (short segments keep the
+                    // NMT input small, so translations complete fast).
+                    minIntervalMs: 150, minDeltaChars: 2, minLcpRatio: 0.8);
 
                 _asr.PartialTranscript += text =>
                 {
-                    var (line, accepted) = sm.FeedAsr(pendingUtterance, text, false, NowMs());
+                    // SHORT-LINE PRODUCT RULE: a growing utterance is
+                    // segmented at ~SegmentMaxWords words — each segment
+                    // becomes its own utterance with its own short
+                    // translation (fast: NMT input stays a few words;
+                    // readable: one subtitle line per breath). The full
+                    // transcript still reaches the events/history.
+                    var (forCurrent, overflow) = SplitSegment(pendingSegmentText, text);
+                    if (overflow is not null)
+                    {
+                        // Close the completed segment as FINAL.
+                        var (done, dOk) = sm.FeedAsr(pendingUtterance, forCurrent!, true, NowMs());
+                        if (dOk)
+                        {
+                            _scheduler!.Offer(pendingUtterance, (uint)done.Revision, forCurrent!, NowMs());
+                        }
+                        utteranceCounter++;
+                        pendingUtterance = $"u{utteranceCounter}";
+                        pendingSegmentText = overflow;
+                        var (line2, ok2) = sm.FeedAsr(pendingUtterance, overflow, false, NowMs());
+                        if (ok2)
+                        {
+                            EnglishPartial?.Invoke(overflow);
+                            _scheduler!.Offer(pendingUtterance, (uint)line2.Revision, overflow, NowMs());
+                        }
+                        return;
+                    }
+                    pendingSegmentText = text;
+                    var (line, accepted) = sm.FeedAsr(pendingUtterance, forCurrent ?? text, false, NowMs());
                     if (!accepted) return;
-                    EnglishPartial?.Invoke(text);
-                    _scheduler!.Offer(pendingUtterance, (uint)line.Revision, text, NowMs());
+                    EnglishPartial?.Invoke(forCurrent ?? text);
+                    _scheduler!.Offer(pendingUtterance, (uint)line.Revision, forCurrent ?? text, NowMs());
                 };
                 _asr.FinalTranscript += text =>
                 {
                     var (line, accepted) = sm.FeedAsr(pendingUtterance, text, true, NowMs());
                     if (!accepted) return;
+                    pendingSegmentText = "";
                     _scheduler!.Offer(pendingUtterance, (uint)line.Revision, text, NowMs());
                 };
 
@@ -232,6 +263,25 @@ public sealed class SubtitleOrchestrator : IDisposable
 
     private int utteranceCounter;
     private string pendingUtterance = "u0";
+    private string pendingSegmentText = "";
+    private const int SegmentMaxWords = 10;
+
+    /// <summary>Splits the growing ASR partial at a word boundary when
+    /// it exceeds the short-line cap. Returns (textForCurrentUtterance,
+    /// overflowForNextUtterance-or-null).</summary>
+    private static (string?, string?) SplitSegment(string prev, string full)
+    {
+        var words = full.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length <= SegmentMaxWords)
+        {
+            return (full, null);
+        }
+        var kept = string.Join(' ', words[..SegmentMaxWords]);
+        var overflow = string.Join(' ', words[SegmentMaxWords..]);
+        // Only split ONCE per partial; the overflow becomes the new
+        // growing segment (it may itself split on a later partial).
+        return (kept, overflow.Length == 0 ? null : overflow);
+    }
 
     private async Task TranslateSegment(
         PendingTranslation pending,
