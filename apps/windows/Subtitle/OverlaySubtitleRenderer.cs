@@ -78,7 +78,12 @@ public sealed class OverlaySubtitleRenderer : ISubtitleOverlay
         panel.Children.Add(_english);
         grid.Children.Add(panel);
         _window.Content = grid;
+        // Create the HWND (ex-styles apply on source init) but keep
+        // it INVISIBLE until real subtitle content exists — a
+        // permanently-visible dark bar with no text is a nuisance
+        // (user-reported: 黑色悬浮框).
         _window.Show();
+        _window.Hide();
         System.Windows.Threading.Dispatcher.Run();
     }
 
@@ -95,6 +100,10 @@ public sealed class OverlaySubtitleRenderer : ISubtitleOverlay
             _english.Visibility = string.IsNullOrEmpty(english)
                 ? Visibility.Collapsed
                 : Visibility.Visible;
+            if (!_window.IsVisible)
+            {
+                _window.Show();
+            }
         });
     }
 
@@ -102,9 +111,11 @@ public sealed class OverlaySubtitleRenderer : ISubtitleOverlay
     {
         RunOnUi(() =>
         {
-            if (_chinese is null) return;
+            if (_chinese is null || _window is null) return;
             _chinese.Text = "";
             _english!.Text = "";
+            // Empty bar = no value on screen: hide the window too.
+            _window.Hide();
         });
     }
 

@@ -182,6 +182,7 @@ public sealed class SubtitleOrchestrator : IDisposable
         pendingUtterance = $"u{utteranceCounter}";
         var captureSampleRate = 0u;
         var captureChannels = 0u;
+        StreamingResampler? resampler = null;
         while (_running && _cts is { IsCancellationRequested: false })
         {
             int bytes = 0;
@@ -199,11 +200,14 @@ public sealed class SubtitleOrchestrator : IDisposable
             {
                 captureSampleRate = _capture!.State.SampleRate == 0 ? 48000 : _capture.State.SampleRate;
                 captureChannels = _capture.State.Channels == 0 ? 2 : _capture.State.Channels;
+                resampler = captureSampleRate == 16000
+                    ? null
+                    : new StreamingResampler(captureSampleRate, 16000);
             }
             var samples = new short[bytes / 2];
             Buffer.BlockCopy(raw, 0, samples, 0, bytes);
             var mono = Resampler.StereoToMono(samples, (int)captureChannels);
-            var pcm16k = Resampler.Resample(mono, captureSampleRate, 16000);
+            var pcm16k = resampler is null ? mono : resampler.Process(mono);
 
             var voiced = _vad!.Process(pcm16k, 16000, NowMs());
             if (voiced && !inSpeech)
